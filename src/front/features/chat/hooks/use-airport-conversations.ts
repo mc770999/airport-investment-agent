@@ -1,8 +1,10 @@
 import { useChat } from '@ai-sdk/react';
 import { generateId } from 'ai/ui';
 import { useCallback, useEffect, useState } from 'react';
+import { API_KEY_NEEDED } from '@/common/data/ai-providers';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { STREAM_THROTTLE_MS } from '../constants';
+import { withKeyRequest, withSavedKey } from '../utils';
 import { useSavedConversations } from './use-saved-conversations';
 
 export function useAirportConversations() {
@@ -13,6 +15,11 @@ export function useAirportConversations() {
     id: conversationId,
     messages: conversations.find(({ id }) => id === conversationId)?.messages ?? [],
     throttle: STREAM_THROTTLE_MS,
+    onError: ({ message }) => {
+      if (message !== API_KEY_NEEDED) return;
+      chat.setMessages((current) => withKeyRequest(current, generateId()));
+      chat.clearError();
+    },
   });
   const { messages, sendMessage } = chat;
 
@@ -33,10 +40,15 @@ export function useAirportConversations() {
     setExampleQuestion(question);
   };
 
+  const answerWithKey = (providerName: string) => {
+    chat.setMessages((current) => withSavedKey(current, providerName));
+    void sendMessage();
+  };
+
   const removeConversation = (id: string) => {
     remove(id);
     if (id === conversationId) startNew();
   };
 
-  return { chat, conversations, conversationId, openConversation: setConversationId, startNew, askInNewConversation, removeConversation };
+  return { chat, conversations, conversationId, openConversation: setConversationId, startNew, askInNewConversation, answerWithKey, removeConversation };
 }

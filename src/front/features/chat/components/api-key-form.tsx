@@ -6,10 +6,10 @@ import { Input } from '@/front/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/front/components/ui/tabs';
 import { useApiKey } from '../hooks/use-api-key';
 
-export function ApiKeyForm({ onSaved }: { onSaved: () => void }) {
+export function ApiKeyForm({ onSaved }: { onSaved: (providerName: string) => void }) {
   const [provider, setProvider] = useState<AiProvider>(AI_PROVIDERS[0]);
   const [apiKey, setApiKey] = useState('');
-  const { saving, error, clearError, saveKey } = useApiKey(onSaved);
+  const { saving, error, clearError, saveKey } = useApiKey(() => onSaved(provider.name));
   const errorId = useId();
 
   const chooseProvider = (id: AiProvider['id']) => {
