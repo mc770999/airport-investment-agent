@@ -15,6 +15,15 @@ export async function chooseKeyAndModel(ownKeys: ApiKey[]) {
   return ownKeys[0] && { key: ownKeys[0], modelId: defaultModel(ownKeys[0].provider) };
 }
 
+export async function chooseTranscription(ownKeys: ApiKey[]) {
+  const chosen = await chooseKeyAndModel(ownKeys);
+  const usable = ownKeys.flatMap((key) => {
+    const modelId = AI_PROVIDERS.find(({ id }) => id === key.provider)?.transcriptionModel;
+    return modelId ? [{ key, modelId }] : [];
+  });
+  return usable.find(({ key }) => key === chosen?.key) ?? usable[0];
+}
+
 export async function readAiSetup(): Promise<AiSetup> {
   const ownKeys = await readApiKeys();
   const chosen = await chooseKeyAndModel(ownKeys);
@@ -27,5 +36,5 @@ export async function readAiSetup(): Promise<AiSetup> {
     provider: name,
     models: models.map(({ id, name: model, cost }) => ({ id, name: model, cost: messages.chat.model.cost[cost] })),
   }));
-  return { keys, modelGroups, modelId: chosen?.modelId };
+  return { keys, modelGroups, modelId: chosen?.modelId, canRecord: Boolean(await chooseTranscription(ownKeys)) };
 }

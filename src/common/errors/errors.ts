@@ -47,3 +47,15 @@ export class AnswerFailedError extends AppError {
     super('ANSWER_FAILED', options);
   }
 }
+
+export class NoSpeechHeardError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('NO_SPEECH_HEARD', options);
+  }
+}
+
+export class TranscriptionFailedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('TRANSCRIPTION_FAILED', options);
+  }
+}

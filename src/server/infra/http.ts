@@ -8,5 +8,7 @@ export async function jsonBody(request: Request) {
   return isJson ? request.json().catch(() => null) : null;
 }
 
+export const audioBody = async (request: Request) => new Uint8Array(await request.arrayBuffer());
+
 export const actionResponse = (result: ActionResult<unknown>) =>
   Response.json(result, { status: result.ok ? 200 : STATUS_BY_GROUP[ERROR_CODES[result.code]] });

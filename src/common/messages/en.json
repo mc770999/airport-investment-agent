@@ -53,6 +53,13 @@
     "empty": "What would you like to know?",
     "thinking": "Thinking…",
     "keyNotSent": "That looks like a key, so it was not sent. To save it, open the side panel and choose “API key”.",
+    "voice": {
+      "record": "Speak your question",
+      "finish": "Finish speaking",
+      "listening": "Listening…",
+      "transcribing": "Turning your words into text…",
+      "microphoneFailed": "The microphone could not be used. Allow it for this site in your browser and try again."
+    },
     "apiKey": {
       "name": "API keys",
       "add": "Add your API key",
@@ -122,7 +129,9 @@
     "API_KEY_LIMIT": "Your AI provider says this key has no credit left or has reached its limit.",
     "API_KEY_NOT_CHECKED": "The key could not be checked. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
-    "ANSWER_FAILED": "The answer could not be completed. Try again."
+    "ANSWER_FAILED": "The answer could not be completed. Try again.",
+    "NO_SPEECH_HEARD": "No words were heard. Check your microphone and try again.",
+    "TRANSCRIPTION_FAILED": "The recording could not be turned into text. Try again, or type your question."
   },
   "tools": {
     "working": "Checking the airports…",
