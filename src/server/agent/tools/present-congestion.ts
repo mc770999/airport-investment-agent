@@ -2,7 +2,7 @@ import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
 import type { ToolResult } from '@/common/schemas/tool-result-schema';
 import { airportSettings, type compareCongestion } from '@/server/modules/airports/public';
-import { labelOf, listOf, missingNames, monthOf, percent, unclearNames } from './words';
+import { labelOf, limitOf, listOf, missingNames, monthOf, percent, unclearNames } from './words';
 
 type Comparison = Awaited<ReturnType<typeof compareCongestion>>;
 
@@ -16,12 +16,11 @@ const unscoredNames = ({ noDelayData, notCompared }: Comparison) => [
   ...notCompared.map((airport) => fillText(text.missing.others, { airport: labelOf(airport) })),
 ];
 
-function rankingOf(airports: Comparison['airports']) {
+function rankingOf({ airports, leaders }: Comparison) {
   const { summary } = text;
   const [first, second] = airports;
   const compared = { first: labelOf(first), second: labelOf(second), firstScore: first.score, secondScore: second.score };
-  if (airports.length === 2) return fillText(first.score - second.score < airportSettings.congestion.closeBelowScore ? summary.close : summary.more, compared);
-  const leaders = airports.filter(({ score }) => first.score - score < airportSettings.congestion.closeBelowScore);
+  if (airports.length === 2) return fillText(leaders.length === 2 ? summary.close : summary.more, compared);
   if (leaders.length > 1) return fillText(summary.mostClose, { airports: listOf(leaders.map(labelOf)), scores: listOf(leaders.map(({ score }) => String(score))) });
   const followers = airports.filter(({ score }) => score === second.score);
   return followers.length > 1 ? fillText(summary.mostThenTied, { ...compared, airports: listOf(followers.map(labelOf)) }) : fillText(summary.most, compared);
@@ -31,7 +30,7 @@ function summaryOf(comparison: Comparison) {
   const { airports, unclear, notFound } = comparison;
   const [first, second] = airports;
   if (!first) return [...unclearNames(unclear), ...missingNames(notFound), ...unscoredNames(comparison)].join(' ');
-  const main = second ? rankingOf(airports) : fillText(text.summary.level, { airport: labelOf(first), level: text.levels[first.level], score: first.score });
+  const main = second ? rankingOf(comparison) : fillText(text.summary.level, { airport: labelOf(first), level: text.levels[first.level], score: first.score });
   return [main, ...unclearNames(unclear)].join(' ');
 }
 
@@ -53,6 +52,7 @@ export function presentCongestion(comparison: Comparison): ToolResult {
           fillText(text.reason, {
             ...figures, score: airport.score, extraTaxiPlace: percent(airport.places.extraTaxi, 0), latePlace: percent(airport.places.lateShare, 0), airTrafficPlace: percent(airport.places.airTrafficDelay, 0),
           }),
+          ...limitOf(airport),
         ],
       };
     }),

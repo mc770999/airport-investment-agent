@@ -1,7 +1,7 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { db } from '@/server/db';
-import { conversations, messages, users } from '@/server/db/tables';
+import { conversations, messages, users } from '@/server/modules/conversations/tables';
 import { callError } from '../../call-error';
 import { jar } from '../../cookies';
 import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../fake-keys';
