@@ -1,0 +1,59 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { eq } from 'drizzle-orm';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { GET } from '@/app/api/cron/load-traffic/route';
+import { db } from '@/server/db';
+import { AIRPORTS } from '@/server/modules/airports/constants';
+import { airportTraffic } from '@/server/modules/airports/tables';
+
+vi.mock('@/server/db', async () => {
+  const testDb = await (await import('../../../database')).createTestDatabase("insert into airport_traffic values ('BOS', '2026-08-01', 5, 10)");
+  const withLoader = async (work: (loader: typeof testDb) => Promise<unknown>) => {
+    await testDb.execute('set role airport_loader');
+    return work(testDb).finally(() => testDb.execute('set role airport_app'));
+  };
+  return { db: testDb, withLoader };
+});
+
+const apiRow = (code: string, month: string) => ({ origin_airport_code: code, reporting_month: `${month}T00:00:00.000`, total_passengers: '70', total_seats: '100' });
+const months = AIRPORTS.flatMap(({ code }) => [apiRow(code, '2026-08-01'), apiRow(code, '2026-09-01')]);
+const callWith = (authorization?: string) => GET(new Request('https://example.com/api/cron/load-traffic', { headers: authorization ? { authorization } : {} }));
+const saved = () => db.select().from(airportTraffic).where(eq(airportTraffic.airportCode, 'BOS')).orderBy(airportTraffic.month);
+const api = vi.fn();
+
+beforeEach(() => {
+  vi.stubEnv('CRON_SECRET', 'a-secret-for-tests');
+  vi.stubGlobal('fetch', api.mockReset());
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+test('only a request with the secret can start the load', async () => {
+  expect((await callWith()).status).toBe(401);
+  expect((await callWith('Bearer wrong')).status).toBe(401);
+  vi.stubEnv('CRON_SECRET', undefined);
+  expect((await callWith('Bearer undefined')).status).toBe(401);
+  expect(api).not.toHaveBeenCalled();
+});
+
+test('nothing is saved when an airport does not have the newest month', async () => {
+  api.mockResolvedValue(Response.json(months.slice(0, -1)));
+  expect((await callWith('Bearer a-secret-for-tests')).status).toBe(500);
+  expect(await saved()).toEqual([{ airportCode: 'BOS', month: '2026-08-01', passengers: 5, seats: 10 }]);
+});
+
+test('new months are added and changed months are corrected', async () => {
+  api.mockResolvedValue(Response.json(months));
+  const answer = await callWith('Bearer a-secret-for-tests');
+  expect(await answer.json()).toEqual({ ok: true, data: { months: 22, airports: 11, newestMonth: '2026-09-01' } });
+  expect(await saved()).toEqual([{ airportCode: 'BOS', month: '2026-08-01', passengers: 70, seats: 100 }, { airportCode: 'BOS', month: '2026-09-01', passengers: 70, seats: 100 }]);
+});
+
+test('the schedule points to an address that exists', () => {
+  const { crons }: { crons: { path: string }[] } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  expect(crons).toHaveLength(1);
+  for (const { path } of crons) expect(existsSync(`src/app${path}/route.ts`)).toBe(true);
+});

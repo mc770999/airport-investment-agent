@@ -117,6 +117,7 @@
   },
   "errors": {
     "API_KEY_NEEDED": "Add an API key to continue.",
+    "SCHEDULE_ONLY": "Only the weekly schedule can do this.",
     "CONVERSATION_NOT_FOUND": "This conversation is not available. It may be private or deleted.",
     "INVALID_INPUT": "This link or request is not valid. Check the link, or start a new conversation.",
     "API_KEY_NOT_VALID": "This key does not work. Check the provider and that you copied all of the key.",
