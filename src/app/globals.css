@@ -116,13 +116,14 @@
 @utility slim-scroll {
   scrollbar-gutter: stable;
   &::-webkit-scrollbar { width: 4px; height: 4px; }
-  &::-webkit-scrollbar-track { margin-block: 1.75rem; background: transparent; }
+  &::-webkit-scrollbar-track { margin-block: 1.75rem var(--scroll-end, 1.75rem); background: transparent; }
   &::-webkit-scrollbar-thumb { border-radius: 9999px; background: color-mix(in oklch, var(--foreground) 18%, transparent); }
 }
 
 @layer components {
   .ask-bar {
     @apply sticky bottom-6 isolate z-2 col-start-1 row-span-2 row-start-1 w-full max-w-2xl self-end;
+    --scroll-end: 4rem;
     main:not([data-still]) > & { @apply h-16; }
   }
   .markdown {
