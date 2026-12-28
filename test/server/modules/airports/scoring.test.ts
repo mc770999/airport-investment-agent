@@ -1,72 +1,79 @@
 import { expect, test, vi } from 'vitest';
-import { measureCongestion } from '@/server/modules/airports/congestion';
-import { figuresOf, hasFigures, normalFor } from '@/server/modules/airports/figures';
-import { judgeAirport, verdictOf } from '@/server/modules/airports/scoring';
-import type { AirportFigures, AirportTraffic, DelayFigures } from '@/server/modules/airports/types';
+import type { AirportFigures, AirportTraffic, DelayFigures, TrafficMonth } from '@/server/modules/airports/types';
+import { expansionFigures, growthPeriod, leadersOf, measureCongestion, scoreCandidate, sumByYear, temporaryLimitOf } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', () => ({ db: {} }));
 
-const airport = (given: Partial<AirportFigures> = {}): AirportFigures => ({
-  code: 'AAA', name: 'A Airport', city: 'A, CA', region: 'Pacific', sizeGroup: 'small', passengers: 1_000_000, addedPassengers: 100_000, growth: 0, recentChange: 0, seatsFilled: 0, ...given,
-});
-const normal = { growth: 0, recentChange: 0, seatsFilled: 0 };
-const judged = (growth: number, seatsFilled: number) => {
-  const { checks, closeCall, verdict } = judgeAirport(airport({ growth, seatsFilled }), normal);
-  return { demand: checks.demand, closeCall, verdict };
-};
-
-test('demand passes only when both growth and seats filled are above normal', () => {
-  expect(judged(0, 5)).toEqual({ demand: 'fail', closeCall: true, verdict: 'weak' });
-  expect(judged(5, 0)).toEqual({ demand: 'fail', closeCall: true, verdict: 'weak' });
-  expect(judged(0.001, 5)).toEqual({ demand: 'pass', closeCall: true, verdict: 'possible' });
-  expect(judged(5, 0.001)).toEqual({ demand: 'pass', closeCall: true, verdict: 'possible' });
-  expect(judged(-0.001, 5)).toEqual({ demand: 'fail', closeCall: true, verdict: 'weak' });
-  expect(judged(5, -5)).toEqual({ demand: 'fail', closeCall: false, verdict: 'weak' });
+const figures = (code: string, growth: number, seatsFilled: number, passengersPerGate: number): AirportFigures => ({
+  code, city: code, region: 'Pacific', passengers: 1_000_000, gates: 10, yearlyChanges: [0], growth, seatsFilled, passengersPerGate,
 });
 
-test('a result is close only within 0.1 points of the cutoff', () => {
-  expect(judged(0.099, 5).closeCall).toBe(true);
-  expect(judged(0.1, 5).closeCall).toBe(false);
-  expect(judged(0.101, 5).closeCall).toBe(false);
-  expect(judged(-0.099, 5).closeCall).toBe(true);
-  expect(judged(-0.1, 5).closeCall).toBe(false);
+test('the score is the plain average of three places among the others', () => {
+  const region = [figures('AAA', 3, 80, 100), figures('BBB', 2, 90, 100), figures('CCC', 1, 70, 200)];
+  const scored = region.map((airport) => scoreCandidate(airport, region));
+  expect(scored[0]).toMatchObject({ places: { growth: 100, seatsFilled: 50, passengersPerGate: 0 }, score: 50, scoreWithoutGates: 75, comparedWith: 2 });
+  expect(scored.map((airport) => airport?.score)).toEqual([50, 50, 33]);
+  expect(scoreCandidate(region[0], [region[0]])).toBeUndefined();
 });
 
-test('gates pass from 70% of gates in use in the daytime', () => {
-  const gates = (daytimePlanes: number) => judgeAirport(airport({ gateUse: { gates: 100, daytimePlanes } }), normal).checks.gates;
-  expect([gates(69), gates(70), gates(71)]).toEqual(['fail', 'pass', 'pass']);
-  expect(judgeAirport(airport(), normal).checks.gates).toBe('noData');
-  expect(judgeAirport(airport({ growth: 5, seatsFilled: 5, gateUse: { gates: 100, daytimePlanes: 90 } }), normal).verdict).toBe('possible');
+test('the leaders are the best score and all less than 10 points behind it', () => {
+  expect(leadersOf([70, 80, 71, 40], (score) => score)).toEqual([80, 71]);
+  expect(leadersOf([], (score: number) => score)).toEqual([]);
 });
 
-test('strong needs all three checks to pass', () => {
-  expect(verdictOf({ demand: 'pass', gates: 'pass', finances: 'pass' })).toBe('strong');
-  expect(verdictOf({ demand: 'pass', gates: 'fail', finances: 'pass' })).toBe('possible');
-  expect(verdictOf({ demand: 'pass', gates: 'pass', finances: 'fail' })).toBe('possible');
-  expect(verdictOf({ demand: 'fail', gates: 'pass', finances: 'pass' })).toBe('weak');
+test('growth is counted from the first year after COVID, at most five years back', () => {
+  const startOf = (dataUntil: string) => [growthPeriod(dataUntil).years, growthPeriod(dataUntil).yearEnds[0]];
+  expect(growthPeriod('2026-08-31').yearEnds).toEqual(['2023-08-31', '2024-08-31', '2025-08-31', '2026-08-31']);
+  expect(startOf('2026-08-31')).toEqual([3, '2023-08-31']);
+  expect(startOf('2026-07-31')).toEqual([2, '2024-07-31']);
+  expect(startOf('2027-08-31')).toEqual([4, '2023-08-31']);
+  expect(startOf('2032-08-31')).toEqual([4, '2028-08-31']);
+  expect(startOf('2028-02-29')).toEqual([4, '2024-02-29']);
+  expect(startOf('2027-02-28')).toEqual([3, '2024-02-29']);
 });
 
-test('normal is the middle of airports of the same size', () => {
-  const small = (growth: number, seatsFilled: number, recentChange: number) => airport({ growth, seatsFilled, recentChange });
-  const large = airport({ sizeGroup: 'large', growth: 100, seatsFilled: 100, recentChange: 100 });
-  expect(normalFor(small(1, 60, 1), [small(9, 90, 3), small(1, 60, 1), small(2, 70, 8), large])).toEqual({ growth: 2, seatsFilled: 70, recentChange: 3 });
-  expect(normalFor(small(1, 60, 1), [small(9, 90, 3), small(1, 60, 1), small(2, 70, 8), small(4, 80, 5), large])).toEqual({ growth: 3, seatsFilled: 75, recentChange: 4 });
+const traffic = (given: Partial<AirportTraffic> = {}): AirportTraffic => ({
+  id: 1, cityAreaId: 1, flights: 1, code: 'AAA', name: 'A', city: 'A, CA', region: 'Pacific', passengers: 1331, yearlyPassengers: [1000, 1100, 1210, 1331], seats: 2662, gates: 11, forecastEnd: 0, ...given,
 });
 
-const traffic = (passengers: number): AirportTraffic => ({
-  id: 1, cityAreaId: 1, flights: 1, code: 'AAA', name: 'A', city: 'A, CA', region: 'Pacific', passengers, previousPassengers: 1, seats: 1, forecastStart: 1, forecastEnd: 1,
+test('the three facts come from measured figures only', () => {
+  const measured = expansionFigures(traffic());
+  if (typeof measured === 'string') throw new Error(measured);
+  expect(measured).toMatchObject({ seatsFilled: 50, passengersPerGate: 121 });
+  expect([measured.growth, ...measured.yearlyChanges].map((value) => value.toFixed(6))).toEqual(Array(4).fill('10.000000'));
 });
 
-test('the size group follows the share of all passengers', () => {
-  const group = (passengers: number) => figuresOf(traffic(passengers), 1_000_000).sizeGroup;
-  expect([group(10_001), group(10_000), group(9999)]).toEqual(['large', 'large', 'medium']);
-  expect([group(2501), group(2500), group(2499)]).toEqual(['medium', 'medium', 'small']);
-  expect([group(501), group(500), group(499)]).toEqual(['small', 'small', 'nonHub']);
+test('recent years count more in the growth, and one year of change counts fully', () => {
+  const growth = (yearlyPassengers: number[]) => {
+    const measured = expansionFigures(traffic({ yearlyPassengers }));
+    return typeof measured === 'string' ? measured : measured.growth.toFixed(4);
+  };
+  expect(growth([1000, 1000, 1000, 2000])).toBe(((2 ** (3 / 6) - 1) * 100).toFixed(4));
+  expect(growth([1000, 2000, 2000, 2000])).toBe(((2 ** (1 / 6) - 1) * 100).toFixed(4));
+  expect(growth([1000, 1200])).toBe('20.0000');
+  expect(growth([1000, 0, 1000, 2000])).toBe('noHistory');
 });
 
-test('an airport needs every figure to be judged', () => {
-  expect(hasFigures(traffic(1))).toBe(true);
-  for (const figure of ['passengers', 'previousPassengers', 'seats', 'forecastStart', 'forecastEnd'] as const) expect(hasFigures({ ...traffic(1), [figure]: 0 })).toBe(false);
+test('an airport with a missing figure gets the reason instead of a guess', () => {
+  expect([null, 0].map((gates) => expansionFigures(traffic({ gates })))).toEqual(['noGates', 'noGates']);
+  for (const figure of ['passengers', 'seats'] as const) expect(expansionFigures(traffic({ [figure]: 0 }))).toBe('noHistory');
+  expect(expansionFigures(traffic({ region: null }))).toBe('noOthers');
+});
+
+test('months are summed by calendar year, in order', () => {
+  const month = (day: string, passengers: number): TrafficMonth => ({ airportId: 1, month: day, departures: 1, passengers, seats: 10, internationalPassengers: 2 });
+  expect(sumByYear([month('2026-02-01', 5), month('2025-12-01', 7), month('2026-01-01', 6)])).toEqual([
+    { year: 2025, firstMonth: '2025-12-01', lastMonth: '2025-12-01', departures: 1, passengers: 7, seats: 10, filled: 70, internationalPassengers: 2 },
+    { year: 2026, firstMonth: '2026-01-01', lastMonth: '2026-02-01', departures: 2, passengers: 11, seats: 20, filled: 55.00000000000001, internationalPassengers: 4 },
+  ]);
+});
+
+test('a runway closure counts only when it falls in the last 12 months', () => {
+  expect(temporaryLimitOf('SFO', '2026-08-31')).toBeDefined();
+  expect(temporaryLimitOf('SFO', '2026-02-28')).toBeUndefined();
+  expect(temporaryLimitOf('SFO', '2027-08-31')).toBeDefined();
+  expect(temporaryLimitOf('SFO', '2027-09-30')).toBeUndefined();
+  expect(temporaryLimitOf('LAX', '2026-08-31')).toBeUndefined();
 });
 
 const delays = (code: string, extraTaxi: number, lateShare = extraTaxi, airTrafficDelay = extraTaxi): DelayFigures => ({ code, city: code, extraTaxi, lateShare, airTrafficDelay, coverage: 100 });

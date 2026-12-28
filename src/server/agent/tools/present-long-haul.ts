@@ -1,15 +1,15 @@
 import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
 import type { ToolResult } from '@/common/schemas/tool-result-schema';
-import type { FlightCounts, longHaulShare } from '@/server/modules/airports/public';
-import { count, labelOf, missingNames, monthOf, share, unclearNames } from './words';
+import type { longHaulShare, LongHaulShares } from '@/server/modules/airports/public';
+import { count, labelOf, missingNames, monthOf, percentOrNone, unclearNames } from './words';
 
 type LongHaul = Awaited<ReturnType<typeof longHaulShare>>;
 
 const text = messages.tools.longHaulShare;
 const KINDS = ['all', 'passenger', 'cargo'] as const;
 
-const shareOf = ({ longHaul, flights }: FlightCounts) => share(longHaul, flights);
+const shareOf = ({ share }: LongHaulShares) => percentOrNone(share);
 
 export function presentLongHaul({ airports, miles, otherMiles, dataUntil, unclear, notFound }: LongHaul): ToolResult {
   const { columns, notes } = text;
@@ -27,8 +27,8 @@ export function presentLongHaul({ airports, miles, otherMiles, dataUntil, unclea
     ],
     rows: airports.flatMap((airport) =>
       KINDS.map((kind) => {
-        const { flights, longHaul, ifShorter, ifLonger } = airport[kind];
-        const figures = { flights: count(flights), longHaul: count(longHaul), share: share(longHaul, flights), shorter: share(ifShorter, flights), longer: share(ifLonger, flights) };
+        const { flights, longHaul, share, shareIfShorter, shareIfLonger } = airport[kind];
+        const figures = { flights: count(flights), longHaul: count(longHaul), share: percentOrNone(share), shorter: percentOrNone(shareIfShorter), longer: percentOrNone(shareIfLonger) };
         return {
           name: airports.length > 1 ? `${airport.code}: ${text.kinds[kind]}` : text.kinds[kind],
           cells: [figures.flights, figures.longHaul, figures.share, figures.shorter, figures.longer],

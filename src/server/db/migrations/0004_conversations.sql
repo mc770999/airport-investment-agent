@@ -25,11 +25,6 @@ create table messages (
   primary key (conversation_id, id)
 );
 
-do $$ begin
-  if not exists (select from pg_roles where rolname = 'airport_app') then create role airport_app nologin; end if;
-end $$;
-
-grant usage on schema public to airport_app;
 grant select, insert, update, delete on users, conversations, messages to airport_app;
 
 alter table users enable row level security;

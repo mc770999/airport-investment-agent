@@ -2,8 +2,8 @@ import { and, eq } from 'drizzle-orm';
 import { expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { db } from '@/server/db';
-import { messages as rows } from '@/server/db/tables';
-import { shortTime } from '@/server/modules/conversations/present';
+import { messages as rows } from '@/server/modules/conversations/tables';
+import { shortTime } from '@/server/modules/conversations/utils';
 import { changeVisibility, deleteConversation, listConversations, openConversation, prepareQuestion, saveAnswer } from '@/server/modules/conversations/service';
 
 vi.mock('@/server/db', async () => ({ db: await (await import('../../../database')).createTestDatabase() }));

@@ -22,6 +22,8 @@ vi.mock('@/server/db', async () => ({
       ${month(2, '2026-08-01', 500_000, 625_000, 4000)}, ${month(3, '2026-08-01', 500_000, 625_000)}, ${month(4, '2026-08-01', 500_000, 625_000)},
       ${month(5, '2026-08-01', 9_000_000, 9_000_000)}, ${month(5, '2025-08-01', 9_000_000, 9_000_000)},
       ${month(6, '2026-08-01', 400_000, 500_000)}, ${month(6, '2025-08-01', 400_000, 500_000)}, ${month(7, '2026-08-01', 300_000, 400_000)}, ${month(8, '2026-08-01', 0, 0)};
+    insert into airport_months values ${month(1, '2023-08-01', 900_000, 1)}, ${month(6, '2023-08-01', 400_000, 1)}, ${month(6, '2024-08-01', 400_000, 1)};
+    insert into airport_gates values (1, 10, 'https://example.org'), (2, 5, 'https://example.org'), (5, 9, 'https://example.org'), (6, 4, 'https://example.org');
     insert into forecasts values (1, 2025, 1000000, false), (1, 2035, 1200000, true), (7, 2025, 300000, false), (7, 2035, 360000, true);
     insert into airport_hours values
       ${hours(1, '2026-08-01', 1000, 200, 2000, 5000)}, ${hours(1, '2025-08-01', 1000, 1000, 1000, 900_000)}, ${hours(1, '2026-09-01', 1000, 1000, 1000, 900_000)},
@@ -39,16 +41,16 @@ test('traffic counts the last year against the year before, for US airports only
   const { candidates, notFound } = await rankCandidates({ airports: ['AAA', 'YYZ'] });
   expect(candidates).toHaveLength(1);
   expect(candidates[0]).toMatchObject({ passengers: 1_100_000, seatsFilled: 80 });
-  expect(candidates[0].recentChange).toBeCloseTo(10, 9);
+  expect(candidates[0].yearlyChanges[2]).toBeCloseTo(10, 9);
   expect(notFound).toEqual(['YYZ']);
 });
 
-test('large airports that cannot be judged are reported with the reason', async () => {
-  const expected = [{ code: 'NOF', city: 'Nofore, CA', reason: 'noForecast' }, { code: 'NEW', city: 'Newtown, CA', reason: 'noHistory' }];
-  expect((await rankCandidates({ airports: ['NOF', 'NEW'] })).unjudged).toEqual(expected);
-  const region = await rankCandidates({ region: 'Pacific' });
-  expect(region.unjudged).toEqual(expect.arrayContaining(expected));
-  expect(region.unjudged.map(({ code }) => code).sort()).toEqual(['BBB', 'CCC', 'DDD', 'NEW', 'NOF']);
+test('airports without a score are reported with the reason, largest first, and cargo airports are left out', async () => {
+  const { unscored, candidates } = await rankCandidates({ region: 'Pacific' });
+  expect(candidates.map(({ code }) => code)).toEqual(['AAA', 'NOF']);
+  expect(unscored.map(({ code, reason }) => `${code} ${reason}`).sort()).toEqual(['BBB noHistory', 'CCC noGates', 'DDD noGates', 'NEW noGates']);
+  expect(unscored.at(-1)?.code).toBe('NEW');
+  expect((await rankCandidates({ airports: ['CGO'] })).notFound).toEqual(['CGO']);
 });
 
 test('delays use the last year, per departure or arrival, for airports with enough flights', async () => {
