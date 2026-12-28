@@ -25,14 +25,17 @@ export const AI_PROVIDERS = [
   },
 ] as const;
 
+/** Used only until the user saves a key or a model; then the provider of the user comes first. */
+export const STARTING_PROVIDER = AI_PROVIDERS[0];
+
 export type AiProvider = (typeof AI_PROVIDERS)[number];
 export type AiModelId = AiProvider['models'][number]['id'];
 export type TranscriptionModelId = NonNullable<AiProvider['transcriptionModel']>;
 
 export const AI_MODEL_IDS = AI_PROVIDERS.flatMap(({ models }) => models.map(({ id }) => id));
 
-export const providerOfModel = (modelId: AiModelId) => AI_PROVIDERS.find(({ models }) => models.some(({ id }) => id === modelId)) ?? AI_PROVIDERS[0];
-export const defaultModel = (providerId: AiProvider['id']): AiModelId => (AI_PROVIDERS.find(({ id }) => id === providerId) ?? AI_PROVIDERS[0]).models[0].id;
+export const providerOfModel = (modelId: AiModelId) => AI_PROVIDERS.find(({ models }) => models.some(({ id }) => id === modelId)) ?? STARTING_PROVIDER;
+export const defaultModel = (providerId: AiProvider['id']): AiModelId => (AI_PROVIDERS.find(({ id }) => id === providerId) ?? STARTING_PROVIDER).models[0].id;
 
 const ANY_API_KEY = new RegExp(AI_PROVIDERS.map(({ keyPattern }) => keyPattern.source).join('|'), 'g');
 
