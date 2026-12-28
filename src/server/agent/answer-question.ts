@@ -12,6 +12,7 @@ import { isKeyRefused, isLimitReached } from '../infra/ai/api-key-errors';
 import { createModel } from '../infra/ai/models';
 import { ensureVisitorId } from '../infra/visitor-cookie';
 import { prepareQuestion, saveAnswer } from '../modules/conversations/public';
+import type { MessageFolder } from '../modules/files/public';
 import { createAirportAgent } from './airport-agent';
 import { describeHiddenParts } from './hidden-parts';
 
@@ -21,9 +22,14 @@ function toAppError(cause: unknown) {
   return new AnswerFailedError({ cause });
 }
 
-const askAgent = async (model: LanguageModel, messages: AirportMessage[], signal: AbortSignal) =>
+const answerIdOf = (messages: AirportMessage[]) => {
+  const last = messages[messages.length - 1];
+  return last.role === 'assistant' ? last.id : generateId();
+};
+
+const askAgent = async (model: LanguageModel, folder: MessageFolder, messages: AirportMessage[], signal: AbortSignal) =>
   createAgentUIStream({
-    agent: await createAirportAgent(model),
+    agent: await createAirportAgent(model, folder),
     uiMessages: describeHiddenParts(messages),
     abortSignal: signal,
     onError: (error) => JSON.stringify(failureOf(toAppError(error))),
@@ -37,20 +43,21 @@ export async function answerQuestion({ id, question, signal }: AskedQuestion) {
   const { messages } = prepared;
 
   const model = chosen && createModel(chosen.key, chosen.modelId);
+  const answerId = answerIdOf(messages);
   let failed = false;
   const saved = Promise.withResolvers<void>();
   after(() => saved.promise);
 
   const stream = createUIMessageStream<AirportMessage>({
     originalMessages: messages,
-    generateId,
+    generateId: () => answerId,
     execute: async ({ writer }) => {
       const askForKey = () => writer.write({ type: 'data-apiKey', data: { status: 'needed' } });
       if (!model) {
         writer.write({ type: 'start' });
         return askForKey();
       }
-      for await (const chunk of await askAgent(model, messages, signal)) {
+      for await (const chunk of await askAgent(model, { conversationId: id, messageId: answerId }, messages, signal)) {
         if (chunk.type === 'error' && readFailure(chunk.errorText).code === 'API_KEY_NEEDED') {
           askForKey();
           continue;

@@ -1,13 +1,13 @@
 import { ChevronDownIcon } from 'lucide-react';
 import messages from '@/common/messages/en.json';
-import type { ToolResult } from '@/common/schemas/tool-result-schema';
+import type { TableResult } from '@/common/schemas/tool-result-schema';
 import { Button } from '@/front/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/front/components/ui/collapsible';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/front/components/ui/table';
 import { cn } from '@/front/lib/utils';
 import { ToolResultRow } from './tool-result-row';
 
-export function ToolResultCard({ title, summary, rowLabel = messages.tools.airport, columns, rows, notes }: ToolResult) {
+export function ToolResultCard({ title, summary, rowLabel = messages.tools.airport, columns, rows, notes }: TableResult) {
   const hasTags = rows.some(({ tag }) => tag);
 
   return (

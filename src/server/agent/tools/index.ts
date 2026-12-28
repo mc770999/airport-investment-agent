@@ -1,7 +1,4 @@
-import type { Tool } from 'ai';
-import type { ActionResult } from '@/common/errors/action-result';
-import type { ToolResult } from '@/common/schemas/tool-result-schema';
+import type { MessageFolder } from '@/server/modules/files/public';
+import { createReportFileTool, createTableFileTool } from './create-files';
 
-type AirportTools = Record<string, Tool<any, ActionResult<ToolResult>>>;
-
-export const airportTools = async (): Promise<AirportTools> => ({});
+export const airportTools = async (folder: MessageFolder) => ({ createTableFile: createTableFileTool(folder), createReportFile: createReportFileTool(folder) });

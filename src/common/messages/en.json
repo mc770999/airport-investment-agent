@@ -122,10 +122,32 @@
     "API_KEY_LIMIT": "Your AI provider says this key has no credit left or has reached its limit.",
     "API_KEY_NOT_CHECKED": "The key could not be checked. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
-    "ANSWER_FAILED": "The answer could not be completed. Try again."
+    "ANSWER_FAILED": "The answer could not be completed. Try again.",
+    "FILES_NOT_CONNECTED": "This site cannot save files yet.",
+    "FILE_NOT_SAVED": "The file could not be saved. Try again.",
+    "FILE_NOT_FOUND": "This file is not available. It may have been deleted."
   },
   "tools": {
     "working": "Checking the airports…",
+    "download": "Download {name}",
+    "createTableFile": {
+      "description": "Creates one CSV or Excel file with a table, which the user can download. Call it once for each file.",
+      "input": {
+        "name": "A short file name in English, without the file type",
+        "type": "xlsx is an Excel file. Use csv only when the user asks for it or needs plain data",
+        "columns": "The column titles",
+        "rows": "The rows. Each row has one value for each column. Write figures as numbers, without units or thousands separators",
+        "sameLength": "Each row must have one value for each column"
+      }
+    },
+    "createReportFile": {
+      "description": "Creates one PDF or Markdown file with a written report, which the user can download. Call it once for each file.",
+      "input": {
+        "name": "A short file name in English, without the file type",
+        "type": "pdf is a finished report. Use md only when the user asks for Markdown",
+        "markdown": "The full report in Markdown. Headings, lists, tables, bold and links work. Images do not"
+      }
+    },
     "airport": "Airport",
     "result": "Result",
     "why": "Why?"

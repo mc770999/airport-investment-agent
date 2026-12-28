@@ -47,3 +47,21 @@ export class AnswerFailedError extends AppError {
     super('ANSWER_FAILED', options);
   }
 }
+
+export class FilesNotConnectedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('FILES_NOT_CONNECTED', options);
+  }
+}
+
+export class FileNotSavedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('FILE_NOT_SAVED', options);
+  }
+}
+
+export class FileNotFoundError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('FILE_NOT_FOUND', options);
+  }
+}

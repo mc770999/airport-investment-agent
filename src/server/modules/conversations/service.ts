@@ -3,8 +3,9 @@ import { ConversationNotFoundError, InvalidInputError } from '@/common/errors/er
 import { asksForKey, onlyKeyBox, withoutKeyBox, withoutKeyRequest, withSavedKey } from '@/common/lib/key-box';
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { OpenedConversation, Visibility } from '@/common/types/conversation';
+import { findDownloadUrl, removeConversationFiles, removeMessageFiles } from '../files/public';
 import * as repository from './repository';
-import { finishedMessages, hasAnswer, hasContent, presentMessages, titleOf, withoutUnfinishedTools } from './utils';
+import { finishedMessages, hasAnswer, hasContent, presentMessages, storedNames, titleOf, usesTools, withoutUnfinishedTools } from './utils';
 
 type Question = { id: string; text: string };
 type PreparedQuestion = { id: string; history: AirportMessage[]; messages: AirportMessage[]; title: string; replacesAnswer: boolean };
@@ -13,13 +14,23 @@ const findFinishedMessages = async (id: string) => finishedMessages(await reposi
 
 export const listConversations = repository.findUserConversations;
 
-export async function openConversation({ id, userId }: { id: string; userId?: string }): Promise<OpenedConversation> {
-  const [conversation, saved] = await Promise.all([repository.findConversation(id), findFinishedMessages(id)]);
+async function checkCanRead(id: string, userId?: string) {
+  const conversation = await repository.findConversation(id);
   const isOwner = conversation !== undefined && conversation.userId === userId;
   if (!isOwner && conversation?.visibility !== 'shared') throw new ConversationNotFoundError();
+  return { isOwner };
+}
+
+export async function openConversation({ id, userId }: { id: string; userId?: string }): Promise<OpenedConversation> {
+  const [{ isOwner }, saved] = await Promise.all([checkCanRead(id, userId), findFinishedMessages(id)]);
 
   const messages = presentMessages(saved, isOwner);
   return { messages: isOwner ? messages : withoutKeyBox(messages), isOwner };
+}
+
+export async function openFile({ id, userId, messageId, storedName }: { id: string; userId?: string; messageId: string; storedName: string }) {
+  await checkCanRead(id, userId);
+  return findDownloadUrl({ conversationId: id, messageId }, storedName);
 }
 
 async function openForQuestion(id: string, userId: string, question: Question) {
@@ -56,11 +67,27 @@ export async function prepareQuestion({ id, userId, question, providerName }: { 
   return prepared;
 }
 
-export async function saveAnswer(prepared: PreparedQuestion, response: AirportMessage, { failed }: { failed: boolean }) {
+async function keepAnswer(prepared: PreparedQuestion, response: AirportMessage, failed: boolean) {
   const answer = withoutUnfinishedTools(response);
   const isAnswered = !failed && hasAnswer(answer) && !answer.parts.some(asksForKey);
-  if (!hasContent(answer) || (prepared.replacesAnswer && !isAnswered)) return;
-  if (await repository.findConversation(prepared.id)) await saveChange(prepared, [...prepared.messages.filter((message) => message.id !== answer.id), answer]);
+  const conversation = await repository.findConversation(prepared.id);
+  if (!conversation) return [];
+  if (!hasContent(answer) || (prepared.replacesAnswer && !isAnswered)) return prepared.replacesAnswer ? prepared.history : prepared.messages;
+
+  const messages = [...prepared.messages.filter((message) => message.id !== answer.id), answer];
+  await saveChange(prepared, messages);
+  return messages;
+}
+
+async function removeUnusedFiles({ id, history }: PreparedQuestion, response: AirportMessage, kept: AirportMessage[]) {
+  const changed = [...history.filter((message) => storedNames(message).length > 0 && !kept.includes(message)), ...(usesTools(response) ? [response] : [])];
+  const messageIds = [...new Set(changed.map((message) => message.id))];
+  await Promise.all(messageIds.map((messageId) => removeMessageFiles({ conversationId: id, messageId }, kept.filter((message) => message.id === messageId).flatMap(storedNames))));
+}
+
+export async function saveAnswer(prepared: PreparedQuestion, response: AirportMessage, { failed }: { failed: boolean }) {
+  const kept = await keepAnswer(prepared, response, failed);
+  await removeUnusedFiles(prepared, response, kept).catch((error) => console.error('[removeUnusedFiles]', error));
 }
 
 export async function changeVisibility(userId: string | undefined, id: string, visibility: Visibility) {
@@ -68,5 +95,8 @@ export async function changeVisibility(userId: string | undefined, id: string, v
 }
 
 export async function deleteConversation(userId: string | undefined, id: string) {
-  if (!userId || !(await repository.deleteConversation(userId, id))) throw new ConversationNotFoundError();
+  const conversation = await repository.findConversation(id);
+  if (!userId || conversation?.userId !== userId) throw new ConversationNotFoundError();
+  await removeConversationFiles(id);
+  await repository.deleteConversation(userId, id);
 }
