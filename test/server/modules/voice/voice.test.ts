@@ -5,14 +5,17 @@ import { jar } from '../../../cookies';
 import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../../fake-keys';
 import { voiceSettings } from '@/common/data/config';
 import { getAiSetup } from '@/server/infra/ai/api-key-actions';
-import { aiSettings } from '@/server/infra/ai/config';
-import { transcribeRecording } from '@/server/infra/ai/transcribe';
+import { db } from '@/server/db';
+import { transcribeRecording } from '@/server/modules/voice/action';
+import { voiceServiceSettings } from '@/server/modules/voice/config';
+import { voiceUses } from '@/server/modules/voice/tables';
 import { encodeWav } from '@/front/core/browser/wav';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown, asked: [] as string[], keys: [] as string[] }));
 const site = vi.hoisted(() => ({ voiceKey: undefined as { provider: 'google'; apiKey: string } | undefined }));
 
 vi.mock('@/server/infra/ai/voice-key', () => site);
+vi.mock('@/server/db', async () => ({ db: await (await import('../../../database')).createTestDatabase() }));
 vi.mock('next/headers', async () => await import('../../../cookies'));
 vi.mock('@/server/infra/ai/models', () => ({
   createTranscriptionModel: ({ apiKey }: { apiKey: string }, modelId: string) => {
@@ -35,9 +38,11 @@ const failing = (error: Error) =>
   });
 
 const wav = (seconds = 1) => new Uint8Array(encodeWav(new Float32Array(voiceSettings.recording.sampleRateHz * seconds), voiceSettings.recording.sampleRateHz));
-const send = (audio = wav()) => transcribeRecording({ audio, signal: new AbortController().signal });
+const send = (audio = wav(), address = '192.0.2.1') => transcribeRecording({ audio, address, signal: new AbortController().signal });
 
-beforeEach(() => {
+beforeEach(async () => {
+  vi.useRealTimers();
+  await db.delete(voiceUses);
   jar.clear();
   provider.asked = [];
   provider.keys = [];
@@ -63,17 +68,17 @@ test('the provider of the chosen chat model is used, or another one that can tra
 });
 
 test('recording is offered only with a key that can transcribe', async () => {
-  expect(await getAiSetup()).toMatchObject({ data: { canRecord: false } });
+  expect(await getAiSetup()).toMatchObject({ data: { voiceNote: undefined } });
   jar.set('api-key-anthropic', ANTHROPIC_KEY);
-  expect(await getAiSetup()).toMatchObject({ data: { canRecord: false } });
+  expect(await getAiSetup()).toMatchObject({ data: { voiceNote: undefined } });
   expect(await send()).toMatchObject({ code: 'API_KEY_NEEDED' });
   jar.set('api-key-openai', OPENAI_KEY);
-  expect(await getAiSetup()).toMatchObject({ data: { canRecord: true } });
+  expect(await getAiSetup()).toMatchObject({ data: { voiceNote: expect.stringContaining('sent to OpenAI') } });
 });
 
 test('a file that is too large or not WAV is not sent to the provider', async () => {
   jar.set('api-key-openai', OPENAI_KEY);
-  const tooLarge = new Uint8Array(aiSettings.transcription.maxAudioBytes + 1);
+  const tooLarge = new Uint8Array(voiceServiceSettings.transcription.maxAudioBytes + 1);
   tooLarge.set(wav().subarray(0, 44));
   expect(await send(tooLarge)).toMatchObject({ code: 'INVALID_INPUT' });
   expect(await send(new TextEncoder().encode('not audio'))).toMatchObject({ code: 'INVALID_INPUT' });
@@ -97,7 +102,7 @@ const SITE_KEY = FAKE_KEYS[1][1];
 
 test('with a site key everyone can speak, and an own key that can transcribe is used first', async () => {
   site.voiceKey = { provider: 'google', apiKey: SITE_KEY };
-  expect(await getAiSetup()).toMatchObject({ data: { canRecord: true, modelGroups: [], modelId: undefined } });
+  expect(await getAiSetup()).toMatchObject({ data: { voiceNote: expect.stringContaining('sent to Google'), modelGroups: [], modelId: undefined } });
   expect(await send()).toMatchObject({ ok: true });
   jar.set('api-key-anthropic', ANTHROPIC_KEY);
   expect(await send()).toMatchObject({ ok: true });
@@ -111,4 +116,21 @@ test.each([[429, 'VOICE_LIMIT'], [401, 'TRANSCRIPTION_FAILED'], [500, 'TRANSCRIP
   site.voiceKey = { provider: 'google', apiKey: SITE_KEY };
   provider.model = failing(callError(status));
   expect(await send()).toMatchObject({ ok: false, code });
+});
+
+test('the site key has a daily limit for each address, which an own key does not have', async () => {
+  site.voiceKey = { provider: 'google', apiKey: SITE_KEY };
+  const { maxUsesPerDay } = voiceServiceSettings.siteKey;
+  const results = await Promise.all(Array.from({ length: maxUsesPerDay + 1 }, () => send()));
+  expect(results.filter(({ ok }) => ok).length).toBe(maxUsesPerDay);
+  expect(await send()).toMatchObject({ code: 'VOICE_DAILY_LIMIT' });
+  expect(await send(wav(), '192.0.2.2')).toMatchObject({ ok: true });
+  expect(JSON.stringify(await db.select().from(voiceUses))).not.toContain('192.0.2');
+
+  jar.set('api-key-openai', OPENAI_KEY);
+  expect(await send()).toMatchObject({ ok: true });
+  jar.clear();
+  vi.useFakeTimers({ now: Date.now() + 24 * 60 * 60 * 1000, toFake: ['Date'] });
+  expect(await send()).toMatchObject({ ok: true });
+  expect(await db.select().from(voiceUses)).toMatchObject([{ uses: 1 }]);
 });

@@ -2,6 +2,7 @@ export const AI_PROVIDERS = [
   {
     id: 'google',
     name: 'Gemini',
+    company: 'Google',
     models: [{ id: 'google:gemini-3.8-flash', name: 'Gemini 3.8 Flash', cost: 'lower' }, { id: 'google:gemini-4-neon', name: 'Gemini 4 Neon', cost: 'higher' }],
     transcriptionModel: 'google:gemini-transcribe-1',
     keyPageUrl: 'https://aistudio.google.com/apikey',
@@ -10,6 +11,7 @@ export const AI_PROVIDERS = [
   {
     id: 'openai',
     name: 'OpenAI',
+    company: 'OpenAI',
     models: [{ id: 'openai:gpt-6.2-sol', name: 'GPT-6.2 Sol', cost: 'lower' }, { id: 'openai:gpt-6.3-astra', name: 'GPT-6.3 Astra', cost: 'higher' }],
     transcriptionModel: 'openai:gpt-4o-mini-transcribe',
     keyPageUrl: 'https://platform.openai.com/api-keys',
@@ -18,6 +20,7 @@ export const AI_PROVIDERS = [
   {
     id: 'anthropic',
     name: 'Anthropic',
+    company: 'Anthropic',
     models: [{ id: 'anthropic:claude-opus-5-6', name: 'Claude Opus 5.6', cost: 'higher' }, { id: 'anthropic:claude-sonnet-5-6', name: 'Claude Sonnet 5.6', cost: 'lower' }],
     transcriptionModel: null,
     keyPageUrl: 'https://platform.claude.com/settings/keys',

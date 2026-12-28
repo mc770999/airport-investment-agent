@@ -10,5 +10,8 @@ export async function jsonBody(request: Request) {
 
 export const audioBody = async (request: Request) => new Uint8Array(await request.arrayBuffer());
 
+/** Vercel sets this header itself, so a visitor cannot choose it. Locally there is none. */
+export const addressOf = (request: Request) => request.headers.get('x-real-ip') ?? 'local';
+
 export const actionResponse = (result: ActionResult<unknown>) =>
   Response.json(result, { status: result.ok ? 200 : STATUS_BY_GROUP[ERROR_CODES[result.code]] });

@@ -2,6 +2,7 @@ import { is, sql } from 'drizzle-orm';
 import { getTableConfig, PgTable } from 'drizzle-orm/pg-core';
 import { expect, test } from 'vitest';
 import * as conversationTables from '@/server/modules/conversations/tables';
+import * as voiceTables from '@/server/modules/voice/tables';
 import { createTestDatabase } from '../../database';
 
 const db = await createTestDatabase();
@@ -13,7 +14,7 @@ test('every table in the code is the same as the table the migrations create', a
   const { rows: indexes } = await db.execute<{ table: string; line: string }>(sql`select tablename as table, indexname as line from pg_indexes where schemaname = 'public' and indexname not like '%_pkey'`);
 
   const inDatabase = [...columns, ...indexes].map(({ table, line }) => `${table}: ${line}`);
-  const inCode = Object.values(conversationTables).filter((table) => is(table, PgTable)).flatMap((table) => {
+  const inCode = Object.values({ ...conversationTables, ...voiceTables }).filter((table) => is(table, PgTable)).flatMap((table) => {
     const config = getTableConfig(table);
     const inPrimaryKey = new Set(config.primaryKeys.flatMap((key) => key.columns.map(({ name }) => name)));
     const lines = config.columns.map((column) => `${column.name} ${column.getSQLType()} ${column.notNull || inPrimaryKey.has(column.name) ? 'required' : 'optional'}`);

@@ -13,6 +13,7 @@ export function useVoiceQuestion(onSpoken: (text: string) => void) {
   const { run: transcribe, pending, error, clearError } = useAction(transcribeRecording, ({ text }) => onSpoken(text));
   const starting = useRef(false);
   const left = useRef(false);
+  const cancelled = useRef(false);
   const finishRecording = useRef<() => void>(undefined);
 
   useEffect(() => {
@@ -31,6 +32,7 @@ export function useVoiceQuestion(onSpoken: (text: string) => void) {
   const start = async () => {
     if (starting.current) return;
     starting.current = true;
+    cancelled.current = false;
     clearErrors();
     const started = await recordMicrophone(voiceSettings.recording.maxDurationMs).catch(() => undefined);
     starting.current = false;
@@ -41,9 +43,15 @@ export function useVoiceQuestion(onSpoken: (text: string) => void) {
     setListening(true);
     const recording = await started.recording;
     setListening(false);
-    if (!left.current) await transcribe(recording);
+    if (!left.current && !cancelled.current) await transcribe(recording);
+  };
+
+  const finish = () => finishRecording.current?.();
+  const cancel = () => {
+    cancelled.current = true;
+    finish();
   };
 
   const status: VoiceStatus = listening ? 'listening' : pending ? 'transcribing' : 'idle';
-  return { status, start, finish: () => finishRecording.current?.(), error: microphoneFailed ? messages.chat.voice.microphoneFailed : error, clearError: clearErrors };
+  return { status, start, finish, cancel, error: microphoneFailed ? messages.chat.voice.microphoneFailed : error, clearError: clearErrors };
 }

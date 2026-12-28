@@ -26,7 +26,8 @@ cp .env.example .env.local
 The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI or Anthropic key.
 
 A question can also be spoken: the recording becomes text in the question box, to check before sending.
-It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.
+It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved. The site's key can be used 50 times a day from one
+network address; the table `voice_uses` counts this, without saving the address.
 
 With a database admin user, run the files in `src/server/db/migrations` in number order, once each.
 They create the `airport_app` role without a login, so give it one and put its address in `.env.local`:
@@ -57,7 +58,7 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/app` | Pages and API routes |
 | `src/front` | Components and features of the pages |
 | `src/server/agent` | The agent, its instructions and the list of its tools |
-| `src/server/modules` | Business modules. Now only `conversations` |
+| `src/server/modules` | Business modules. Now `conversations` and `voice` |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
 | `src/server/infra` | AI providers, API keys, cookies |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |

@@ -65,3 +65,9 @@ export class VoiceLimitError extends AppError {
     super('VOICE_LIMIT', options);
   }
 }
+
+export class VoiceDailyLimitError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VOICE_DAILY_LIMIT', options);
+  }
+}

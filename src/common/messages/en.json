@@ -57,6 +57,8 @@
       "record": "Speak your question",
       "finish": "Finish speaking",
       "listening": "Listening…",
+      "note": "Your voice is sent to {company} to turn it into text. This site does not save the recording.",
+      "cancel": "Cancel",
       "transcribing": "Turning your words into text…",
       "microphoneFailed": "The microphone could not be used. Allow it for this site in your browser and try again."
     },
@@ -132,6 +134,7 @@
     "ANSWER_FAILED": "The answer could not be completed. Try again.",
     "NO_SPEECH_HEARD": "No words were heard. Check your microphone and try again.",
     "VOICE_LIMIT": "Too many people are using voice right now. Type your question, or try again later.",
+    "VOICE_DAILY_LIMIT": "You have reached today's limit for voice. Type your question, or add your own Gemini or OpenAI key.",
     "TRANSCRIPTION_FAILED": "The recording could not be turned into text. Try again, or type your question."
   },
   "tools": {

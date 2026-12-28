@@ -8,6 +8,7 @@ export const ERROR_CODES = {
   ANSWER_FAILED: 'internal',
   NO_SPEECH_HEARD: 'validation',
   VOICE_LIMIT: 'validation',
+  VOICE_DAILY_LIMIT: 'validation',
   TRANSCRIPTION_FAILED: 'internal',
   UNEXPECTED: 'internal',
 } as const;

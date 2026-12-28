@@ -10,6 +10,7 @@ import { useConversations } from '../hooks/use-conversations';
 import { useVoiceQuestion } from '../hooks/use-voice-question';
 import { ModelPicker } from './model-picker';
 import { VoiceButton } from './voice-button';
+import { VoiceNote } from './voice-note';
 
 export function ChatInput({ example, exampleLeaving = false }: { example?: string; exampleLeaving?: boolean }) {
   const { ai, ask, answering, chat: { stop } } = useConversations();
@@ -60,7 +61,7 @@ export function ChatInput({ example, exampleLeaving = false }: { example?: strin
         />
         <InputGroupAddon align="inline-end" className="sticky bottom-0 h-15.5 self-end">
           <ModelPicker />
-          {ai.setup?.canRecord && <VoiceButton status={voice.status} onStart={voice.start} onFinish={voice.finish} />}
+          {ai.setup?.voiceNote && <VoiceButton status={voice.status} onStart={voice.start} onFinish={voice.finish} />}
           {answering ? (
             <InputGroupButton key="stop" variant="default" className="size-11 rounded-full" aria-label={messages.chat.stop} onClick={() => void stop()}><SquareIcon /></InputGroupButton>
           ) : (
@@ -68,6 +69,7 @@ export function ChatInput({ example, exampleLeaving = false }: { example?: strin
           )}
         </InputGroupAddon>
       </InputGroup>
+      {ai.setup?.voiceNote && voice.status === 'listening' && <VoiceNote text={ai.setup.voiceNote} onCancel={voice.cancel} />}
       {notice && <p role="alert" className="absolute inset-x-0 bottom-full mb-2 rounded-2xl bg-background px-5 py-3 text-start text-sm">{notice}</p>}
     </form>
   );
