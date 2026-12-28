@@ -59,3 +59,15 @@ export class InvalidResultError extends AppError {
     super('INVALID_RESULT', options);
   }
 }
+
+export class AirportNotFoundError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('AIRPORT_NOT_FOUND', options);
+  }
+}
+
+export class LongFlightDistanceNotAllowedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('LONG_FLIGHT_DISTANCE_NOT_ALLOWED', options);
+  }
+}

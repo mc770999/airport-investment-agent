@@ -1,4 +1,5 @@
 import { boolean, date, doublePrecision, index, integer, pgMaterializedView, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import type { FlightType } from '../../../common/types/long-flight';
 
 export const countries = pgTable('countries', { code: text('code').primaryKey(), name: text('name').notNull() });
 
@@ -75,4 +76,15 @@ export const q1Expansion = pgMaterializedView('q1_expansion', {
   busiestMonth: date('busiest_month').notNull(),
   busiestMonthPassengers: integer('busiest_month_passengers').notNull(),
   busiestMonthSeats: integer('busiest_month_seats').notNull(),
+}).existing();
+
+export const q3LongFlights = pgMaterializedView('q3_long_flights', {
+  airportCode: text('airport_code').notNull(),
+  destinationCode: text('destination_code').notNull(),
+  flightType: text('flight_type').$type<FlightType>().notNull(),
+  miles: integer('miles').notNull(),
+  flights: integer('flights').notNull(),
+  passengers: integer('passengers').notNull(),
+  firstMonth: date('first_month').notNull(),
+  newestMonth: date('newest_month').notNull(),
 }).existing();
