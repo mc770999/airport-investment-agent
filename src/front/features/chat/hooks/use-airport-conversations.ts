@@ -40,7 +40,8 @@ export function useAirportConversations(saved: ActionResult<ConversationSummary[
       if (!isError && !message.parts.some(asksForKey)) void showSavedDetails(current.id);
     },
   });
-  const { messages, sendMessage, setMessages, regenerate } = chat;
+  const { messages, status, sendMessage, setMessages, regenerate } = chat;
+  const answering = status === 'submitted' || status === 'streaming';
 
   const showSavedDetails = async (id: string) => {
     const result = await loadConversation(id);
@@ -105,7 +106,7 @@ export function useAirportConversations(saved: ActionResult<ConversationSummary[
   };
 
   return {
-    chat, conversations, listFailure: saved.ok ? undefined : saved.code, conversationId: current.id, isOwner: current.isOwner, failure: current.failure, shownId,
+    chat, answering, conversations, listFailure: saved.ok ? undefined : saved.code, conversationId: current.id, isOwner: current.isOwner, failure: current.failure, shownId,
     ask, editQuestion, answerAgain, openConversation, startNew, askInNewConversation, answerWithKey, showVisibility, removeConversation, ai,
   };
 }

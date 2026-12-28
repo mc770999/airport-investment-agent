@@ -10,11 +10,10 @@ import { useConversations } from '../hooks/use-conversations';
 import { ModelPicker } from './model-picker';
 
 export function ChatInput({ example, exampleLeaving = false }: { example?: string; exampleLeaving?: boolean }) {
-  const { ask, chat: { status, stop } } = useConversations();
+  const { ask, answering, chat: { stop } } = useConversations();
   const input = useRef<HTMLTextAreaElement>(null);
   const [question, setQuestion] = useState('');
   const [keyBlocked, setKeyBlocked] = useState(false);
-  const answering = status === 'submitted' || status === 'streaming';
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
