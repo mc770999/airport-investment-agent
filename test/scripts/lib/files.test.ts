@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { createZip } from '../../test/zip.ts';
-import { readCsv } from './csv.ts';
-import { readFirstSheet } from './xlsx.ts';
-import { unzipBytes, unzipFile } from './zip.ts';
+import { createZip } from '../../zip.ts';
+import { readCsv } from '../../../scripts/lib/csv.ts';
+import { readFirstSheet } from '../../../scripts/lib/xlsx.ts';
+import { unzipBytes, unzipFile } from '../../../scripts/lib/zip.ts';
 
 test('a file is found by name in a zip', () => {
   const zip = createZip({ 'first.csv': 'one', 'second.csv': 'two,é'.repeat(100) });

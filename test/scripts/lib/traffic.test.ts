@@ -1,13 +1,13 @@
 import { expect, test, vi } from 'vitest';
-import { createZip } from '../../test/zip.ts';
-import { fetchAirportMonths } from './airport-months.ts';
-import { fetchForecasts } from './faa-forecast.ts';
-import { fetchAgain } from './fetch-again.ts';
-import { fetchRouteMonths } from './route-months.ts';
-import { downloadTable } from './transtats.ts';
+import { createZip } from '../../zip.ts';
+import { fetchAirportMonths } from '../../../scripts/lib/airport-months.ts';
+import { fetchForecasts } from '../../../scripts/lib/faa-forecast.ts';
+import { fetchAgain } from '../../../scripts/lib/fetch-again.ts';
+import { fetchRouteMonths } from '../../../scripts/lib/route-months.ts';
+import { downloadTable } from '../../../scripts/lib/transtats.ts';
 
-vi.mock('./fetch-again.ts', () => ({ fetchAgain: vi.fn() }));
-vi.mock('./transtats.ts', () => ({ downloadTable: vi.fn() }));
+vi.mock('../../../scripts/lib/fetch-again.ts', () => ({ fetchAgain: vi.fn() }));
+vi.mock('../../../scripts/lib/transtats.ts', () => ({ downloadTable: vi.fn() }));
 
 test('the forecast sums every passenger column', async () => {
   const columns = ['locid', 'ayear', 'scenario', 'aac', 'aat', 'commuter', 'us_flag', 'frgn_flag', 'ga'];
