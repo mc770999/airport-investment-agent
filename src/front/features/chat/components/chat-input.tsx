@@ -1,7 +1,7 @@
 'use client';
 import { ArrowUpIcon, SquareIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { AI_PROVIDER } from '@/common/data/ai-provider';
+import { containsApiKey } from '@/common/data/ai-providers';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/front/components/ui/input-group';
 import { useAirportChat } from './chat';
 
@@ -14,7 +14,7 @@ export function ChatInput() {
   const ask = (e: FormEvent) => {
     e.preventDefault();
     if (!question.trim() || answering) return;
-    if (AI_PROVIDER.keyPattern.test(question)) {
+    if (containsApiKey(question)) {
       setQuestion('');
       setKeyBlocked(true);
       return;

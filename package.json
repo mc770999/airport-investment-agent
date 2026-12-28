@@ -9,7 +9,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.129",
     "@ai-sdk/google": "^4.0.149",
+    "@ai-sdk/openai": "^4.0.145",
     "@ai-sdk/react": "^4.0.217",
     "@base-ui/react": "^1.10.0",
     "@shadcn/react": "^0.3.1",
