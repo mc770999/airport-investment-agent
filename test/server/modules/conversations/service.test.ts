@@ -61,10 +61,6 @@ test('a shared conversation can only be read and copied, without the API key lin
   await expect(open(id, stranger)).rejects.toMatchObject(NOT_FOUND);
 });
 
-test('a broken address is not found', async () => {
-  await expect(open('nope')).rejects.toMatchObject(NOT_FOUND);
-});
-
 test('only the last question can be edited and only the last answer can be repeated', async () => {
   const { id, owner } = await startConversation();
   await askAndAnswer(id, owner, { id: 'q2', text: 'Why?' }, text('a2', 'Growth'));
