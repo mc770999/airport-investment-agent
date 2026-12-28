@@ -1,8 +1,8 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
-import { createAirportAgent } from './airport-agent';
-import { AGENT_INSTRUCTIONS } from './instructions';
-import { airportTools } from './tools';
+import { createAirportAgent } from '@/server/agent/airport-agent';
+import { AGENT_INSTRUCTIONS } from '@/server/agent/instructions';
+import { airportTools } from '@/server/agent/tools';
 
 vi.mock('@/server/db', () => ({ db: {} }));
 

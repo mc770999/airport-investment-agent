@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
-import { findAirports } from './public';
-import { findAirportsInput } from './schemas';
+import { findAirports } from '@/server/modules/airports/public';
+import { findAirportsInput } from '@/server/modules/airports/schemas';
 
 vi.mock('@/server/db', async () => ({
-  db: await (await import('../../../../test/database')).createTestDatabase(`
+  db: await (await import('../../../database')).createTestDatabase(`
     insert into countries values ('US', 'United States'), ('JP', 'Japan');
     insert into regions values ('New England'), ('Pacific');
     insert into states values ('ME', 'Maine', 'New England'), ('OR', 'Oregon', 'Pacific'), ('CA', 'California', 'Pacific');

@@ -1,18 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "scripts/load-*.ts",
-    "test/server-only.ts"
-  ],
-  "project": [
-    "src/**/*.{ts,tsx,css}",
-    "scripts/**/*.ts",
-    "test/**/*.ts"
-  ],
+  "entry": ["scripts/load-*.ts!", "scripts/check-boundaries.ts!"],
+  "project": ["src/**/*.{ts,tsx,css}!", "scripts/**/*.ts!", "!test/**!"],
+  "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
-    "src/front/components/ui/**": [
-      "exports",
-      "types"
-    ]
+    "src/front/components/ui/**": ["exports", "types"]
   }
 }

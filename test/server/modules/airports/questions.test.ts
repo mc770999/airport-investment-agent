@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { turnedAwayPerSeat } from './unmet-demand';
+import { turnedAwayPerSeat } from '@/server/modules/airports/unmet-demand';
 
 const { airport, traffic, hours, route } = vi.hoisted(() => ({
   airport: (id: number, code: string, city: string, area: number) => `(${id}, '${code}', '${code} Airport', '${city}', ${area}, 'CA', 'US', true, false)`,
@@ -9,7 +9,7 @@ const { airport, traffic, hours, route } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/server/db', async () => ({
-  db: await (await import('../../../../test/database')).createTestDatabase(`
+  db: await (await import('../../../database')).createTestDatabase(`
     insert into countries values ('US', 'United States');
     insert into regions values ('Pacific');
     insert into states values ('CA', 'California', 'Pacific');
@@ -25,7 +25,7 @@ vi.mock('@/server/db', async () => ({
     insert into data_sources values ('airport_traffic', 'T-100', 'https://example.org', '2026-08-31'), ('route_traffic', 'T-100', 'https://example.org', '2026-09-30'), ('on_time', 'On-Time', 'https://example.org', '2026-10-31');`),
 }));
 
-const { compareCongestion, estimateUnmetDemand, longHaulShare } = await import('./service');
+const { compareCongestion, estimateUnmetDemand, longHaulShare } = await import('@/server/modules/airports/service');
 
 test('long haul is counted apart for passenger and cargo flights of the last year', async () => {
   const { airports, dataUntil } = await longHaulShare({ airports: ['SFO'] });

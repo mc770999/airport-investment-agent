@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { findProblems } from './boundaries.ts';
+import { findProblems } from '../../../scripts/lib/boundaries.ts';
 
 const problemsOf = (files: Record<string, string>) => findProblems(new Map(Object.entries(files)));
-const importOf = (to: string) => `import { x } from '${to.startsWith('src/') ? `@/${to.slice(4).replace(/\.tsx?$/, '')}` : to}';`;
+const importOf = (to: string) => `import { x } from '@/${to.startsWith('src/') ? to.slice(4) : `../${to}`}';`.replace(/\.tsx?'/, "'");
 const using = (from: string, to: string, code = '') => problemsOf({ [from]: importOf(to), [to]: code });
 
 const ACTION = "'use server';";
@@ -14,8 +14,7 @@ test.each([
   ['src/front/features/chat/a.tsx', 'src/front/features/hero/public.ts', 'a feature may use only itself'],
   ['src/front/features/chat/a.tsx', `${AIRPORTS}/public.ts`, 'a feature may use only itself'],
   ['src/front/features/chat/a.tsx', 'src/server/infra/ai/key-actions.ts', "start with 'use server'"],
-  ['src/front/features/chat/a.test.tsx', DB_FILE, 'only a repository'],
-  ['src/front/features/chat/a.tsx', 'src/front/features/chat/a.test.tsx', 'only tests'],
+  ['src/front/features/chat/a.tsx', 'test/a.ts', 'only tests'],
   ['src/front/components/ui/a.tsx', 'src/front/features/chat/public.ts', 'shared front code'],
   [PAGE, 'src/front/features/chat/components/chat.tsx', 'only through public.ts'],
   ['src/app/api/route.ts', 'src/server/modules/conversations/service.ts', 'only action.ts and public.ts'],
@@ -38,7 +37,7 @@ test.each([
   ['src/server/agent/a.ts', `${AIRPORTS}/public.ts`, ''],
   [`${AIRPORTS}/service.ts`, `${AIRPORTS}/traffic-repository.ts`, ''],
   [`${AIRPORTS}/traffic-repository.ts`, DB_FILE, ''],
-  ['src/server/agent/a.test.ts', DB_FILE, ''],
+  ['test/server/agent/a.test.ts', DB_FILE, ''],
 ])('%s may use %s', (from, to, code) => expect(using(from, to, code)).toEqual([]));
 
 test.each([
@@ -71,6 +70,12 @@ test('files outside the known folders and plain JavaScript are problems', () => 
   expect(problemsOf({ 'src/server/jobs/a.ts': '' })).toEqual([expect.stringContaining('not in a known folder')]);
   expect(problemsOf({ 'src/common/a.js': '' })).toEqual([expect.stringContaining('use a .ts or .tsx file')]);
   expect(problemsOf({ 'src/common/a.ts': "import '../../scripts/b';", 'scripts/b.ts': '' })).toEqual([expect.stringContaining('outside src')]);
+});
+
+test('tests outside the test folder are problems', () => {
+  expect(problemsOf({ 'src/common/a.test.ts': '' })).toEqual([expect.stringContaining('tests belong in the test folder')]);
+  expect(problemsOf({ 'scripts/lib/a.test.ts': '' })).toEqual([expect.stringContaining('tests belong in the test folder')]);
+  expect(problemsOf({ 'test/common/a.test.ts': '' })).toEqual([]);
 });
 
 test('a browser file in app may not use server code', () => {

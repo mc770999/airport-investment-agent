@@ -9,7 +9,7 @@ const { airport, month, hours, quiet, route } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/server/db', async () => ({
-  db: await (await import('../../../../test/database')).createTestDatabase(`
+  db: await (await import('../../../database')).createTestDatabase(`
     insert into countries values ('US', 'United States'), ('CA', 'Canada');
     insert into regions values ('Pacific');
     insert into states values ('CA', 'California', 'Pacific');
@@ -33,7 +33,7 @@ vi.mock('@/server/db', async () => ({
     insert into data_sources values ('airport_traffic', 'T-100', 'https://example.org', '2026-08-31'), ('route_traffic', 'T-100', 'https://example.org', '2026-08-31'), ('on_time', 'On-Time', 'https://example.org', '2026-08-31');`),
 }));
 
-const { compareCongestion, estimateUnmetDemand, rankCandidates } = await import('./service');
+const { compareCongestion, estimateUnmetDemand, rankCandidates } = await import('@/server/modules/airports/service');
 
 test('traffic counts the last year against the year before, for US airports only', async () => {
   const { candidates, notFound } = await rankCandidates({ airports: ['AAA', 'YYZ'] });
