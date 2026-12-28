@@ -1,0 +1,11 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f5f7; color: #17212b; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+.app { max-width: 760px; min-height: 100dvh; margin: auto; padding: 16px 20px; display: flex; flex-direction: column; }
+h1 { font-size: 18px; margin: 0; }
+main { flex: 1; padding: 24px 0; overflow-wrap: anywhere; }
+.user p { width: fit-content; max-width: 80%; margin: 0 0 16px auto; padding: 10px 14px; background: #17212b; color: #fff; border-radius: 8px; }
+.error { color: #8a3b12; }
+form { position: sticky; bottom: 0; display: flex; gap: 8px; padding: 12px 0; background: #f3f5f7; }
+input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid #8996a1; border-radius: 6px; }
+button { font: inherit; padding: 9px 16px; background: #17212b; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
