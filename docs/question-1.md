@@ -32,15 +32,8 @@ The result shows both, and says which is which.
 | Gates, passengers per gate | Estimate | Volunteers count most of the gates |
 | Score | Estimate | We chose the weights and the scales |
 
-**The score without gates** leaves out passengers per gate, and the other three facts share the 100 points in
-the same proportion. It is still an estimate, but it does not depend on a gate count. The leader changes:
-
-| Airport | Score | Score without gates |
-|---|--:|--:|
-| New Haven (HVN) | **85** | 76 |
-| Bangor (BGR) | 70 | **93** |
-| Boston (BOS) | 64 | 44 |
-| Portland (PWM) | 61 | 63 |
+**First place depends on the gate counts.** If the user sets passengers per gate to 0%, the other three facts share
+the 100 points, and Bangor leads with 93. New Haven gets 76.
 
 ## How an airport gets its score
 

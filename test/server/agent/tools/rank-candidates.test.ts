@@ -21,18 +21,17 @@ const call = (id: string, input: object) => ({
 
 test('the result says why each airport has its score', async () => {
   const { summary, columns, rows, notes } = presentCandidates(await rankCandidates({}));
-  expect(summary).toBe('Highest score of the 2 airports scored in New England, out of 100: New Haven, CT (HVN) 90. Next: Boston, MA (BOS) 75. Without the gate counts, which are estimates, the highest is New Haven, CT (HVN) 83.');
+  expect(summary).toBe('Highest score of the 2 airports scored in New England, out of 100: New Haven, CT (HVN) 90. Next: Boston, MA (BOS) 75.');
   expect(columns.map(({ label }) => label)).toEqual([
-    'Boarding passengers a year', 'Growth a year', 'Seats filled', 'Last 12 months', 'Gates (estimate)', 'Passengers per gate (estimate)', 'Score (estimate)', 'Score without gates (estimate)',
+    'Boarding passengers a year', 'Growth a year', 'Seats filled', 'Last 12 months', 'Gates (estimate)', 'Passengers per gate (estimate)', 'Score (estimate)',
   ]);
-  expect(rows[1].cells).toEqual(['19,800,000', '+3.2%', '80%', '+10%', '110', '180,000', '75', '65']);
+  expect(rows[1].cells).toEqual(['19,800,000', '+3.2%', '80%', '+10%', '110', '180,000', '75']);
   expect(rows[1].reasons).toEqual([
     'Real number. Growth: from 18,000,000 to 19,800,000 passengers a year in 3 years, +3.2% a year. 8.1 of 25 points, because 0% or less gives none and +10% or more gives all.',
     'Real number. Seats filled: 19,800,000 passengers on 24,750,000 seats, 80%. 16 of 20 points, because 60% or less gives none and 85% or more gives all.',
     'Real number. Last 12 months: from 18,000,000 to 19,800,000 passengers, +10%. 15 of 15 points, because -5% or less gives none and +10% or more gives all.',
     'Estimate. Passengers per gate: 19,800,000 passengers on about 110 gates, 180,000 each. 36 of 40 points, because 0 gives none and 200,000 or more gives all.',
     'Estimate. Score 75 = 36 + 8.1 + 16 + 15, for passengers per gate, growth, seats filled and the last 12 months, rounded.',
-    'Estimate. Without the gate count the score would be 65. The other three facts then share the 100 points.',
   ]);
   expect(rows[0].reasons.at(-1)).toBe('Check first: the gate count is only 3. With 2 more gates the score would be 79.');
   expect(JSON.stringify(notes)).toContain('Passengers per gate, 40% of the score: from 0 (no points) to 200,000 (all points).');

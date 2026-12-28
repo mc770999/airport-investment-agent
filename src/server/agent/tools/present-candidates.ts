@@ -14,7 +14,7 @@ const estimate = (label: string) => fillText(text.columns.estimate, { label });
 const withScore = (airport: Candidate) => `${labelOf(airport)} ${airport.score}`;
 const weightsText = (weights: Weights) => listOf(FACTS.map((fact) => `${facts[fact].name.toLowerCase()} ${percent(weights[fact])}`));
 
-function reasonsOf({ score, points: parts, figures, traffic, gates, scoreWithoutGates, scoreWithMoreGates }: Candidate, { weights, comparedYears }: Ranking) {
+function reasonsOf({ score, points: parts, figures, traffic, gates, scoreWithMoreGates }: Candidate, { weights, comparedYears }: Ranking) {
   const rules = scoringRules(weights);
   const { firstYear, yearBefore, thisYear } = traffic;
   const measured = { gates, years: comparedYears - 1, first: count(firstYear.passengers), before: count(yearBefore.passengers), now: count(thisYear.passengers), seats: count(thisYear.seats) };
@@ -24,18 +24,16 @@ function reasonsOf({ score, points: parts, figures, traffic, gates, scoreWithout
   };
   return [
     ...MEASURED_FACTS.map(reasonOf), reasonOf('passengersPerGate'), fillText(text.reasons.score, { score, parts: FACTS.map((fact) => decimal(parts[fact])).join(' + ') }),
-    ...(scoreWithoutGates === undefined ? [] : [fillText(text.reasons.withoutGates, { score: scoreWithoutGates })]),
     ...(scoreWithMoreGates === undefined ? [] : [fillText(text.reasons.fewGates, { gates, more: airportSettings.gateCheck.extraGates, score: scoreWithMoreGates })]),
   ];
 }
 
-function summaryOf({ region, candidates, leaders, leadersWithoutGates, weights, usesOurWeights, bestWithOurWeights }: Ranking) {
+function summaryOf({ region, candidates, leaders, weights, usesOurWeights, bestWithOurWeights }: Ranking) {
   if (!bestWithOurWeights) return text.summary.none;
   const next = candidates.slice(leaders.length, leaders.length + SHOWN_NEXT);
   return [
     fillText(leaders.length > 1 ? text.summary.equal : text.summary.first, { airports: listOf(leaders.map(withScore)), total: candidates.length, region }),
     ...(next.length > 0 ? [fillText(text.summary.next, { airports: listOf(next.map(withScore)) })] : []),
-    ...(leadersWithoutGates.length > 0 ? [fillText(text.summary.withoutGates, { airports: listOf(leadersWithoutGates.map((airport) => `${labelOf(airport)} ${airport.scoreWithoutGates}`)) })] : []),
     ...(usesOurWeights ? [] : [fillText(text.summary.yourWeights, { weights: weightsText(weights), airport: labelOf(bestWithOurWeights), score: bestWithOurWeights.scoreWithOurWeights })]),
   ].join(' ');
 }
@@ -49,14 +47,14 @@ export function presentCandidates(ranking: Ranking): TableResult {
     title: text.title,
     summary: summaryOf(ranking),
     columns: [
-      columns.passengers, ...MEASURED_FACTS.map((fact) => facts[fact].name), estimate(columns.gates), estimate(facts.passengersPerGate.name), estimate(columns.score), estimate(columns.withoutGates),
+      columns.passengers, ...MEASURED_FACTS.map((fact) => facts[fact].name), estimate(columns.gates), estimate(facts.passengersPerGate.name), estimate(columns.score),
       ...(usesOurWeights ? [] : [estimate(columns.ourScore)]),
     ].map((label) => ({ label, numeric: true })),
     rows: candidates.map((candidate) => ({
       name: labelOf(candidate),
       cells: [
         count(candidate.traffic.thisYear.passengers), ...MEASURED_FACTS.map((fact) => figureText(fact, candidate.figures[fact])), count(candidate.gates),
-        figureText('passengersPerGate', candidate.figures.passengersPerGate), String(candidate.score), String(candidate.scoreWithoutGates ?? text.noScore), ...(usesOurWeights ? [] : [String(candidate.scoreWithOurWeights)]),
+        figureText('passengersPerGate', candidate.figures.passengersPerGate), String(candidate.score), ...(usesOurWeights ? [] : [String(candidate.scoreWithOurWeights)]),
       ],
       reasons: reasonsOf(candidate, ranking),
     })),
