@@ -7,9 +7,11 @@ export function useHeroSlides() {
   const [lettersTyped, setLettersTyped] = useState(HERO_SLIDES[0].title.length);
   const [fadingOut, setFadingOut] = useState(false);
   const [playChoice, setPlayChoice] = useState<boolean | null>(null);
+  const [still, setStill] = useState(false);
   const reducedMotion = useReducedMotion();
 
-  const playing = playChoice ?? !reducedMotion;
+  const animated = playChoice ?? !reducedMotion;
+  const playing = animated && !still;
   const { title, description } = HERO_SLIDES[activeSlide];
 
   useEffect(() => {
@@ -40,7 +42,10 @@ export function useHeroSlides() {
     description,
     titleComplete: !playing || lettersTyped === title.length,
     fadingOut: playing && fadingOut,
+    animated,
     playing,
+    still,
+    setStill,
     togglePlaying: () => setPlayChoice(!playing),
   };
 }

@@ -1,18 +1,26 @@
 'use client';
-import { useChat } from '@ai-sdk/react';
 import { createContext, type ReactNode, useContext } from 'react';
-import type { AirportMessage } from '@/common/types/airport-message';
+import { SidebarProvider } from '@/front/components/ui/sidebar';
+import { useAirportConversations } from '../hooks/use-airport-conversations';
 
-const ChatContext = createContext<ReturnType<typeof useChat<AirportMessage>> | null>(null);
+const ChatContext = createContext<ReturnType<typeof useAirportConversations> | null>(null);
+
+export function useConversations() {
+  const conversations = useContext(ChatContext);
+  if (!conversations) throw new Error('Chat parts must be inside <Chat>');
+  return conversations;
+}
 
 export function useAirportChat() {
-  const chat = useContext(ChatContext);
-  if (!chat) throw new Error('Chat parts must be inside <Chat>');
-  return chat;
+  return useConversations().chat;
 }
 
 export function Chat({ children }: { children: ReactNode }) {
-  return <ChatContext.Provider value={useChat<AirportMessage>()}>{children}</ChatContext.Provider>;
+  return (
+    <ChatContext.Provider value={useAirportConversations()}>
+      <SidebarProvider defaultOpen={false}>{children}</SidebarProvider>
+    </ChatContext.Provider>
+  );
 }
 
 export function BeforeFirstQuestion({ children }: { children: ReactNode }) {

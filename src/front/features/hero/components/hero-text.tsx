@@ -1,5 +1,4 @@
 'use client';
-import { APP_NAME } from '@/common/data/site-constants';
 import { cn } from '@/front/lib/utils';
 import { HERO_SLIDES } from '../constants';
 import { useHero } from './hero';
@@ -9,7 +8,6 @@ export function HeroText() {
 
   return (
     <div className="flex w-full max-w-4xl flex-col items-center justify-end pt-20 pb-8">
-      <h1 className="absolute top-6 text-sm font-semibold tracking-[0.3em] uppercase">{APP_NAME}</h1>
       <ul className="sr-only">
         {HERO_SLIDES.map((slide) => <li key={slide.title}>{slide.title}: {slide.description}</li>)}
       </ul>
