@@ -21,13 +21,13 @@ const titleOf = (text: string) => text.slice(0, conversationSettings.title.maxCh
 
 export const listConversations = repository.findUserConversations;
 
-export async function openConversation({ id, timeZone, userId }: { id: string; timeZone: string; userId?: string }): Promise<OpenedConversation> {
+export async function openConversation({ id, userId }: { id: string; userId?: string }): Promise<OpenedConversation> {
   if (!conversationId.safeParse(id).success) throw new ConversationNotFoundError();
   const [conversation, saved] = await Promise.all([repository.findConversation(id), findFinishedMessages(id)]);
   const isOwner = conversation !== undefined && conversation.userId === userId;
   if (!isOwner && conversation?.visibility !== 'shared') throw new ConversationNotFoundError();
 
-  const messages = presentMessages(saved, { isOwner, timeZone });
+  const messages = presentMessages(saved, isOwner);
   return { messages: isOwner ? messages : withoutKeyBox(messages), isOwner };
 }
 

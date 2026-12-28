@@ -3,17 +3,15 @@ import { expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { db } from '@/server/db';
 import { messages as rows } from '@/server/modules/conversations/tables';
-import { shortTime } from '@/server/modules/conversations/utils';
 import { changeVisibility, deleteConversation, listConversations, openConversation, prepareQuestion, saveAnswer } from '@/server/modules/conversations/service';
 
 vi.mock('@/server/db', async () => ({ db: await (await import('../../../database')).createTestDatabase() }));
 
 const NOT_FOUND = { code: 'CONVERSATION_NOT_FOUND' };
-const timeZone = 'America/New_York';
 const text = (id: string, value: string): AirportMessage => ({ id, role: 'assistant', parts: [{ type: 'text', text: value }] });
 const keyBox = (id: string): AirportMessage => ({ id, role: 'assistant', parts: [{ type: 'data-apiKey', data: { status: 'needed' } }] });
 
-const open = (id: string, userId?: string) => openConversation({ id, timeZone, userId });
+const open = (id: string, userId?: string) => openConversation({ id, userId });
 const contents = async (id: string, userId: string) =>
   (await open(id, userId)).messages.map(({ parts }) => parts.map((part) => (part.type === 'text' ? part.text : part.type === 'data-apiKey' ? `key ${part.data.status}` : part.type)).join(' + '));
 
@@ -72,7 +70,7 @@ test('only the last question can be edited and only the last answer can be repea
   await askAndAnswer(id, owner, { id: 'q2', text: 'Why?' }, text('a2', 'Growth'));
   const { messages } = await open(id, owner);
   expect(messages.map(({ metadata }) => metadata?.actions)).toEqual([['copy'], ['copy'], ['copy', 'edit'], ['copy', 'retry']]);
-  expect(messages[0].metadata?.time).toMatch(/^\d\d:\d\d today$/);
+  expect(Date.now() - Date.parse(messages[0].metadata?.sentAt ?? '')).toBeLessThan(60_000);
   await expect(prepareQuestion({ id, userId: owner, question: { id: 'q1', text: 'Changed' } })).rejects.toMatchObject({ code: 'INVALID_INPUT' });
 });
 
@@ -136,12 +134,4 @@ test('an answer that ends after the conversation was deleted is not saved', asyn
   await deleteConversation(owner, id);
   await saveAnswer(prepared, text('a1', 'Late'), { failed: false });
   await expect(open(id, owner)).rejects.toMatchObject(NOT_FOUND);
-});
-
-test('the time is short and follows the reader time zone', () => {
-  const now = new Date('2026-12-28T03:00:00Z');
-  expect(shortTime(new Date('2026-12-28T01:50:00Z'), 'UTC', now)).toBe('01:50 today');
-  expect(shortTime(new Date('2026-12-27T23:50:00Z'), 'UTC', now)).toBe('yesterday');
-  expect(shortTime(new Date('2026-12-27T23:50:00Z'), 'America/New_York', now)).toBe('18:50 today');
-  expect(shortTime(new Date('2026-12-25T10:00:00Z'), 'UTC', now)).toBe('3 days ago');
 });
