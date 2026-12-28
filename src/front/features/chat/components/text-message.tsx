@@ -3,11 +3,11 @@ import remarkGfm from 'remark-gfm';
 import { Bubble, BubbleContent } from '@/front/components/ui/bubble';
 import { CodeBlock } from './code-block';
 
-export function TextMessage({ text, fromUser }: { text: string; fromUser: boolean }) {
+export function TextMessage({ text }: { text: string }) {
   return (
-    <Bubble variant={fromUser ? 'default' : 'ghost'}>
+    <Bubble variant="ghost">
       <BubbleContent className="text-base">
-        {fromUser ? text : <div className="markdown"><Markdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>{text}</Markdown></div>}
+        <div className="markdown"><Markdown remarkPlugins={[remarkGfm]} components={{ pre: CodeBlock }}>{text}</Markdown></div>
       </BubbleContent>
     </Bubble>
   );

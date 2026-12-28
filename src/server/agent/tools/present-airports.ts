@@ -15,6 +15,6 @@ export const presentAirports = (found: Awaited<ReturnType<typeof findAirports>>)
   title: text.title,
   summary: summaryOf(found),
   columns: [{ label: text.columns.city, numeric: false }, { label: text.columns.cityArea, numeric: false }],
-  rows: found.airports.map(({ name, code, city, cityArea }) => ({ name: `${name} (${code})`, cells: [city, cityArea], reasons: [city] })),
+  rows: found.airports.map(({ name, code, city, cityArea }) => ({ name: `${name} (${code})`, cells: [city, cityArea], reasons: [] })),
   notes: [{ title: messages.tools.notes, items: [text.notes.included, text.notes.traffic, text.notes.source] }],
 });

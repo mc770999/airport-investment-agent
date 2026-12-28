@@ -10,6 +10,11 @@ import { answerQuestion } from '@/server/agent/answer-question';
 const provider = vi.hoisted(() => ({ model: undefined as unknown, saves: [] as Promise<unknown>[] }));
 
 vi.mock('@/server/db', async () => ({ db: await (await import('../../database')).createTestDatabase("insert into countries values ('US', 'United States'); insert into regions values ('Pacific'); insert into states values ('CA', 'California', 'Pacific'); insert into city_areas values (1, 'Area'); insert into airports (id, code, name, city, city_area_id, state_code, country_code, closed) values (1, 'SFO', 'San Francisco International', 'San Francisco, CA', 1, 'CA', 'US', false);") }));
+const slowTool = vi.hoisted(() => ({ waitMs: 0 }));
+vi.mock('@/server/modules/airports/public', async (load) => {
+  const airports = await load<typeof import('@/server/modules/airports/public')>();
+  return { ...airports, findAirports: async (input: never) => { await new Promise((done) => setTimeout(done, slowTool.waitMs)); return airports.findAirports(input); } };
+});
 vi.mock('next/headers', async () => await import('../../cookies'));
 vi.mock('next/server', () => ({ after: (work: () => Promise<unknown>) => provider.saves.push(work()) }));
 vi.mock('@/server/infra/ai/server-key', () => ({ serverKey: undefined }));
@@ -107,4 +112,44 @@ test.each(FAKE_KEYS)('a %s key sent as the id of a question is refused', async (
   const id = crypto.randomUUID();
   expect(await answerQuestion({ id, question: { id: key, text: 'Which airports?' }, signal: new AbortController().signal })).toMatchObject({ ok: false });
   expect(await everyRow()).not.toContain(id);
+});
+
+const stoppedDuringTool = (stop: AbortController) =>
+  new MockLanguageModelV4({
+    doStream: async () => ({
+      stream: new ReadableStream({
+        start(answer) {
+          answer.enqueue({ type: 'tool-call', toolCallId: 'c1', toolName: 'findAirports', input: JSON.stringify({ region: 'Pacific' }) });
+          setTimeout(() => stop.abort(), 100);
+        },
+      }),
+    }),
+  });
+
+test('a question works after the answer before it was stopped during a tool', async () => {
+  const id = crypto.randomUUID();
+  const stop = new AbortController();
+  slowTool.waitMs = 400;
+  provider.model = stoppedDuringTool(stop);
+  const stopped = await answerQuestion({ id, question: { id: 'q1', text: 'Which airports?' }, signal: stop.signal });
+  const body = stopped.ok ? await stopped.data.text() : '';
+  await Promise.all(provider.saves);
+  slowTool.waitMs = 0;
+  expect(body).toContain('tool-input-available');
+  expect(body).toContain('"type":"abort"');
+
+  provider.model = answering();
+  expect(await ask(id, 'And now?', 'q2')).toContain('Boston');
+});
+
+test('a good answer stays when answering again is stopped', async () => {
+  const id = crypto.randomUUID();
+  provider.model = answering();
+  await ask(id, 'Which airports?');
+  const stop = new AbortController();
+  provider.model = stoppedDuringTool(stop);
+  const again = await answerQuestion({ id, question: { id: 'q1', text: 'Which airports?' }, signal: stop.signal });
+  if (again.ok) await again.data.text();
+  await Promise.all(provider.saves);
+  expect(await everyRow()).toContain('Boston');
 });
