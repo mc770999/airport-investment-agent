@@ -23,10 +23,6 @@ export function Chat({ children }: { children: ReactNode }) {
   );
 }
 
-export function BeforeFirstQuestion({ children }: { children: ReactNode }) {
-  return useAirportChat().messages.length === 0 && children;
-}
-
 export function AfterFirstQuestion({ children }: { children: ReactNode }) {
   return useAirportChat().messages.length > 0 && children;
 }

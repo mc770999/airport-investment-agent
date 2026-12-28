@@ -4,19 +4,17 @@ import { HERO_SLIDES } from '../constants';
 import { useHero } from './hero';
 
 export function HeroText() {
-  const { title, description, titleComplete, fadingOut, playing } = useHero();
+  const { textSlide, textLeaving, still } = useHero();
+  const { title, description } = HERO_SLIDES[textSlide];
 
   return (
-    <div className="flex w-full max-w-4xl flex-col items-center justify-end pt-20 pb-8">
+    <div inert={still} className={cn('col-start-1 row-start-1 flex w-full max-w-6xl flex-col items-center justify-end pt-20 pb-10 transition-opacity duration-500 ease-in-out', still && 'opacity-0')}>
       <ul className="sr-only">
         {HERO_SLIDES.map((slide) => <li key={slide.title}>{slide.title}: {slide.description}</li>)}
       </ul>
-      <div aria-hidden className={cn('text-balance text-shadow-lg/40 transition-opacity duration-300', fadingOut && 'opacity-0')}>
-        <p className="min-h-lh font-heading text-4xl leading-tight font-semibold tracking-tight font-stretch-expanded sm:text-6xl">
-          {title}
-          {playing && !titleComplete && <span className="ms-1 inline-block h-[0.8em] w-0.5 bg-white" />}
-        </p>
-        <p className={cn('mt-4 min-h-[2lh] text-base text-white/90 transition-opacity duration-500 sm:min-h-lh sm:text-xl', !titleComplete && 'opacity-0')}>{description}</p>
+      <div key={title} aria-hidden className={cn('text-balance transition-opacity duration-900 ease-in-out', textLeaving && 'opacity-0')}>
+        <p className="animate-write px-3 pb-[0.18em] font-heading text-5xl leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl">{title}</p>
+        <p className="mt-3 min-h-[2lh] animate-write px-3 text-lg [animation-delay:1500ms] sm:min-h-lh sm:text-2xl">{description}</p>
       </div>
     </div>
   );

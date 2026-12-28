@@ -18,9 +18,8 @@ export function Hero({ children }: { children: ReactNode }) {
     <HeroContext.Provider value={hero}>
       <main
         className={cn(
-          'relative isolate grid min-h-dvh min-w-0 flex-1 justify-items-center overflow-hidden bg-black px-5 py-6 text-center text-white',
-          hero.still ? 'h-dvh grid-rows-[1fr_auto_0fr]' : 'grid-rows-[1fr_auto_1fr]',
-          hero.animated && 'transition-[grid-template-rows] duration-700 ease-in-out',
+          'relative isolate grid min-h-dvh grid-cols-1 transition-[grid-template-rows] duration-900 ease-[cubic-bezier(0.65,0,0.35,1)] min-w-0 flex-1 justify-items-center overflow-hidden bg-background px-5 py-6 text-center text-foreground',
+          hero.still ? 'h-dvh grid-rows-[1fr_auto_0fr]' : 'grid-rows-[1.5fr_auto_1fr]',
         )}
       >
         {children}
