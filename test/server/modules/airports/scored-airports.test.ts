@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { rankCandidates } from '@/server/modules/airports/public';
+import { ourWeights, rankCandidates } from '@/server/modules/airports/public';
 
 vi.mock('@/server/db', async () => {
   const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
@@ -8,7 +8,7 @@ vi.mock('@/server/db', async () => {
 });
 
 test('only open airports in New England with a known gate count are scored', async () => {
-  const { candidates, incomplete } = await rankCandidates({});
+  const { candidates, incomplete } = await rankCandidates(ourWeights());
   expect(candidates.map(({ code, city, gates }) => ({ code, city, gates }))).toEqual([{ code: 'BOS', city: 'Boston, MA', gates: 110 }]);
   expect(incomplete.map(({ code }) => code)).toEqual(['AUG', 'BDL', 'BGR', 'BTV', 'HVN', 'MHT', 'ORH', 'PQI', 'PVD', 'PWM']);
 });

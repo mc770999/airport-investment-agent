@@ -2,8 +2,8 @@ import { AirportDataMissingError, NewestMonthMissingError } from '@/common/error
 import { airportSettings } from './config';
 import { SCORED_REGION } from './constants';
 import { fetchTraffic, findAirports, findTraffic, saveTraffic } from './repository';
-import type { RankCandidatesInput } from './schemas';
-import { scoreCandidate, weightsFrom, yearTotals } from './utils';
+import type { Weights } from './types';
+import { isOurWeights, scoreCandidate, yearTotals } from './utils';
 
 async function scoredAirports() {
   const airports = await findAirports(SCORED_REGION);
@@ -22,20 +22,19 @@ export async function loadTraffic() {
   return { months: rows.length, airports: airports.length, newestMonth };
 }
 
-export async function rankCandidates({ weights: asked }: RankCandidatesInput) {
+export async function rankCandidates(weights: Weights) {
   const { comparedYears } = airportSettings.traffic;
   const [airports, traffic] = await Promise.all([scoredAirports(), findTraffic(comparedYears)]);
   if (traffic.length === 0) throw new AirportDataMissingError();
 
   const months = traffic.map(({ month }) => month).sort();
   const [firstMonth, newestMonth] = [months[0], months[months.length - 1]];
-  const weights = weightsFrom(asked);
   const byAirport = Map.groupBy(traffic, ({ airportCode }) => airportCode);
   const measured = airports.map((airport) => ({ airport, years: yearTotals(byAirport.get(airport.code) ?? [], newestMonth, comparedYears) }));
   const candidates = measured.flatMap(({ airport, years }) => (years ? scoreCandidate(airport, years, weights) : [])).sort((a, b) => b.score - a.score || b.traffic.thisYear.passengers - a.traffic.thisYear.passengers);
 
   return {
-    region: SCORED_REGION, candidates, weights, usesOurWeights: Object.values(asked ?? {}).every((weight) => weight === undefined), firstMonth, newestMonth,
+    region: SCORED_REGION, candidates, weights, usesOurWeights: isOurWeights(weights), firstMonth, newestMonth,
     leaders: candidates.filter(({ score }) => candidates[0].score - score < airportSettings.score.closeBelowPoints),
     bestWithOurWeights: candidates.toSorted((a, b) => b.scoreWithOurWeights - a.scoreWithOurWeights).at(0),
     comparedYears, incomplete: measured.filter(({ years }) => !years).map(({ airport }) => airport),

@@ -156,11 +156,10 @@
         "why": "Shows if the growth is still going on. One year can be unusual, so this counts the least."
       }
     },
-    "rankCandidates": {
-      "description": "Scores the New England airports as candidates for terminal expansion and ranks them. The score adds four facts: passengers per gate, growth a year, seats filled and the last 12 months. It has our own weights, and the user can choose other weights. Covers New England only.",
+    "setWeights": {
+      "description": "Sets how much each of the four facts counts in the score. It replaces the earlier weights, and the app remembers it for the rest of the conversation. Send every weight the user wants now. Weights that are left out share the rest of the 100 in the same proportion as ours. Send no weights to go back to ours. Call it alone, before rankCandidates.",
       "input": {
         "weights": {
-          "all": "Only when the user chose weights. Leave out to use our weights. Weights that are left out share the rest of the 100 in the same proportion as ours.",
           "passengersPerGate": "Weight in percent for passengers per gate. Ours is {ours}.",
           "growth": "Weight in percent for growth a year. Ours is {ours}.",
           "seatsFilled": "Weight in percent for seats filled. Ours is {ours}.",
@@ -168,6 +167,10 @@
         },
         "weightsTotal": "The four weights must add up to 100. If only some are given, they cannot add up to more than 100."
       },
+      "result": "Weights: {weights}."
+    },
+    "rankCandidates": {
+      "description": "Scores the New England airports as candidates for terminal expansion and ranks them. The score adds four facts: passengers per gate, growth a year, seats filled and the last 12 months. It uses the weights from setWeights, or our own weights. Covers New England only.",
       "title": "Terminal expansion candidates",
       "summary": {
         "none": "The airport data is not complete, so no airport could be scored.",

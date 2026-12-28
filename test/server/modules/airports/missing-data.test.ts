@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest';
 import messages from '@/common/messages/en.json';
 import { runSafely } from '@/server/infra/run-action';
 import { db } from '@/server/db';
-import { rankCandidates } from '@/server/modules/airports/public';
+import { ourWeights, rankCandidates } from '@/server/modules/airports/public';
 
 vi.mock('@/server/db', async () => {
   const { trafficRows } = await import('../../../airport-traffic');
@@ -11,7 +11,7 @@ vi.mock('@/server/db', async () => {
 });
 
 const failure = { ok: false, code: 'AIRPORT_DATA_MISSING', canRetry: true };
-const rank = () => runSafely('rankCandidates', () => rankCandidates({}));
+const rank = () => runSafely('rankCandidates', () => rankCandidates(ourWeights()));
 
 test('missing airports or traffic have their own error, with a text for the user', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});

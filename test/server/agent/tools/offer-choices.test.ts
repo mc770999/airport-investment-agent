@@ -1,6 +1,7 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
 import { createAirportAgent } from '@/server/agent/airport-agent';
+import { stateFrom } from '@/server/agent/state';
 
 vi.mock('@/server/db', () => ({ db: {} }));
 
@@ -17,7 +18,7 @@ async function run(...inputs: object[]) {
       ]),
     }),
   });
-  const result = await (await createAirportAgent(model)).stream({ prompt: 'Make growth count more' });
+  const result = await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Make growth count more' });
   await result.consumeStream();
   return { calls: model.doStreamCalls.length, shown: (await result.steps).flatMap(({ toolResults }) => toolResults.map(({ output }) => output)) };
 }
