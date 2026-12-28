@@ -82,6 +82,44 @@ All three read the same settings as the calculation, so they cannot say somethin
 
 We save the traffic because the API often answers "unavailable", and new months come only once a month.
 
+## The API columns: what we keep and what we leave out
+
+The [traffic API](https://data.bts.gov/d/r495-tyji) has 50 columns, and one row for each airport and month.
+We keep 4. Checked in December 2026 on 528 rows: 11 airports, 48 months.
+
+**Keep: used in the score today**
+
+| Column | What it is | Used for |
+|---|---|---|
+| `origin_airport_code` | Airport code, such as BOS | Matching the row to our list of airports |
+| `reporting_month` | The month | Building the four years |
+| `total_passengers` | Passengers who left from the airport | Passengers per gate, growth, seats filled, last 12 months |
+| `total_seats` | Seats on those flights | Seats filled |
+
+**Useful, but not used yet**
+
+| Column | What it could show | Example, September 2025 to August 2026 |
+|---|---|---|
+| `outbound_international_1` | International passengers. Their flights often need passport control and more room | Boston 22%, every other airport 1.3% or less |
+| `total_departures` | More flights, or bigger planes? Read it with care, because it also counts cargo flights | New Haven: 60% more flights than three years before |
+
+The columns we already keep can also show the **busiest month**, with no new data. A terminal must handle its
+busiest days, not only the average one. Portland's busiest month has 56% more passengers than its average
+month, and Boston's has 17% more. This is not in the score or in "Why?" yet.
+
+**Not relevant for this question**
+
+| Columns | Why we leave them out |
+|---|---|
+| `total_load_factor` | Passengers / seats for one month. We calculate it for the whole year from the two columns we keep |
+| `total_passengers_flight`, `total_seats_flight` | Passengers and seats divided by flights, so they add nothing new, and cargo flights pull them down |
+| `total_distance_flight_sm`, `total_distance_passenger` | Average distance. It does not show if a terminal is too small |
+| `total_payload_lbs`, `total_freight_lbs`, `total_mail_lbs` | Weight and cargo, which do not use the passenger terminal |
+| `domestic_departures`, `domestic_passengers`, `domestic_seats`, `domestic_load_factor`, `domestic_passengers_flight`, `domestic_seats_flight`, `domestic_distance_flight`, `domestic_distance_passenger`, `domestic_payload_lbs`, `domestic_freight_lbs`, `domestic_mail_lbs` | The same figures for domestic flights only. Total = domestic + outbound international, so they add nothing new |
+| `outbound_international`, `outbound_international_seats`, `outbound_international_load`, `outbound_international_2`, `outbound_international_seats_1`, `outbound_international_3`, `outbound_international_4`, `outbound_international_payload`, `outbound_international_freight`, `outbound_international_mail` | Flights, seats, averages, distance and cargo of outbound international flights. The passengers are enough |
+| `inbound_international`, `inbound_international_1`, `inbound_international_seats`, `inbound_international_load`, `inbound_international_2`, `inbound_international_seats_1`, `inbound_international_distance`, `inbound_international_distance_1`, `inbound_international_payload`, `inbound_international_freight`, `inbound_international_mail` | Arriving international flights. They are not part of the totals, and there is no such column for domestic arrivals, so we count only departures |
+| `origin_airport_id`, `year`, `origin_city_name`, `origin_airport_name` | A second code, the year that is already in the month, and names we keep in our own list |
+
 ## Tradeoffs
 
 - **Weights and scales are our judgment.** No public source sets them. That is why the user can change the
