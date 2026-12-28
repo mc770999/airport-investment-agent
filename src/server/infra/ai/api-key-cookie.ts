@@ -12,7 +12,7 @@ const COOKIE_OPTIONS = {
   maxAge: aiSettings.apiKeyCookie.lifetimeSeconds,
 } as const;
 
-const cookieName = (provider: AiProvider['id']) => `api-key-${provider}`;
+const cookieName = (provider: AiProvider['id']) => `${aiSettings.apiKeyCookie.namePrefix}${provider}`;
 
 export async function readApiKeys(): Promise<ApiKey[]> {
   const saved = await cookies();
