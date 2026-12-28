@@ -13,7 +13,7 @@ export function HeroText() {
         {HERO_SLIDES.map((slide) => <li key={slide.title}>{slide.title}: {slide.description}</li>)}
       </ul>
       <div key={title} aria-hidden className={cn('text-balance transition-opacity duration-900 ease-in-out', textLeaving && 'opacity-0')}>
-        <p className="animate-write px-3 pb-[0.18em] font-heading text-5xl leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl">{title}</p>
+        <p className="animate-write px-3 pb-[0.18em] font-heading text-6xl leading-none tracking-tight sm:text-8xl lg:text-9xl">{title}</p>
         <p className="mt-3 min-h-[2lh] animate-write px-3 text-lg [animation-delay:1500ms] sm:min-h-lh sm:text-2xl">{description}</p>
       </div>
     </div>

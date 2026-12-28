@@ -6,7 +6,7 @@
 
 @theme inline {
     --font-sans: var(--font-geist-sans);
-    --font-heading: var(--font-playfair);
+    --font-heading: var(--font-instrument-serif);
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-accent: var(--sidebar-accent);
@@ -101,6 +101,7 @@
     }
   :is(h1, h2, h3) {
     @apply font-heading;
+    font-synthesis: none;
   }
 }
 @utility animate-write {
