@@ -39,6 +39,9 @@ Then load the airport traffic. Run it again each month for new data:
 npm run load:traffic
 ```
 
+`npm run load:routes` loads the traffic of each route, for the next questions. The app does not use it yet. See
+[Route traffic](docs/route-traffic.md).
+
 ```bash
 npm run dev     # development, http://localhost:3000
 npm run build   # production build
