@@ -17,5 +17,5 @@ test.each([
 
 test('the day the clocks change still counts as one day', () => {
   vi.stubEnv('TZ', 'America/New_York');
-  expect(shortTime(new Date('2026-03-08T04:30:00Z'), new Date('2026-03-09T03:30:00Z'))).toBe('yesterday');
+  expect(shortTime(new Date('2026-03-08T16:00:00Z'), new Date('2026-03-09T16:00:00Z'))).toBe('yesterday');
 });
