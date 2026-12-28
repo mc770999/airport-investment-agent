@@ -13,6 +13,7 @@ import { isKeyRefused, isLimitReached } from '../infra/ai/api-key-errors';
 import { createModel } from '../infra/ai/models';
 import { runAction } from '../infra/run-action';
 import { ensureVisitorId } from '../infra/visitor-cookie';
+import { placeNames } from '../modules/airports/public';
 import { prepareQuestion, saveAnswer } from '../modules/conversations/public';
 import { createAirportAgent } from './airport-agent';
 import { describeHiddenParts } from './hidden-parts';
@@ -29,9 +30,9 @@ function toAppError(cause: unknown) {
   return new AnswerFailedError({ cause });
 }
 
-const askAgent = (model: LanguageModel, messages: AirportMessage[], signal: AbortSignal) =>
+const askAgent = async (model: LanguageModel, messages: AirportMessage[], signal: AbortSignal) =>
   createAgentUIStream({
-    agent: createAirportAgent(model),
+    agent: createAirportAgent(model, await placeNames()),
     uiMessages: describeHiddenParts(messages),
     abortSignal: signal,
     onError: (error) => JSON.stringify(failureOf(toAppError(error))),

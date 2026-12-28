@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/load-*.ts!", "scripts/check-boundaries.ts!"],
+  "entry": ["scripts/load-*.ts!", "scripts/check-boundaries.ts!", "src/server/db/seed.ts!"],
   "project": ["src/**/*.{ts,tsx,css}!", "scripts/**/*.ts!", "!test/**!"],
   "ignoreExportsUsedInFile": true,
   "ignoreIssues": {
