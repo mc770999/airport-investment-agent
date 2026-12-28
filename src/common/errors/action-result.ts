@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ERROR_CODES, type ErrorCode } from './codes';
 import { AppError } from './errors';
 
-export const actionFailure = z.object({ ok: z.literal(false), code: z.enum(Object.keys(ERROR_CODES) as [ErrorCode, ...ErrorCode[]]), canRetry: z.boolean() });
+const actionFailure = z.object({ ok: z.literal(false), code: z.enum(Object.keys(ERROR_CODES) as [ErrorCode, ...ErrorCode[]]), canRetry: z.boolean() });
 
 export type ActionFailure = z.infer<typeof actionFailure>;
 export type ActionResult<T> = { ok: true; data: T } | ActionFailure;
