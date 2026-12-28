@@ -21,9 +21,8 @@ cp .env.example .env.local
 | Variable | Needed | Used for |
 |---|---|---|
 | `DATABASE_URL` | Yes | Saved conversations, as the `airport_app` user |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | No | A Gemini key for people who do not add their own |
 
-Without a site key, the chat asks each person for a Gemini, OpenAI or Anthropic key.
+The site has no AI key of its own. The chat asks each person for a Gemini, OpenAI or Anthropic key.
 
 With a database admin user, run the files in `src/server/db/migrations` in number order, once each.
 They create the `airport_app` role without a login, so give it one and put its address in `.env.local`:
