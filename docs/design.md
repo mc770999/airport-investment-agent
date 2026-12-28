@@ -105,6 +105,7 @@ how well a real model follows them.
 | Three checks and a verdict | One weighted score | Missing data stays visible and no weights need defending. Ranking within a verdict is crude |
 | Comparing with similar airports | Fixed targets | There are no standard targets. "Above the median" is relative, not proof of a shortage |
 | Loading data ahead | Calling sources during the chat | Fast, and a source outage does not matter. Data is only as fresh as the last load |
+| A database with a one-day cache | Data files in the code, or saved answers | SQL joins and updates without a deploy. Repeated reads take milliseconds instead of about two seconds, and users can still change assumptions. A corrected number can take a day to show |
 | A modelled range | One number, or no answer | Shows the uncertainty. The range can be wide |
 
 ## 4. Assumptions, uncertainty and gaps

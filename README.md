@@ -62,7 +62,8 @@ Run in this order. The scripts read `.env.local` and download from the public so
 take a while.
 
 ```bash
-npm run load:airports   # airports, states and regions
+npm run db:seed         # regions and their states
+npm run load:airports   # airports
 npm run load:traffic    # traffic by airport, traffic by route, passenger forecast
 npm run load:delays     # 12 months of delays and taxi times
 ```
