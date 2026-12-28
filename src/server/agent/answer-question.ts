@@ -3,7 +3,7 @@ import { consumeStream, createAgentUIStream, createUIMessageStream, createUIMess
 import { after } from 'next/server';
 import { z } from 'zod';
 import { AI_PROVIDERS, hideApiKeys } from '@/common/data/ai-providers';
-import { MAX_QUESTION_LENGTH } from '@/common/data/site-constants';
+import { questionSettings } from '@/common/data/config';
 import { failureOf, readFailure } from '@/common/errors/action-result';
 import { AnswerFailedError, ApiKeyLimitError, ApiKeyNeededError } from '@/common/errors/errors';
 import type { AirportMessage } from '@/common/types/airport-message';
@@ -19,7 +19,7 @@ import { describeHiddenParts } from './hidden-parts';
 
 const questionInput = z.object({
   id: z.uuid(),
-  question: z.object({ id: z.string().min(1).max(100), text: z.string().trim().min(1).max(MAX_QUESTION_LENGTH).transform(hideApiKeys) }),
+  question: z.object({ id: z.string().regex(/^[A-Za-z0-9]{1,32}$/), text: z.string().trim().min(1).max(questionSettings.text.maxCharacters).transform(hideApiKeys) }),
   signal: z.custom<AbortSignal>(),
 });
 

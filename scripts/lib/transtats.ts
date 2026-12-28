@@ -1,14 +1,14 @@
+import { loadSettings } from './config.ts';
 import { fetchAgain } from './fetch-again.ts';
 import { unzipFile } from './zip.ts';
 
 const PAGE = 'https://www.transtats.bts.gov/DL_SelectFields.aspx';
-const TIMEOUT_MS = 280_000;
 
 const attribute = (tag: string, name: string) => new RegExp(`${name}="([^"]*)"`).exec(tag)?.[1];
 
 export async function downloadTable({ table, file, columns, year = 'All' }: { table: string; file: string; columns?: string[]; year?: string }) {
   const address = `${PAGE}?${table}`;
-  const page = await fetchAgain(address, { timeout: TIMEOUT_MS });
+  const page = await fetchAgain(address, { timeout: loadSettings.transtats.requestTimeoutMs });
   const html = await page.text();
   const form = new URLSearchParams();
 
@@ -22,6 +22,6 @@ export async function downloadTable({ table, file, columns, year = 'All' }: { ta
   form.set('btnDownload', 'Download');
 
   const cookie = page.headers.getSetCookie().map((value) => value.split(';')[0]).join('; ');
-  const zip = await fetchAgain(address, { method: 'POST', headers: { cookie, referer: address }, body: form, timeout: TIMEOUT_MS });
+  const zip = await fetchAgain(address, { method: 'POST', headers: { cookie, referer: address }, body: form, timeout: loadSettings.transtats.requestTimeoutMs });
   return unzipFile(Buffer.from(await zip.arrayBuffer()), file);
 }

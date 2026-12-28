@@ -17,3 +17,5 @@ next-env.d.ts
 
 # saved copy of the assignment page (contains a private link)
 Take-Home Assignment*
+
+.claude/worktrees/

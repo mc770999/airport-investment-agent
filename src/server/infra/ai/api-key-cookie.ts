@@ -2,13 +2,14 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { AI_PROVIDERS, type AiProvider } from '@/common/data/ai-providers';
 import type { ApiKey } from '@/common/schemas/api-key-schema';
+import { aiSettings } from './config';
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
   sameSite: 'strict',
   path: '/api',
-  maxAge: 60 * 60 * 24 * 30,
+  maxAge: aiSettings.apiKeyCookie.lifetimeSeconds,
 } as const;
 
 const cookieName = (provider: AiProvider['id']) => `api-key-${provider}`;

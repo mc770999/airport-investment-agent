@@ -11,7 +11,7 @@ export const AI_PROVIDERS = [
     name: 'OpenAI',
     models: [{ id: 'openai:gpt-6.2-sol', name: 'GPT-6.2 Sol', cost: 'lower' }, { id: 'openai:gpt-6.3-astra', name: 'GPT-6.3 Astra', cost: 'higher' }],
     keyPageUrl: 'https://platform.openai.com/api-keys',
-    keyPattern: /sk-(?!ant-)[\w-]{20,}/,
+    keyPattern: /(?:(?<![A-Za-z])sk-|sk-(?=[\w-]*[A-Z\d]))(?!ant-)[\w-]{20,}/,
   },
   {
     id: 'anthropic',
@@ -30,7 +30,7 @@ export const AI_MODEL_IDS = AI_PROVIDERS.flatMap(({ models }) => models.map(({ i
 export const providerOfModel = (modelId: AiModelId) => AI_PROVIDERS.find(({ models }) => models.some(({ id }) => id === modelId)) ?? AI_PROVIDERS[0];
 export const defaultModel = (providerId: AiProvider['id']): AiModelId => (AI_PROVIDERS.find(({ id }) => id === providerId) ?? AI_PROVIDERS[0]).models[0].id;
 
-export const ANY_API_KEY = new RegExp(AI_PROVIDERS.map(({ keyPattern }) => keyPattern.source).join('|'), 'g');
+const ANY_API_KEY = new RegExp(AI_PROVIDERS.map(({ keyPattern }) => keyPattern.source).join('|'), 'g');
 
 export const providerOfKey = (apiKey: string) => AI_PROVIDERS.find(({ keyPattern }) => new RegExp(`^(?:${keyPattern.source})$`).test(apiKey));
 export const containsApiKey = (text: string) => text.search(ANY_API_KEY) >= 0;

@@ -1,18 +1,18 @@
+import { airportSettings } from './config';
 import { MEASURED_GATE_USE } from './measured-gates';
-import { FORECAST_YEARS } from './traffic-repository';
 import type { AirportFigures, AirportTraffic, DemandFigures, SizeGroup } from './types';
 
-const SMALLEST_SHARE: [SizeGroup, number][] = [['large', 0.01], ['medium', 0.0025], ['small', 0.0005], ['nonHub', 0]];
-const YEARS = FORECAST_YEARS.to - FORECAST_YEARS.from;
+const SMALLEST_SHARE: [SizeGroup, number][] = [['large', airportSettings.sizeGroup.largeFromShare], ['medium', airportSettings.sizeGroup.mediumFromShare], ['small', airportSettings.sizeGroup.smallFromShare], ['nonHub', 0]];
+const YEARS = airportSettings.forecast.toYear - airportSettings.forecast.fromYear;
 
 const percentChange = (from: number, to: number) => (to / from - 1) * 100;
 
 export const hasFigures = ({ passengers, previousPassengers, seats, forecastStart, forecastEnd }: AirportTraffic) => Math.min(passengers, previousPassengers, seats, forecastStart, forecastEnd) > 0;
 
-export function figuresOf({ code, name, city, state, passengers, previousPassengers, seats, forecastStart, forecastEnd }: AirportTraffic, allPassengers: number): AirportFigures {
+export function figuresOf({ code, name, city, region, passengers, previousPassengers, seats, forecastStart, forecastEnd }: AirportTraffic, allPassengers: number): AirportFigures {
   const share = passengers / allPassengers;
   return {
-    code, name, city, state, passengers,
+    code, name, city, region, passengers,
     sizeGroup: SMALLEST_SHARE.find(([, smallest]) => share >= smallest)?.[0] ?? 'nonHub',
     addedPassengers: forecastEnd - forecastStart,
     growth: ((forecastEnd / forecastStart) ** (1 / YEARS) - 1) * 100,
