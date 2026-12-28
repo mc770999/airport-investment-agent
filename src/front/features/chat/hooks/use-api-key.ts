@@ -1,7 +1,6 @@
 import { useState } from 'react';
+import messages from '@/common/messages/en.json';
 import type { ApiKey } from '@/common/schemas/api-key-schema';
-
-const CONNECTION_FAILED = 'The connection failed. Try again.';
 
 export function useApiKey(onDone: () => void) {
   const [saving, setSaving] = useState(false);
@@ -12,10 +11,10 @@ export function useApiKey(onDone: () => void) {
     setError('');
     try {
       const response = await fetch('/api/api-key', request);
-      if (!response.ok) return setError((await response.text()) || CONNECTION_FAILED);
+      if (!response.ok) return setError((await response.text()) || messages.errors.connectionFailed);
       onDone();
     } catch {
-      setError(CONNECTION_FAILED);
+      setError(messages.errors.connectionFailed);
     } finally {
       setSaving(false);
     }

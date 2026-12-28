@@ -1,13 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import messages from '@/common/messages/en.json';
 import { TABS } from '../constants';
 
 export function SiteTabs() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Main" className="ms-6 hidden gap-1 md:flex">
+    <nav aria-label={messages.common.mainNavigation} className="ms-6 hidden gap-1 md:flex">
       {TABS.map(({ href, label }) => (
         <Link
           key={href}

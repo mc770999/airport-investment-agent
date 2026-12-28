@@ -1,5 +1,6 @@
 import { createAgentUIStreamResponse } from 'ai';
-import { API_KEY_LIMIT, API_KEY_NEEDED, hideApiKeys } from '@/common/data/ai-providers';
+import { API_KEY_NEEDED, hideApiKeys } from '@/common/data/ai-providers';
+import messages from '@/common/messages/en.json';
 import type { ApiKey } from '@/common/schemas/api-key-schema';
 import { readApiKeyCookie } from '@/server/infra/ai/api-key-cookie';
 import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
@@ -13,18 +14,18 @@ const serverKey: ApiKey | undefined = GOOGLE_KEY ? { provider: 'google', apiKey:
 
 function errorForUser(error: unknown) {
   if (isKeyRefused(error)) return API_KEY_NEEDED;
-  if (isLimitReached(error)) return API_KEY_LIMIT;
-  return 'The answer could not be completed. Try again.';
+  if (isLimitReached(error)) return messages.errors.keyLimit;
+  return messages.errors.answerFailed;
 }
 
 export async function POST(request: Request) {
   const apiKey = (await readApiKeyCookie()) ?? serverKey;
   if (!apiKey) return new Response(API_KEY_NEEDED, { status: 401 });
 
-  const { messages } = JSON.parse(hideApiKeys(await request.text()));
+  const { messages: conversation } = JSON.parse(hideApiKeys(await request.text()));
   return createAgentUIStreamResponse({
     agent: createAirportAgent(createModel(apiKey)),
-    uiMessages: describeHiddenParts(messages),
+    uiMessages: describeHiddenParts(conversation),
     abortSignal: request.signal,
     onError: errorForUser,
   });

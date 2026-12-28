@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Instrument_Serif } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { APP_DESCRIPTION, APP_NAME } from '@/common/data/site-constants';
+import messages from '@/common/messages/en.json';
 import { Chat, ConversationsButton, ConversationsSidebar } from '@/front/features/chat/public';
 import { SiteHeader, SiteMenu, SiteName, SiteTabs } from '@/front/features/navigation/public';
 import { cn } from '@/front/lib/utils';
@@ -11,7 +11,9 @@ const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' });
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
 const instrumentSerif = Instrument_Serif({ subsets: ['latin'], weight: '400', variable: '--font-instrument-serif' });
 
-export const metadata: Metadata = { title: { default: APP_NAME, template: `%s | ${APP_NAME}` }, description: APP_DESCRIPTION };
+const { appName, appDescription } = messages.common;
+
+export const metadata: Metadata = { title: { default: appName, template: `%s | ${appName}` }, description: appDescription };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

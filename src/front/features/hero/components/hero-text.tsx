@@ -1,5 +1,5 @@
 'use client';
-import { APP_NAME } from '@/common/data/site-constants';
+import messages from '@/common/messages/en.json';
 import { cn } from '@/front/lib/utils';
 import { HERO_SLIDES } from '../constants';
 import { useHero } from './hero';
@@ -10,7 +10,7 @@ export function HeroText() {
 
   return (
     <div inert={still} className={cn('col-start-1 row-start-1 flex w-full max-w-6xl flex-col items-center justify-end pt-20 pb-10', still && 'opacity-0', animated && 'transition-opacity duration-500 ease-in-out')}>
-      <h1 className="sr-only">{APP_NAME}</h1>
+      <h1 className="sr-only">{messages.common.appName}</h1>
       <ul className="sr-only">
         {HERO_SLIDES.map((slide) => <li key={slide.title}>{slide.title}: {slide.description}</li>)}
       </ul>

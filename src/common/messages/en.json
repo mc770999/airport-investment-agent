@@ -1,0 +1,152 @@
+{
+  "common": {
+    "appName": "Airport Investment Advisor",
+    "appDescription": "Find US airports where added flight and passenger capacity is most likely to pay off.",
+    "mainNavigation": "Main",
+    "menu": "Menu",
+    "tabs": {
+      "chat": "Chat",
+      "howItWorks": "How it works"
+    }
+  },
+  "hero": {
+    "slides": {
+      "expansion": {
+        "title": "Find the next expansion",
+        "description": "Rank the airports in a region by demand, gates and growth."
+      },
+      "congestion": {
+        "title": "Compare congestion",
+        "description": "Put two airports side by side and see which is under more strain."
+      },
+      "longHaul": {
+        "title": "Measure long haul",
+        "description": "See what share of an airport’s flights go the distance."
+      },
+      "unmetDemand": {
+        "title": "Spot unmet demand",
+        "description": "Estimate how many passengers an airport turns away, and why."
+      },
+      "everyAnswer": {
+        "title": "Question every answer",
+        "description": "Ask why, change an assumption and see what moves."
+      }
+    }
+  },
+  "chat": {
+    "conversations": "Conversations",
+    "newConversation": "New conversation",
+    "noConversations": "Your questions will appear here.",
+    "deleteConversation": "Delete {title}",
+    "yourQuestion": "Your question",
+    "questionPlaceholder": "Ask about an airport or region",
+    "ask": "Ask",
+    "stop": "Stop",
+    "thinking": "Thinking…",
+    "keyNotSent": "That looks like a key, so it was not sent. To save it, open the side panel and choose “API key”.",
+    "apiKey": {
+      "name": "API key",
+      "add": "Add your API key",
+      "intro": "Choose your AI provider and paste a key. Your question will be sent as soon as the key is saved.",
+      "provider": "AI provider",
+      "label": "{provider} API key",
+      "placeholder": "Paste your {provider} key",
+      "getKey": "Get a key from {provider}",
+      "save": "Save key",
+      "checking": "Checking…",
+      "remove": "Remove saved key",
+      "saved": "{provider} key added. The AI cannot see it.",
+      "privacy": "The key stays in a protected cookie in this browser for 30 days. It is never added to the conversation, so the AI does not see it."
+    },
+    "examples": {
+      "expansion": {
+        "question": "Which airports in New England are strong candidates for terminal expansion?",
+        "measure": "Looks at demand, gates and finances."
+      },
+      "congestion": {
+        "question": "How does congestion at LA compare with Santa Ana?",
+        "measure": "Looks at delays, takeoff queues and runway use."
+      },
+      "longHaul": {
+        "question": "What percentage of flights out of Anchorage are long haul?",
+        "measure": "Counts flights of 3,000 miles or more."
+      },
+      "unmetDemand": {
+        "question": "What is the unmet flight demand at SFO, and why?",
+        "measure": "Estimates it from how full each route is."
+      }
+    }
+  },
+  "method": {
+    "title": "How it works",
+    "intro": "Each type of question has its own fixed calculation, run by code on public data. AI explains the result.",
+    "status": "This is the planned method. The airport data is not connected yet, so the advisor cannot give figures today.",
+    "sections": {
+      "questions": "What you can ask",
+      "checks": "Three checks for an expansion",
+      "sources": "Where the data comes from",
+      "assumptions": "What it assumes",
+      "limits": "What it cannot tell you"
+    },
+    "passesIf": "Passes if:",
+    "checks": {
+      "demand": {
+        "name": "Demand",
+        "question": "Will more passengers come?",
+        "passes": "Expected growth and the share of seats filled are both above the middle of similar US airports."
+      },
+      "gates": {
+        "name": "Gates",
+        "question": "Are the gates the problem?",
+        "passes": "Gates are heavily used in the daytime, and the runways still have room for more flights."
+      },
+      "finances": {
+        "name": "Finances",
+        "question": "Can the airport support a project?",
+        "passes": "Revenue covers its costs and debt."
+      }
+    },
+    "results": {
+      "strong": {
+        "name": "Strong",
+        "meaning": "Passes all three checks."
+      },
+      "possible": {
+        "name": "Possible",
+        "meaning": "Has demand, but fails another check or has no data for it."
+      },
+      "weak": {
+        "name": "Weak",
+        "meaning": "No clear demand."
+      }
+    },
+    "sources": {
+      "traffic": "Passengers, seats and flights, by airport and by route",
+      "onTime": "Delays, takeoff queues and time at the gate",
+      "forecast": "Expected passengers in future years",
+      "runways": "Number and length of runways",
+      "gates": "Number of gates, mapped by volunteers",
+      "finances": "Airport revenue, costs and debt"
+    },
+    "assumptions": [
+      "Only airports with at least 250,000 boarding passengers a year are ranked.",
+      "Airports are compared with US airports of similar size.",
+      "A terminal expansion means the passenger building and its gates, not runways.",
+      "Long haul means 3,000 miles or more.",
+      "The pass marks are our own choice, not an industry standard."
+    ],
+    "limits": [
+      "It is a first screening. It does not predict profit, because project costs are not public.",
+      "It cannot see whether security, check-in or baggage areas are full.",
+      "Delay figures cover only the airlines that report them.",
+      "Missing data is shown as missing. It never counts as a pass or a fail."
+    ]
+  },
+  "errors": {
+    "keyNotValid": "This key does not work. Check the provider and that you copied all of the key.",
+    "keyLimit": "Your AI provider says this key has no credit left or has reached its limit.",
+    "keyNotChecked": "The key could not be checked. Try again.",
+    "connectionFailed": "The connection failed. Try again.",
+    "answerFailed": "The answer could not be completed. Try again."
+  }
+}
