@@ -1,6 +1,6 @@
 import { downloadTable } from './transtats.ts';
 
-export const ROUTES_TABLE = 'gnoyr_VQ=FMG&QO_fu146_anzr=Nv4%20Pn44vr45';
+const ROUTES_TABLE = 'gnoyr_VQ=FMG&QO_fu146_anzr=Nv4%20Pn44vr45';
 const COLUMNS = ['DEPARTURES_PERFORMED', 'SEATS', 'PASSENGERS', 'DISTANCE', 'ORIGIN_AIRPORT_ID', 'DEST_AIRPORT_ID', 'AIRCRAFT_CONFIG', 'YEAR', 'MONTH'];
 const CARGO_AIRCRAFT = '2';
 

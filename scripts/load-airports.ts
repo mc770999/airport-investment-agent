@@ -1,15 +1,14 @@
 import { REGIONS } from '../src/common/data/regions.ts';
+import { loadSettings } from './lib/config.ts';
 import { fetchDotAirports } from './lib/dot-airports.ts';
 import { fetchFaaAirports, matchFaaAirport } from './lib/faa-airports.ts';
 import { connectLoader, type Row, saveTables } from './lib/save-rows.ts';
-
-const FEWEST_AIRPORTS = 5000;
 
 const uniqueBy = (rows: Row[], key: string) => [...new Map(rows.map((row) => [row[key], row])).values()];
 const regionOf = (state: string) => Object.entries(REGIONS).find(([, states]) => (states as readonly string[]).includes(state))?.[0] ?? null;
 
 const [dotAirports, faaAirports] = await Promise.all([fetchDotAirports(), fetchFaaAirports()]);
-if (dotAirports.length < FEWEST_AIRPORTS) throw new Error(`Only ${dotAirports.length} airports received, so nothing was saved`);
+if (dotAirports.length < loadSettings.airports.minReceivedAirports) throw new Error(`Only ${dotAirports.length} airports received, so nothing was saved`);
 
 const dotCodes = new Set(dotAirports.filter((row) => row.AIRPORT_COUNTRY_CODE_ISO === 'US' && row.AIRPORT_IS_CLOSED !== '1').map((row) => row.AIRPORT));
 
