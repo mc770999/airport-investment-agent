@@ -1,6 +1,6 @@
 import { useChat } from '@ai-sdk/react';
 import { generateId } from 'ai/ui';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { STREAM_THROTTLE_MS } from '../constants';
 import { useSavedConversations } from './use-saved-conversations';
@@ -8,23 +8,35 @@ import { useSavedConversations } from './use-saved-conversations';
 export function useAirportConversations() {
   const { conversations, save, remove } = useSavedConversations();
   const [conversationId, setConversationId] = useState(generateId);
+  const [exampleQuestion, setExampleQuestion] = useState<string | null>(null);
   const chat = useChat<AirportMessage>({
     id: conversationId,
     messages: conversations.find(({ id }) => id === conversationId)?.messages ?? [],
     throttle: STREAM_THROTTLE_MS,
   });
-  const { messages } = chat;
+  const { messages, sendMessage } = chat;
 
   useEffect(() => {
     if (messages.length > 0) save(conversationId, messages);
   }, [conversationId, messages, save]);
 
-  const startNew = () => setConversationId(generateId());
+  useEffect(() => {
+    if (!exampleQuestion) return;
+    void sendMessage({ text: exampleQuestion });
+    setExampleQuestion(null);
+  }, [exampleQuestion, sendMessage]);
+
+  const startNew = useCallback(() => setConversationId(generateId()), []);
+
+  const askInNewConversation = (question: string) => {
+    startNew();
+    setExampleQuestion(question);
+  };
 
   const removeConversation = (id: string) => {
     remove(id);
     if (id === conversationId) startNew();
   };
 
-  return { chat, conversations, conversationId, openConversation: setConversationId, startNew, removeConversation };
+  return { chat, conversations, conversationId, openConversation: setConversationId, startNew, askInNewConversation, removeConversation };
 }

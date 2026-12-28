@@ -1,8 +1,8 @@
-import aboveClouds from './photos/above-clouds.jpg';
-import clouds from './photos/clouds.jpg';
-import runway from './photos/runway.jpg';
-import takeoff from './photos/takeoff.jpg';
-import terminal from './photos/terminal.jpg';
+import aboveClouds from '@/front/photos/above-clouds.jpg';
+import clouds from '@/front/photos/clouds.jpg';
+import runway from '@/front/photos/runway.jpg';
+import takeoff from '@/front/photos/takeoff.jpg';
+import terminal from '@/front/photos/terminal.jpg';
 
 export const HERO_SLIDES = [
   { photo: runway, title: 'Find the next expansion', description: 'Rank the airports in a region by demand, gates and growth.' },
