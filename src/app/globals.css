@@ -6,6 +6,7 @@
 
 @theme inline {
     --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
     --font-heading: var(--font-instrument-serif);
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
@@ -47,46 +48,44 @@
 
 :root {
   --radius: 0.75rem;
-  --background: hsl(43 30% 97%);
-  --foreground: hsl(30 30% 20%);
-  --card: hsl(44 28% 98%);
-  --card-foreground: hsl(30 30% 20%);
-  --popover: hsl(44 28% 98%);
-  --popover-foreground: hsl(30 30% 20%);
-  --primary: hsl(30 30% 20%);
-  --primary-foreground: hsl(43 30% 97%);
-  --secondary: hsl(40 22% 93%);
-  --secondary-foreground: hsl(30 30% 20%);
-  --muted: hsl(40 20% 93%);
-  --muted-foreground: hsl(30 15% 40%);
-  --accent: hsl(75 30% 38%);
-  --accent-foreground: hsl(0 0% 100%);
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(0 0% 9%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(0 0% 9%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(0 0% 9%);
+  --primary: hsl(0 0% 9%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(0 0% 96%);
+  --secondary-foreground: hsl(0 0% 9%);
+  --muted: hsl(0 0% 96%);
+  --muted-foreground: hsl(0 0% 35%);
+  --accent: hsl(0 0% 96%);
+  --accent-foreground: hsl(0 0% 9%);
   --destructive: hsl(0 72% 45%);
-  --border: hsl(38 20% 87%);
-  --input: hsl(38 20% 87%);
-  --ring: hsl(75 30% 38%);
-  --chart-1: hsl(75 30% 38%);
-  --chart-2: hsl(30 25% 40%);
-  --chart-3: hsl(40 30% 30%);
-  --chart-4: hsl(43 40% 55%);
-  --chart-5: hsl(27 50% 55%);
-  --sidebar: hsl(43 22% 96%);
-  --sidebar-foreground: hsl(30 22% 32%);
-  --sidebar-accent: hsl(40 18% 90%);
-  --sidebar-accent-foreground: hsl(30 30% 20%);
-  --sidebar-border: hsl(38 18% 89%);
-  --sidebar-ring: hsl(75 30% 38%);
+  --border: hsl(0 0% 90%);
+  --input: hsl(0 0% 90%);
+  --ring: hsl(0 0% 45%);
+  --chart-1: hsl(0 0% 15%);
+  --chart-2: hsl(0 0% 35%);
+  --chart-3: hsl(0 0% 50%);
+  --chart-4: hsl(0 0% 65%);
+  --chart-5: hsl(0 0% 80%);
+  --sidebar: hsl(0 0% 98%);
+  --sidebar-foreground: hsl(0 0% 25%);
+  --sidebar-accent: hsl(0 0% 94%);
+  --sidebar-accent-foreground: hsl(0 0% 9%);
+  --sidebar-border: hsl(0 0% 91%);
+  --sidebar-ring: hsl(0 0% 45%);
 }
-
-
 
 @theme {
   --animate-write: write 2800ms cubic-bezier(0.37, 0, 0.63, 1) both;
 }
 
 @keyframes write {
-  from { mask-position: 100% 0; }
-  to { mask-position: 0 0; }
+  from { mask-position: 100% 0; filter: blur(6px); }
+  to { mask-position: 0 0; filter: blur(0); }
 }
 
 @layer base {
