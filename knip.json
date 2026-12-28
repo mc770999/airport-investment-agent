@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/load-*.ts",
+    "test/server-only.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,css}",
+    "scripts/**/*.ts",
+    "test/**/*.ts"
+  ],
+  "ignoreIssues": {
+    "src/front/components/ui/**": [
+      "exports",
+      "types"
+    ]
+  }
+}
