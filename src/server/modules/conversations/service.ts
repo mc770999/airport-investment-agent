@@ -1,4 +1,5 @@
 import 'server-only';
+import { isToolUIPart } from 'ai';
 import { ConversationNotFoundError, InvalidInputError } from '@/common/errors/errors';
 import { asksForKey, onlyKeyBox, withoutKeyBox, withoutKeyRequest, withSavedKey } from '@/common/lib/key-box';
 import type { AirportMessage } from '@/common/types/airport-message';
@@ -12,13 +13,17 @@ type Question = { id: string; text: string };
 type PreparedQuestion = { id: string; history: AirportMessage[]; messages: AirportMessage[]; title: string; replacesAnswer: boolean };
 
 const isAnswerPart = ({ type }: AirportMessage['parts'][number]) => type === 'text' || type.startsWith('tool-');
+const isUnfinishedTool = (part: AirportMessage['parts'][number]) => isToolUIPart(part) && !part.state.startsWith('output-');
+const withoutUnfinishedTools = <T extends AirportMessage>(message: T): T => ({ ...message, parts: message.parts.filter((part) => !isUnfinishedTool(part)) });
+const hasContent = ({ parts }: AirportMessage) => parts.some((part) => isAnswerPart(part) || part.type === 'data-apiKey');
+const findFinishedMessages = async (id: string) => (await repository.findMessages(id)).map(withoutUnfinishedTools).filter(hasContent);
 const titleOf = (text: string) => text.slice(0, conversationSettings.title.maxCharacters);
 
 export const listConversations = repository.findUserConversations;
 
 export async function openConversation({ id, timeZone, userId }: { id: string; timeZone: string; userId?: string }): Promise<OpenedConversation> {
   if (!conversationId.safeParse(id).success) throw new ConversationNotFoundError();
-  const [conversation, saved] = await Promise.all([repository.findConversation(id), repository.findMessages(id)]);
+  const [conversation, saved] = await Promise.all([repository.findConversation(id), findFinishedMessages(id)]);
   const isOwner = conversation !== undefined && conversation.userId === userId;
   if (!isOwner && conversation?.visibility !== 'shared') throw new ConversationNotFoundError();
 
@@ -27,7 +32,7 @@ export async function openConversation({ id, timeZone, userId }: { id: string; t
 }
 
 async function openForQuestion(id: string, userId: string, question: Question) {
-  const [conversation, saved] = await Promise.all([repository.findConversation(id), repository.findMessages(id)]);
+  const [conversation, saved] = await Promise.all([repository.findConversation(id), findFinishedMessages(id)]);
   const canContinue = conversation ? conversation.userId === userId : await repository.createConversation({ id, userId, title: titleOf(question.text) });
   if (!canContinue) throw new ConversationNotFoundError();
   return { title: conversation?.title ?? titleOf(question.text), history: saved.map(({ createdAt, ...message }): AirportMessage => message) };
@@ -60,9 +65,10 @@ export async function prepareQuestion({ id, userId, question, providerName }: { 
   return prepared;
 }
 
-export async function saveAnswer(prepared: PreparedQuestion, answer: AirportMessage, { failed }: { failed: boolean }) {
+export async function saveAnswer(prepared: PreparedQuestion, response: AirportMessage, { failed }: { failed: boolean }) {
+  const answer = withoutUnfinishedTools(response);
   const hasAnswer = !failed && answer.parts.some(isAnswerPart) && !answer.parts.some(asksForKey);
-  if (answer.parts.length === 0 || (prepared.replacesAnswer && !hasAnswer)) return;
+  if (!hasContent(answer) || (prepared.replacesAnswer && !hasAnswer)) return;
   if (await repository.findConversation(prepared.id)) await saveChange(prepared, [...prepared.messages.filter((message) => message.id !== answer.id), answer]);
 }
 

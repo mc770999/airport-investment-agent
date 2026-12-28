@@ -64,7 +64,7 @@ export const answerQuestion = runAction('answerQuestion', questionInput, async (
           askForKey();
           continue;
         }
-        failed ||= chunk.type === 'error';
+        failed ||= chunk.type === 'error' || chunk.type === 'abort';
         writer.write(chunk as InferUIMessageChunk<AirportMessage>);
       }
     },
