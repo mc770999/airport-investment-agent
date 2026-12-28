@@ -1,16 +1,13 @@
 import type { AirportMessage } from '@/common/types/airport-message';
 import { Message, MessageContent, MessageFooter } from '@/front/components/ui/message';
 import { SHOWN_ON_HOVER } from '../constants';
-import { useConversations } from '../hooks/use-conversations';
 import { hasShownPart } from '../utils';
 import { AgentMessagePart } from './agent-message-part';
 import { MessageActions } from './message-actions';
 import { MessageTime } from './message-time';
-import { ThinkingMessage } from './thinking-message';
 
 export function AgentMessage({ message }: { message: AirportMessage }) {
-  const { answering } = useConversations();
-  if (!hasShownPart(message)) return answering && <ThinkingMessage />;
+  if (!hasShownPart(message)) return null;
 
   return (
     <Message align="start">

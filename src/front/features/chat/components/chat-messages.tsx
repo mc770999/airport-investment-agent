@@ -2,6 +2,7 @@
 import { readFailure } from '@/common/errors/action-result';
 import { usePageFollowsChat } from '../hooks/use-page-follows-chat';
 import { useConversations } from '../hooks/use-conversations';
+import { waitsForAnswer } from '../utils';
 import { ChatMessage } from './chat-message';
 import { FailureMessage } from './failure-message';
 import { ScrollToEndButton } from './scroll-to-end-button';
@@ -16,7 +17,7 @@ export function ChatMessages() {
     <>
       <div role="log" className="flex flex-col gap-6 py-4">
         {conversation.map((message) => <ChatMessage key={message.id} message={message} />)}
-        {status === 'submitted' && <ThinkingMessage />}
+        {waitsForAnswer(conversation, status) && <ThinkingMessage />}
         {failure && <FailureMessage failure={failure} onRetry={answerAgain} />}
       </div>
       {!atEnd && <ScrollToEndButton onClick={() => scrollToEnd('smooth')} />}
