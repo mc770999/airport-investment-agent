@@ -214,6 +214,7 @@
     "working": "Checking the airports…",
     "airport": "Airport",
     "result": "Result",
+    "why": "Why?",
     "rankCandidates": {
       "description": "Judges and ranks US airports as candidates for terminal expansion, using demand and gate use. Finances are not connected yet. Works for every US region and for named US airports.",
       "title": "Terminal expansion candidates",
