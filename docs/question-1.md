@@ -92,7 +92,11 @@ All three read the same settings as the calculation, so they cannot say somethin
 | Data | Source | How we get it |
 |---|---|---|
 | Passengers and seats by month | US Department of Transportation, [T-100 by airport](https://data.bts.gov/d/r495-tyji) | One API request, saved in one table: every Monday on Vercel, or `npm run load:traffic` |
-| Gates | OpenStreetMap, and Wikipedia for Worcester, counted in December 2026 | A list in `src/server/modules/airports/constants.ts` |
+| Airports, cities and states | US Department of Transportation, [Master Coordinate table](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FLL&QO_fu146_anzr=N8vn6v10%20f722146%20gnoyrf) | Saved in `airports`, `states` and `regions`: `npm run load:airports` |
+| Gates | OpenStreetMap, and Wikipedia for Worcester, counted in December 2026 | Saved in `airport_gates`, with the source of each count: `npm run load:gates` |
+
+**Which airports are scored:** open airports in a New England state that have a gate count. Today that is 11.
+`load:gates` prints every count that changed, because one gate more or less changes the score of a small airport a lot.
 
 We save the traffic because the API often answers "unavailable", and new months come only once a month.
 If the request fails, or an airport does not have the newest month yet, nothing is saved and the old data stays.
@@ -111,7 +115,7 @@ We keep 4. Checked in December 2026 on 528 rows: 11 airports, 48 months.
 
 | Column | What it is | Used for |
 |---|---|---|
-| `origin_airport_code` | Airport code, such as BOS | Matching the row to our list of airports |
+| `origin_airport_code` | Airport code, such as BOS | Matching the row to an airport |
 | `reporting_month` | The month | Building the four years |
 | `total_passengers` | Passengers who left from the airport | Passengers per gate, growth, seats filled, last 12 months |
 | `total_seats` | Seats on those flights | Seats filled |
@@ -138,7 +142,7 @@ month, and Boston's has 17% more. This is not in the score or in "Why?" yet.
 | `domestic_departures`, `domestic_passengers`, `domestic_seats`, `domestic_load_factor`, `domestic_passengers_flight`, `domestic_seats_flight`, `domestic_distance_flight`, `domestic_distance_passenger`, `domestic_payload_lbs`, `domestic_freight_lbs`, `domestic_mail_lbs` | The same figures for domestic flights only. Total = domestic + outbound international, so they add nothing new |
 | `outbound_international`, `outbound_international_seats`, `outbound_international_load`, `outbound_international_2`, `outbound_international_seats_1`, `outbound_international_3`, `outbound_international_4`, `outbound_international_payload`, `outbound_international_freight`, `outbound_international_mail` | Flights, seats, averages, distance and cargo of outbound international flights. The passengers are enough |
 | `inbound_international`, `inbound_international_1`, `inbound_international_seats`, `inbound_international_load`, `inbound_international_2`, `inbound_international_seats_1`, `inbound_international_distance`, `inbound_international_distance_1`, `inbound_international_payload`, `inbound_international_freight`, `inbound_international_mail` | Arriving international flights. They are not part of the totals, and there is no such column for domestic arrivals, so we count only departures |
-| `origin_airport_id`, `year`, `origin_city_name`, `origin_airport_name` | A second code, the year that is already in the month, and names we keep in our own list |
+| `origin_airport_id`, `year`, `origin_city_name`, `origin_airport_name` | A second code, the year that is already in the month, and names we have in `airports` |
 
 ## Tradeoffs
 
@@ -149,8 +153,8 @@ month, and Boston's has 17% more. This is not in the score or in "Why?" yet.
   and that small gap gave Portland 10 more points out of 100 for that fact.
 - **Small airports depend on their gate count.** With 5 gates or fewer, the result also shows the score
   with 2 more gates.
-- **New England only.** Another region needs its airports and gates added to the list.
-- **Left out:** airports without a known gate count (the largest are Nantucket, Portsmouth and Martha's
+- **New England only.** We have gates for 229 US airports, but we load traffic only for New England.
+- **Left out:** New England airports without a known gate count (the largest are Nantucket, Portsmouth and Martha's
   Vineyard), FAA forecasts because they are estimates, airport finances, project cost, runways, and how
   full the terminal building is, which nobody publishes.
 

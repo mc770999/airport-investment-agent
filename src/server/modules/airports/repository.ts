@@ -1,13 +1,18 @@
 import 'server-only';
-import { gt, sql } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 import { db, withLoader } from '@/server/db';
 import { airportSettings } from './config';
-import { airportTraffic } from './tables';
-import type { TrafficMonth } from './types';
+import { airportGates, airports, airportTraffic, states } from './tables';
+import type { Airport, TrafficMonth } from './types';
 
 const TRAFFIC_API = 'https://data.bts.gov/resource/r495-tyji.json';
 
 type ApiRow = { origin_airport_code: string; reporting_month: string; total_passengers: string; total_seats: string };
+
+export const findAirports = (region: string): Promise<Airport[]> =>
+  db.select({ code: airports.code, city: airports.city, gates: airportGates.gates }).from(airports)
+    .innerJoin(states, eq(states.code, airports.stateCode)).innerJoin(airportGates, eq(airportGates.airportId, airports.id))
+    .where(and(eq(states.region, region), eq(airports.closed, false))).orderBy(airports.code);
 
 export const findTraffic = (years: number): Promise<TrafficMonth[]> =>
   db.select().from(airportTraffic).where(gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`));

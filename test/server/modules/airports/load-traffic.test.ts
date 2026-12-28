@@ -3,11 +3,11 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { GET } from '@/app/api/cron/load-traffic/route';
 import { db } from '@/server/db';
-import { AIRPORTS } from '@/server/modules/airports/constants';
 import { airportTraffic } from '@/server/modules/airports/tables';
 
 vi.mock('@/server/db', async () => {
-  const testDb = await (await import('../../../database')).createTestDatabase("insert into airport_traffic values ('BOS', '2026-08-01', 5, 10)");
+  const { NEW_ENGLAND } = await import('../../../airport-traffic');
+  const testDb = await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} insert into airport_traffic values ('BOS', '2026-08-01', 5, 10)`);
   const withLoader = async (work: (loader: typeof testDb) => Promise<unknown>) => {
     await testDb.execute('set role airport_loader');
     return work(testDb).finally(() => testDb.execute('set role airport_app'));
@@ -16,7 +16,7 @@ vi.mock('@/server/db', async () => {
 });
 
 const apiRow = (code: string, month: string) => ({ origin_airport_code: code, reporting_month: `${month}T00:00:00.000`, total_passengers: '70', total_seats: '100' });
-const months = AIRPORTS.flatMap(({ code }) => [apiRow(code, '2026-08-01'), apiRow(code, '2026-09-01')]);
+const months = ['BOS', 'BDL', 'PVD', 'PWM', 'HVN', 'BTV', 'MHT', 'BGR', 'ORH', 'PQI', 'AUG'].flatMap((code) => [apiRow(code, '2026-08-01'), apiRow(code, '2026-09-01')]);
 const callWith = (authorization?: string) => GET(new Request('https://example.com/api/cron/load-traffic', { headers: authorization ? { authorization } : {} }));
 const saved = () => db.select().from(airportTraffic).where(eq(airportTraffic.airportCode, 'BOS')).orderBy(airportTraffic.month);
 const api = vi.fn();

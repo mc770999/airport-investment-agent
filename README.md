@@ -21,7 +21,7 @@ cp .env.example .env.local
 | Variable | Needed | Used for |
 |---|---|---|
 | `DATABASE_URL` | Yes | Saved conversations and airport traffic, as the `airport_app` user |
-| `DATABASE_LOADER_URL` | To load data | Writing airport traffic, as the `airport_loader` user |
+| `DATABASE_LOADER_URL` | To load data | Writing the airport data, as the `airport_loader` user |
 | `CRON_SECRET` | Only on Vercel | At least 16 random characters, so only Vercel can start the weekly load |
 
 The site has no AI key of its own. The chat asks each person for a Gemini, OpenAI or Anthropic key.
@@ -34,9 +34,12 @@ alter role airport_app login password '<password>';
 alter role airport_loader login password '<another password>';
 ```
 
-Then load the airport traffic. On Vercel it is loaded again every Monday at 06:00 UTC (`vercel.json`):
+Then load the airports, their gates and the traffic, in this order. On Vercel the traffic is loaded again every Monday
+at 06:00 UTC (`vercel.json`):
 
 ```bash
+npm run load:airports
+npm run load:gates
 npm run load:traffic
 ```
 
