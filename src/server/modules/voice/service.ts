@@ -1,7 +1,7 @@
 import 'server-only';
 import { transcribe } from 'ai';
-import type { z } from 'zod';
 import { ApiKeyLimitError, ApiKeyNeededError, ApiKeyNotValidError, NoSpeechHeardError, TranscriptionFailedError, VoiceDailyLimitError, VoiceLimitError } from '@/common/errors/errors';
+import type { SpokenQuestion } from '@/common/types/spoken-question';
 import { chooseTranscription } from '@/server/infra/ai/ai-setup';
 import { readApiKeys } from '@/server/infra/ai/api-key-cookie';
 import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
@@ -9,7 +9,7 @@ import { createTranscriptionModel } from '@/server/infra/ai/models';
 import { voiceKey } from '@/server/infra/ai/voice-key';
 import { voiceServiceSettings } from './config';
 import * as repository from './repository';
-import type { recordingInput } from './schemas';
+import type { TranscribeRecordingInput } from './types';
 import { today, visitorCode } from './utils';
 
 const { transcription, siteKey } = voiceServiceSettings;
@@ -20,7 +20,7 @@ async function countSiteKeyUse(address: string, secret: string) {
   if (!(await repository.countUse(day, visitorCode(address, day, secret), siteKey.maxUsesPerDay))) throw new VoiceDailyLimitError();
 }
 
-export async function transcribeRecording({ audio, address, signal }: z.infer<typeof recordingInput>) {
+export async function transcribeRecording({ audio, address, signal }: TranscribeRecordingInput): Promise<SpokenQuestion> {
   const chosen = await chooseTranscription(await readApiKeys());
   if (!chosen) throw new ApiKeyNeededError();
   const usesSiteKey = chosen.key === voiceKey;

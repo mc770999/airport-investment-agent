@@ -4,7 +4,7 @@ import { createGoogle } from '@ai-sdk/google';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createProviderRegistry } from 'ai';
 import type { AiModelId, TranscriptionModelId } from '@/common/data/ai-providers';
-import type { ApiKey } from '@/common/schemas/api-key-schema';
+import type { ApiKey } from '@/common/types/api-key';
 
 const registryOf = ({ apiKey }: ApiKey) =>
   createProviderRegistry({

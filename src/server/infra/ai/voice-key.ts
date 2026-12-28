@@ -1,5 +1,5 @@
 import 'server-only';
-import type { ApiKey } from '@/common/schemas/api-key-schema';
+import type { ApiKey } from '@/common/types/api-key';
 
 const { VOICE_GEMINI_API_KEY } = process.env;
 

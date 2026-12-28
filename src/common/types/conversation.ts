@@ -1,7 +1,6 @@
-import type { AirportMessage } from './airport-message';
+import type { z } from 'zod';
+import type { visibilitySchema, conversationSummarySchema, openedConversationSchema } from '../schemas/conversation-schema';
 
-export const VISIBILITIES = ['private', 'shared'] as const;
-
-export type Visibility = (typeof VISIBILITIES)[number];
-export type ConversationSummary = { id: string; title: string; visibility: Visibility };
-export type OpenedConversation = { messages: AirportMessage[]; isOwner: boolean };
+export type Visibility = z.infer<typeof visibilitySchema>;
+export type ConversationSummary = z.infer<typeof conversationSummarySchema>;
+export type OpenedConversation = z.infer<typeof openedConversationSchema>;

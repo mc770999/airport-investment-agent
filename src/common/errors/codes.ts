@@ -10,6 +10,8 @@ export const ERROR_CODES = {
   VOICE_LIMIT: 'validation',
   VOICE_DAILY_LIMIT: 'validation',
   TRANSCRIPTION_FAILED: 'internal',
+  AIRPORT_DATA_MISSING: 'internal',
+  INVALID_RESULT: 'internal',
   UNEXPECTED: 'internal',
 } as const;
 

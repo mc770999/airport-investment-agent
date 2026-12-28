@@ -1,12 +1,10 @@
 import 'server-only';
 import { cookies } from 'next/headers';
-import { z } from 'zod';
-import { AI_MODEL_IDS, type AiModelId } from '@/common/data/ai-providers';
+import type { AiModelId } from '@/common/data/ai-providers';
+import { modelIdSchema } from '@/common/schemas/ai-setup-schema';
 import { aiSettings } from './config';
 
 const COOKIE_OPTIONS = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: aiSettings.modelCookie.lifetimeSeconds } as const;
-
-export const modelIdSchema = z.enum(AI_MODEL_IDS);
 
 export async function readModelCookie() {
   return modelIdSchema.safeParse((await cookies()).get(aiSettings.modelCookie.name)?.value).data;

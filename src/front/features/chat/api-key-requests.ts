@@ -1,6 +1,6 @@
 import type { AiProvider } from '@/common/data/ai-providers';
 import type { ActionResult } from '@/common/errors/action-result';
-import type { ApiKey } from '@/common/schemas/api-key-schema';
+import type { ApiKey } from '@/common/types/api-key';
 import type { AiSetup } from '@/common/types/ai-setup';
 
 const request = async (method: 'GET' | 'POST' | 'DELETE', body?: object): Promise<ActionResult<AiSetup>> =>

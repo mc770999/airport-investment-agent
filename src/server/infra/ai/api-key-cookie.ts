@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { AI_PROVIDERS, type AiProvider } from '@/common/data/ai-providers';
-import type { ApiKey } from '@/common/schemas/api-key-schema';
+import type { ApiKey } from '@/common/types/api-key';
 import { aiSettings } from './config';
 
 const COOKIE_OPTIONS = {

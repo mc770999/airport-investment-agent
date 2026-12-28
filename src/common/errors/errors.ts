@@ -71,3 +71,15 @@ export class VoiceDailyLimitError extends AppError {
     super('VOICE_DAILY_LIMIT', options);
   }
 }
+
+export class AirportDataMissingError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('AIRPORT_DATA_MISSING', options);
+  }
+}
+
+export class InvalidResultError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('INVALID_RESULT', options);
+  }
+}

@@ -2,7 +2,7 @@ import 'server-only';
 import { AI_PROVIDERS, defaultModel, providerOfModel, STARTING_PROVIDER } from '@/common/data/ai-providers';
 import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
-import type { ApiKey } from '@/common/schemas/api-key-schema';
+import type { ApiKey } from '@/common/types/api-key';
 import type { AiSetup } from '@/common/types/ai-setup';
 import { readApiKeys } from './api-key-cookie';
 import { readModelCookie } from './model-cookie';
