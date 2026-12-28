@@ -4,7 +4,8 @@ import { createAirportAgent } from '@/server/agent/airport-agent';
 import { AGENT_INSTRUCTIONS } from '@/server/agent/instructions';
 import { stateFrom } from '@/server/agent/state';
 import { candidatesTable } from '@/server/agent/tools/candidates-table';
-import { chooseWeights, ourWeights, rankCandidates } from '@/server/modules/airports/public';
+import { rankCandidates } from '@/server/modules/airports/service';
+import { chooseWeights } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
   const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
@@ -21,7 +22,7 @@ const call = (id: string, input: object) => ({
 });
 
 test('the result says why each airport has its score', async () => {
-  const { summary, columns, rows, notes } = candidatesTable(await rankCandidates(ourWeights()));
+  const { summary, columns, rows, notes } = candidatesTable(await rankCandidates());
   expect(summary).toBe('Highest score of the 2 airports scored in New England, out of 100: New Haven, CT (HVN) 90. Next: Boston, MA (BOS) 75.');
   expect(columns.map(({ label }) => label)).toEqual([
     'Boarding passengers a year', 'Growth a year', 'Seats filled', 'Last 12 months', 'Gates (estimate)', 'Passengers per gate (estimate)', 'Score (estimate)',

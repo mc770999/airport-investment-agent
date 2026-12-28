@@ -4,18 +4,17 @@ import type { ActionResult } from '@/common/errors/action-result';
 import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
 import type { WeightsResult } from '@/common/schemas/tool-result-schema';
-import { runSafely } from '@/server/infra/run-action';
-import { chooseWeights, chosenWeightsInput } from '@/server/modules/airports/public';
+import { chosenWeightsSchema } from '@/common/schemas/weights-schema';
+import { setWeights } from '@/server/modules/airports/action';
 import { weightsText } from './words';
 
-const { description, result } = messages.tools.setWeights;
+const { description, result: text } = messages.tools.setWeights;
 
 export const setWeightsTool = tool({
   description,
-  inputSchema: chosenWeightsInput,
-  execute: (chosen): Promise<ActionResult<WeightsResult>> =>
-    runSafely('setWeights', async () => {
-      const weights = chooseWeights(chosen);
-      return { kind: 'weights', weights, text: fillText(result, { weights: weightsText(weights) }) };
-    }),
+  inputSchema: chosenWeightsSchema,
+  execute: async (chosen): Promise<ActionResult<WeightsResult>> => {
+    const result = await setWeights(chosen);
+    return result.ok ? { ok: true, data: { kind: 'weights', weights: result.data, text: fillText(text, { weights: weightsText(result.data) }) } } : result;
+  },
 });

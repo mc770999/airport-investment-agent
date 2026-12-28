@@ -157,10 +157,10 @@
       "description": "Sets how much each of the four facts counts in the score. It replaces the earlier weights, and the app remembers it for the rest of the conversation. Send every weight the user wants now. Weights that are left out share the rest of the 100 in the same proportion as ours. Send no weights to go back to ours. Call it alone, before rankCandidates.",
       "input": {
         "weights": {
-          "passengersPerGate": "Weight in percent for passengers per gate. Ours is {ours}.",
-          "growth": "Weight in percent for growth a year. Ours is {ours}.",
-          "seatsFilled": "Weight in percent for seats filled. Ours is {ours}.",
-          "lastYear": "Weight in percent for the last 12 months. Ours is {ours}."
+          "passengersPerGate": "Weight in percent for passengers per gate.",
+          "growth": "Weight in percent for growth a year.",
+          "seatsFilled": "Weight in percent for seats filled.",
+          "lastYear": "Weight in percent for the last 12 months."
         },
         "weightsTotal": "The four weights must add up to 100. If only some are given, they cannot add up to more than 100."
       },

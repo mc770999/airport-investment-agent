@@ -1,5 +1,7 @@
 import { expect, test, vi } from 'vitest';
-import { chooseWeights, chosenWeightsInput, ourWeights, rankCandidates } from '@/server/modules/airports/public';
+import { chosenWeightsSchema } from '@/common/schemas/weights-schema';
+import { rankCandidates } from '@/server/modules/airports/service';
+import { chooseWeights } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
   const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
@@ -13,7 +15,7 @@ vi.mock('@/server/db', async () => {
 const scoresOf = ({ candidates }: Awaited<ReturnType<typeof rankCandidates>>) => candidates.map(({ code, score }) => `${code} ${score}`);
 
 test('the score adds the points of the four facts on fixed scales', async () => {
-  const { candidates, firstMonth, newestMonth, usesOurWeights, leaders } = await rankCandidates(ourWeights());
+  const { candidates, firstMonth, newestMonth, usesOurWeights, leaders } = await rankCandidates();
   const [first, second, last] = candidates;
   expect(candidates.map(({ code }) => code)).toEqual(['HVN', 'BOS', 'AUG']);
 
@@ -36,13 +38,13 @@ test('the score adds the points of the four facts on fixed scales', async () => 
 });
 
 test('an airport with missing months is named and not scored', async () => {
-  const { incomplete, candidates } = await rankCandidates(ourWeights());
+  const { incomplete, candidates } = await rankCandidates();
   expect(incomplete.map(({ code }) => code)).toContain('PWM');
   expect(candidates.map(({ code }) => code)).not.toContain('PWM');
 });
 
 test('the real passengers and seats come with the score', async () => {
-  const { candidates } = await rankCandidates(ourWeights());
+  const { candidates } = await rankCandidates();
   const boston = candidates.find(({ code }) => code === 'BOS');
   expect(boston?.traffic).toEqual({ firstYear: { passengers: 18_000_000, seats: 22_500_000 }, yearBefore: { passengers: 18_000_000, seats: 22_500_000 }, thisYear: { passengers: 19_800_000, seats: 24_750_000 } });
 });
@@ -52,7 +54,7 @@ test('with 0% on passengers per gate, the other three facts share the 100 points
 });
 
 test('a small gate count also gives the score with more gates', async () => {
-  const [first, second] = (await rankCandidates(ourWeights())).candidates;
+  const [first, second] = (await rankCandidates()).candidates;
   expect(first.scoreWithMoreGates).toBe(79);
   expect(second.scoreWithMoreGates).toBeUndefined();
 });
@@ -68,10 +70,10 @@ test('the user can choose weights, and the others share the rest like ours', asy
   expect(bestWithOurWeights?.code).toBe('HVN');
 
   expect(scoresOf(await rankCandidates(chooseWeights({ growth: 100 })))).toEqual(['HVN 100', 'BOS 32', 'AUG 0']);
-  expect(scoresOf(await rankCandidates(chooseWeights({ passengersPerGate: 40, growth: 25, seatsFilled: 20, lastYear: 15 })))).toEqual(scoresOf(await rankCandidates(ourWeights())));
+  expect(scoresOf(await rankCandidates(chooseWeights({ passengersPerGate: 40, growth: 25, seatsFilled: 20, lastYear: 15 })))).toEqual(scoresOf(await rankCandidates()));
   expect((await rankCandidates(chooseWeights({}))).usesOurWeights).toBe(true);
 });
 
 test.each([[{ growth: 101 }], [{ growth: -1 }], [{ growth: 60, seatsFilled: 60 }], [{ passengersPerGate: 40, growth: 40, seatsFilled: 40, lastYear: 40 }], [{ passengersPerGate: 0, growth: 0, seatsFilled: 0, lastYear: 0 }]])('weights %j are refused', (weights) => {
-  expect(chosenWeightsInput.safeParse(weights).success).toBe(false);
+  expect(chosenWeightsSchema.safeParse(weights).success).toBe(false);
 });

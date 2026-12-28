@@ -4,7 +4,7 @@ import { type ActionResult, failureOf } from '@/common/errors/action-result';
 import { ERROR_CODES } from '@/common/errors/codes';
 import { InvalidInputError } from '@/common/errors/errors';
 
-export async function runSafely<Result>(name: string, work: () => Promise<Result>): Promise<ActionResult<Result>> {
+async function runSafely<Result>(name: string, work: () => Promise<Result>): Promise<ActionResult<Result>> {
   try {
     return { ok: true, data: await work() };
   } catch (error) {

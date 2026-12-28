@@ -1,12 +1,13 @@
 import { AirportDataMissingError } from '@/common/errors/errors';
+import type { Weights } from '@/common/schemas/weights-schema';
 import { airportSettings } from './config';
 import { SCORED_REGION } from './constants';
 import { findAirports, findTraffic } from './repository';
-import type { Weights } from './types';
-import { isOurWeights, scoreCandidate, yearTotals } from './utils';
+import { isOurWeights, ourWeights, scoreCandidate, scoringRules, yearTotals } from './utils';
 
-export async function rankCandidates(weights: Weights) {
+export async function rankCandidates(weights: Weights = ourWeights()) {
   const { comparedYears } = airportSettings.traffic;
+  const { closeBelowPoints } = airportSettings.score;
   const [airports, traffic] = await Promise.all([findAirports(SCORED_REGION), findTraffic(comparedYears)]);
   if (airports.length === 0 || traffic.length === 0) throw new AirportDataMissingError();
 
@@ -17,9 +18,9 @@ export async function rankCandidates(weights: Weights) {
   const candidates = measured.flatMap(({ airport, years }) => (years ? scoreCandidate(airport, years, weights) : [])).sort((a, b) => b.score - a.score || b.traffic.thisYear.passengers - a.traffic.thisYear.passengers);
 
   return {
-    region: SCORED_REGION, candidates, weights, usesOurWeights: isOurWeights(weights), firstMonth, newestMonth,
-    leaders: candidates.filter(({ score }) => candidates[0].score - score < airportSettings.score.closeBelowPoints),
+    region: SCORED_REGION, candidates, weights, rules: scoringRules(weights), ourWeights: ourWeights(), usesOurWeights: isOurWeights(weights), firstMonth, newestMonth,
+    leaders: candidates.filter(({ score }) => candidates[0].score - score < closeBelowPoints),
     bestWithOurWeights: candidates.toSorted((a, b) => b.scoreWithOurWeights - a.scoreWithOurWeights).at(0),
-    comparedYears, incomplete: measured.filter(({ years }) => !years).map(({ airport }) => airport),
+    comparedYears, closeBelowPoints, extraGates: airportSettings.gateCheck.extraGates, incomplete: measured.filter(({ years }) => !years).map(({ airport }) => airport),
   };
 }
