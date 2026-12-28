@@ -1,3 +1,4 @@
+import { AirportDataMissingError } from '@/common/errors/errors';
 import { airportSettings } from './config';
 import { SCORED_REGION } from './constants';
 import { findAirports, findTraffic } from './repository';
@@ -7,8 +8,7 @@ import { scoreCandidate, weightsFrom, yearTotals } from './utils';
 export async function rankCandidates({ weights: asked }: RankCandidatesInput) {
   const { comparedYears } = airportSettings.traffic;
   const [airports, traffic] = await Promise.all([findAirports(SCORED_REGION), findTraffic(comparedYears)]);
-  if (airports.length === 0) throw new Error(`There are no airports with gates in ${SCORED_REGION}. Run npm run load:airports and npm run load:gates`);
-  if (traffic.length === 0) throw new Error('There is no airport traffic. Run npm run load:traffic');
+  if (airports.length === 0 || traffic.length === 0) throw new AirportDataMissingError();
 
   const months = traffic.map(({ month }) => month).sort();
   const [firstMonth, newestMonth] = [months[0], months[months.length - 1]];

@@ -47,3 +47,9 @@ export class AnswerFailedError extends AppError {
     super('ANSWER_FAILED', options);
   }
 }
+
+export class AirportDataMissingError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('AIRPORT_DATA_MISSING', options);
+  }
+}
