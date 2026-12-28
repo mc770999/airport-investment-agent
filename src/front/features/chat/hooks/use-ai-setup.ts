@@ -19,6 +19,9 @@ export function useAiSetup() {
 
   useEffect(() => void load(), [load]);
 
-  const setModelId = (modelId: AiModelId) => setSetup((current) => current && { ...current, modelId });
+  const setModelId = (modelId: AiModelId) => {
+    setSetup((current) => current && { ...current, modelId });
+    void load();
+  };
   return { setup, failure, load, setSetup, setModelId, keysOpen, setKeysOpen };
 }
