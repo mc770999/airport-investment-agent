@@ -1,6 +1,6 @@
 'use client';
 import { usePathname, useRouter } from 'next/navigation';
-import { CHAT_PATH } from '@/common/data/site-constants';
+import { siteSettings } from '@/common/data/config';
 import messages from '@/common/messages/en.json';
 import type { ConversationSummary } from '@/common/types/conversation';
 import { Button } from '@/front/components/ui/button';
@@ -19,7 +19,7 @@ export function DeleteDialog({ conversation: { id, title }, open, onOpenChange }
   const pathname = usePathname();
   const { run, pending, error } = useAction(deleteConversation, () => {
     removeConversation(id);
-    if (id === conversationId && pathname === CHAT_PATH) router.replace(CHAT_PATH);
+    if (id === conversationId && pathname === siteSettings.chat.path) router.replace(siteSettings.chat.path);
   });
 
   return (
