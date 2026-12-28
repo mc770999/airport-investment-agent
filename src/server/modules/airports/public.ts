@@ -1,1 +1,0 @@
-export { scoringRules } from './utils';
