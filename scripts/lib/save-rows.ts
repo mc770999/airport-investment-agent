@@ -1,5 +1,6 @@
 import postgres from 'postgres';
 import { loadSettings } from './config.ts';
+import { refreshApp } from './refresh-app.ts';
 
 export type Row = Record<string, string | number | boolean | null>;
 export type TableRows = { table: string; key: string[]; rows: Row[]; stampColumn?: string };
@@ -10,8 +11,8 @@ export function connectLoader() {
   return postgres(url, { prepare: false, max: loadSettings.database.maxConnections, max_pipeline: loadSettings.database.maxPipelinedQueries } as postgres.Options<Record<string, never>>);
 }
 
-export const saveTables = (sql: ReturnType<typeof connectLoader>, tables: TableRows[]) =>
-  sql.begin(async (save) => {
+export async function saveTables(sql: ReturnType<typeof connectLoader>, tables: TableRows[]) {
+  await sql.begin(async (save) => {
     for (const { table, key, rows, stampColumn } of tables) {
       const columns = Object.keys(rows[0]);
       const updates = columns.filter((column) => !key.includes(column)).map((column) => `${column} = excluded.${column}`).concat(stampColumn ? `${stampColumn} = now()` : []);
@@ -20,3 +21,5 @@ export const saveTables = (sql: ReturnType<typeof connectLoader>, tables: TableR
       console.log(`${table}: ${rows.length}`);
     }
   });
+  await refreshApp(tables.map(({ table }) => table));
+}

@@ -18,6 +18,7 @@
     "db:seed": "node --env-file=.env.local --experimental-strip-types src/server/db/seed.ts",
     "load:airports": "node --env-file=.env.local --experimental-strip-types scripts/load-airports.ts",
     "load:traffic": "node --env-file=.env.local --experimental-strip-types scripts/load-traffic.ts",
+    "load:gates": "node --env-file=.env.local --experimental-strip-types scripts/load-gates.ts",
     "load:delays": "node --env-file=.env.local --experimental-strip-types scripts/load-delays.ts"
   },
   "dependencies": {
