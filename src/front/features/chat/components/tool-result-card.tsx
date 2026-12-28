@@ -1,6 +1,6 @@
 import { ChevronDownIcon } from 'lucide-react';
 import messages from '@/common/messages/en.json';
-import type { TableResult } from '@/common/schemas/tool-result-schema';
+import type { TableResult } from '@/common/types/tool-result';
 import { Button } from '@/front/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/front/components/ui/collapsible';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/front/components/ui/table';

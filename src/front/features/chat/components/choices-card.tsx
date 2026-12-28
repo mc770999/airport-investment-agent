@@ -3,7 +3,7 @@ import { type FormEvent, useState } from 'react';
 import { containsApiKey } from '@/common/data/ai-providers';
 import { questionSettings } from '@/common/data/config';
 import messages from '@/common/messages/en.json';
-import type { ChoicesResult } from '@/common/schemas/tool-result-schema';
+import type { ChoicesResult } from '@/common/types/tool-result';
 import { Button } from '@/front/components/ui/button';
 import { Input } from '@/front/components/ui/input';
 import { useConversations } from '../hooks/use-conversations';

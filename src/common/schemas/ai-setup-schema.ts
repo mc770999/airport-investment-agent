@@ -11,5 +11,3 @@ export const aiSetupSchema = z.object({
   modelGroups: z.array(z.object({ provider: z.string(), models: z.array(z.object({ id: modelIdSchema, name: z.string(), cost: z.string() })) })),
   modelId: modelIdSchema.optional(),
 });
-
-export type AiSetup = z.infer<typeof aiSetupSchema>;

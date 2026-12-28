@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { siteSettings } from '@/common/data/config';
 import messages from '@/common/messages/en.json';
-import type { ConversationSummary } from '@/common/schemas/conversation-schema';
+import type { ConversationSummary } from '@/common/types/conversation';
 import { Button } from '@/front/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/front/components/ui/dialog';
 import { useAction } from '@/front/core/actions/use-action';

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import messages from '@/common/messages/en.json';
 import { FACTS } from '../data/scoring-facts';
+import type { Weights } from '../types/weights';
 
 const { weights: text, weightsTotal } = messages.tools.setWeights.input;
 
@@ -8,7 +9,6 @@ const weight = z.number().min(0).max(100);
 
 export const weightsSchema = z.object({ passengersPerGate: weight, growth: weight, seatsFilled: weight, lastYear: weight });
 
-export type Weights = z.infer<typeof weightsSchema>;
 
 const totalIsPossible = (chosen: Partial<Weights>) => {
   const given = FACTS.flatMap((fact) => chosen[fact] ?? []);

@@ -1,9 +1,9 @@
 import { AirportDataMissingError } from '@/common/errors/errors';
-import type { Ranking } from '@/common/schemas/ranking-schema';
-import type { Region } from '@/common/schemas/region-schema';
+import type { Ranking } from '@/common/types/ranking';
+import type { Region } from '@/common/types/region';
 import { airportSettings } from './config';
 import { findAirports, findStatesWithRegion, findTraffic } from './repository';
-import type { RankCandidatesInput } from './schemas';
+import type { RankCandidatesInput } from './types';
 import { isOurWeights, ourWeights, scoreCandidate, scoringRules, yearTotals } from './utils';
 
 export async function listRegions(): Promise<Region[]> {

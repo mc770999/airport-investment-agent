@@ -18,6 +18,8 @@ const SERVICE = /^src\/server\/modules\/[^/]+\/service\.ts$/;
 const MODULE_FILE = /^src\/server\/modules\/[^/]+\/(action|service|repository|schemas|types|tables|utils|constants|config|public)\.ts$/;
 const AGENT = /^src\/server\/agent\//;
 const TOOLS = /^src\/server\/agent\/tools\//;
+const SCHEMAS = /^src\/(common\/schemas\/.+|server\/(modules\/[^/]+|infra\/.+)\/schemas)\.ts$/;
+const TYPES = /^src\/(common\/types\/.+|server\/modules\/[^/]+\/types)\.ts$/;
 const RUN_ACTION = 'src/server/infra/run-action.ts';
 const ZOD = /from\s*(['"])zod\1/;
 const ACTIONS = /\brunAction\(/;
@@ -46,8 +48,9 @@ const LAYERS: Layer[] = [
 const runsInBrowser = (code: string) => /^\s*(['"])use client\1/.test(code);
 const isServerAction = (code: string) => /^\s*(['"])use server\1/.test(code);
 
-function reasonAgainst({ from, to, typeOnly }: Import, files: Map<string, string>) {
+function reasonAgainst({ from, to, typeOnly, takesType }: Import, files: Map<string, string>) {
   if (typeOnly && TYPE_EXCEPTIONS.some((exception) => exception.from === from && exception.to === to)) return undefined;
+  if (takesType && SCHEMAS.test(to) && !TYPES.test(from)) return 'take a type from a types file, never from a schema file';
   if (TEST.test(to)) return TEST.test(from) ? undefined : 'only tests may use test files';
   if (!SOURCE.test(from)) return undefined;
   if (!SOURCE.test(to)) return 'the app may not use files outside src';
@@ -81,10 +84,11 @@ function findCircles(imports: Import[]) {
 }
 
 export function findProblems(files: Map<string, string>) {
-  const { imports, problems } = findImports(files);
+  const { imports, problems, typeExporters } = findImports(files);
   const names = [...files.keys()];
   return [
     ...problems,
+    ...typeExporters.filter((file) => SCHEMAS.test(file)).map((file) => `${file}: a schema file holds only schemas, so write its types in a types file`),
     ...names.filter((file) => TEST_FILE.test(file) && !TEST.test(file)).map((file) => `${file}: tests belong in the test folder`),
     ...names.filter((file) => file.startsWith('src/server/modules/') && !MODULE_FILE.test(file)).map((file) => `${file}: a module holds only action, service, repository, schemas, types, tables, utils, constants, config and public`),
     ...names.filter((file) => SOURCE.test(file) && file !== RUN_ACTION).filter((file) => ACTIONS.test(files.get(file) ?? '') && ZOD.test(files.get(file) ?? '')).map((file) => `${file}: write what an action takes and returns in schemas.ts`),

@@ -2,9 +2,9 @@ import { FACTS } from '@/common/data/scoring-facts';
 import { figureText } from '@/common/lib/figure-text';
 import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
-import type { Weights } from '@/common/schemas/weights-schema';
-import type { Airport, Candidate, Fact, Figures, YearTotal } from '@/common/schemas/ranking-schema';
-import type { ScoringRule } from '@/common/schemas/scoring-rule-schema';
+import type { Weights } from '@/common/types/weights';
+import type { Airport, Candidate, Fact, Figures, YearTotal } from '@/common/types/ranking';
+import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
 import type { TrafficMonth } from './types';
 

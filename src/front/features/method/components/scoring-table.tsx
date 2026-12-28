@@ -1,5 +1,5 @@
 import messages from '@/common/messages/en.json';
-import type { ScoringRule } from '@/common/schemas/scoring-rule-schema';
+import type { ScoringRule } from '@/common/types/scoring-rule';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/front/components/ui/table';
 
 const { table } = messages.method;

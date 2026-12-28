@@ -1,6 +1,6 @@
 import 'server-only';
 import { and, eq, gt, inArray, isNotNull, sql } from 'drizzle-orm';
-import type { Airport } from '@/common/schemas/ranking-schema';
+import type { Airport } from '@/common/types/ranking';
 import { db } from '@/server/db';
 import { airportGates, airports, airportTraffic, states } from './tables';
 import type { TrafficMonth } from './types';

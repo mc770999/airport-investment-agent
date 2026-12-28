@@ -3,8 +3,8 @@ import { figureText } from '@/common/lib/figure-text';
 import { fillText } from '@/common/lib/fill-text';
 import { count, decimal } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
-import type { TableResult } from '@/common/schemas/tool-result-schema';
-import type { Candidate, Ranking } from '@/common/schemas/ranking-schema';
+import type { TableResult } from '@/common/types/tool-result';
+import type { Candidate, Fact, Ranking } from '@/common/types/ranking';
 import { labelOf, listOf, monthOf, weightsText } from './words';
 
 type Column = { label: string; cell: (candidate: Candidate) => string };
@@ -49,7 +49,7 @@ const tableColumns = ({ usesOurWeights }: Ranking): Column[] => [
 function whyThisScore({ score, points, figures, traffic, gates, scoreWithMoreGates }: Candidate, { weights, rules, comparedYears, extraGates }: Ranking) {
   const { firstYear, yearBefore, thisYear } = traffic;
   const measured = { gates, years: comparedYears - 1, first: count(firstYear.passengers), before: count(yearBefore.passengers), now: count(thisYear.passengers), seats: count(thisYear.seats) };
-  const whyThesePoints = (fact: (typeof FACTS)[number]) => {
+  const whyThesePoints = (fact: Fact) => {
     const { noPoints, allPoints } = rules[FACTS.indexOf(fact)];
     return fillText(text.reasons[fact], { ...measured, figure: figureText(fact, figures[fact]), points: decimal(points[fact]), weight: decimal(weights[fact]), noPoints, allPoints });
   };

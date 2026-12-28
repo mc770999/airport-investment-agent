@@ -1,4 +1,4 @@
-import type { Region } from '@/common/schemas/region-schema';
+import type { Region } from '@/common/types/region';
 import { offerChoicesTool } from './offer-choices';
 import { rankCandidatesTool } from './rank-candidates';
 import { setWeightsTool } from './set-weights';

@@ -4,7 +4,7 @@ import { after } from 'next/server';
 import { AI_PROVIDERS } from '@/common/data/ai-providers';
 import { failureOf, readFailure } from '@/common/errors/action-result';
 import { AnswerFailedError, ApiKeyLimitError, ApiKeyNeededError } from '@/common/errors/errors';
-import type { AskedQuestion } from '@/common/schemas/question-schema';
+import type { AskedQuestion } from '@/common/types/question';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { chooseKeyAndModel } from '../infra/ai/ai-setup';
 import { readApiKeys } from '../infra/ai/api-key-cookie';

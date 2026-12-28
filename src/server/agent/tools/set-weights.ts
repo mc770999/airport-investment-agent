@@ -3,7 +3,7 @@ import { tool } from 'ai';
 import type { ActionResult } from '@/common/errors/action-result';
 import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
-import type { WeightsResult } from '@/common/schemas/tool-result-schema';
+import type { WeightsResult } from '@/common/types/tool-result';
 import { chosenWeightsSchema } from '@/common/schemas/weights-schema';
 import { setWeights } from '@/server/modules/airports/action';
 import { weightsText } from './words';

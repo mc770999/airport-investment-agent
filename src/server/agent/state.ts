@@ -1,6 +1,6 @@
 import type { ActionResult } from '@/common/errors/action-result';
-import type { WeightsResult } from '@/common/schemas/tool-result-schema';
-import type { Weights } from '@/common/schemas/weights-schema';
+import type { WeightsResult } from '@/common/types/tool-result';
+import type { Weights } from '@/common/types/weights';
 import type { AirportMessage } from '@/common/types/airport-message';
 
 export type AgentState = { weights?: Weights };

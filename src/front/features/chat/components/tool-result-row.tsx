@@ -2,7 +2,7 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import messages from '@/common/messages/en.json';
-import type { TableResult } from '@/common/schemas/tool-result-schema';
+import type { TableResult } from '@/common/types/tool-result';
 import { Badge } from '@/front/components/ui/badge';
 import { Button } from '@/front/components/ui/button';
 import { TableCell, TableHead, TableRow } from '@/front/components/ui/table';

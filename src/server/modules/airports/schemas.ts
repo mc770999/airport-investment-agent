@@ -8,5 +8,3 @@ export const scoringRulesSchema = { input: z.void(), output: z.array(scoringRule
 export const regionsSchema = { input: z.void(), output: z.array(regionSchema) };
 export const setWeightsSchema = { input: chosenWeightsSchema, output: weightsSchema };
 export const rankCandidatesSchema = { input: z.object({ region: z.string(), weights: weightsSchema.optional() }), output: rankingSchema };
-
-export type RankCandidatesInput = z.infer<typeof rankCandidatesSchema.input>;

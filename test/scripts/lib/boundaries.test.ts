@@ -110,3 +110,28 @@ test.each([`${AIRPORTS}/action.ts`, 'src/server/infra/ai/key-actions.ts', 'src/a
   expect(problemsOf({ [file]: good })).toEqual([]);
   expect(problemsOf({ [file]: `${good}\nimport { z } from 'zod';` })).toEqual(expect.arrayContaining([expect.stringContaining('in schemas.ts')]));
 });
+
+const SCHEMA_FILES = ['src/common/schemas/a-schema.ts', `${AIRPORTS}/schemas.ts`, 'src/server/infra/ai/schemas.ts'];
+
+test.each(SCHEMA_FILES)('a schema file exports no type: %s', (file) => {
+  for (const code of ['export type A = string;', 'export interface A { a: string }', 'type A = string;\nexport { A };', "export type { A } from './b';", "export { type A } from './b';", "export type * from './b';"]) {
+    expect(problemsOf({ [file]: code, [file.replace(/[^/]+$/, 'b.ts')]: '' })).toContainEqual(expect.stringContaining('holds only schemas'));
+  }
+  expect(problemsOf({ [file]: 'type A = string;\nexport const a: A = "";' })).toEqual([]);
+});
+
+test.each(SCHEMA_FILES)('no type is taken from a schema file: %s', (file) => {
+  const from = file.replace(/[^/]+$/, 'service.ts');
+  const name = `./${file.slice(file.lastIndexOf('/') + 1, -3)}`;
+  for (const code of [`import type { A } from '${name}';`, `import { a, type A } from '${name}';`, `export type { A } from '${name}';`]) {
+    expect(problemsOf({ [from]: code, [file]: '' })).toContainEqual(expect.stringContaining('never from a schema file'));
+  }
+  expect(problemsOf({ [from]: `import { a } from '${name}';`, [file]: '' })).not.toContainEqual(expect.stringContaining('never from a schema file'));
+});
+
+test.each([
+  ['src/common/types/a.ts', 'src/common/schemas/a-schema.ts'],
+  [`${AIRPORTS}/types.ts`, `${AIRPORTS}/schemas.ts`],
+])('%s may build its types on %s', (from, to) => {
+  expect(problemsOf({ [from]: `import type { a } from '@/${to.slice(4, -3)}';\nexport type A = typeof a;`, [to]: 'export const a = 1;' })).toEqual([]);
+});
