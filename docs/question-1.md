@@ -1,14 +1,28 @@
 # Question 1: Which airports in New England are strong candidates for terminal expansion?
 
-> **Early research, written before the app was built.** [The design document](design.md) describes
-> what was built. Main points below that are out of date:
->
-> - The tools in section 8 were built differently: there is one tool for this question,
->   `rankCandidates`, and no `checkDemand`, `checkGates` or `checkFinances`.
-> - Runways are not loaded or checked.
-> - Airport finances are not loaded, so that check always shows "No data".
-> - The choices left open in sections 4 and 10 have been made, and data is now loaded into the
->   database ahead of time.
+## What we built
+
+**Answer, data to August 2026:** Portland (80) and New Haven (77) have the highest scores and are about
+equal. Boston and Bangor follow with 67.
+
+1. **Compare inside the region only.** An airport needs gate data to be scored; the others are named.
+2. **Measure three facts:** growth in boarding passengers, share of seats filled, and boarding
+   passengers per gate.
+3. **Use recent data.** Growth uses at most five years without COVID, so it starts in September 2022,
+   and recent years count more. The other two facts use the last 12 months.
+4. **Turn each fact into a place** from 0 to 100: the share of the region's other airports that are lower.
+5. **The score is the average of the three places.** Less than 10 points apart is about equal.
+
+Left out on purpose: the FAA forecast, because it is an estimate; airport finances and project cost;
+runways; and how full the terminal building is, which nobody publishes. Reasons and tradeoffs are in
+[the design document](design.md).
+
+---
+
+# Early research
+
+> Written before the app was built, and replaced by the section above. It judged airports with a
+> forecast, a gate check and a finance check. None of these is used today.
 
 Everything we know so far. Research as of 2026-12-28.
 Points marked **Proposed** still need a decision. Points marked **Not tested** still need checking.

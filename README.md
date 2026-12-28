@@ -8,14 +8,15 @@ It answers four kinds of question, each with a fixed calculation in code on publ
 - Which airports in a region are candidates for terminal expansion?
 - How congested is an airport, compared with another?
 - What share of an airport's flights are long haul?
-- How much demand does an airport turn away, and why?
+- How much unmet demand does an airport have, and why?
+
+It also looks up passengers, seats and flights by year, with the newest months read from the public API.
 
 AI chooses the calculation and explains the result. It does not produce the figures. See
 [docs/design.md](docs/design.md) for the scoring, tradeoffs and use of AI.
 
-**Current limits:** gate use is measured only for Boston and Providence, and airport finances are
-not loaded, so no airport can be rated Strong. Unmet demand is a modelled range. Voice is not
-built.
+**Current limits:** this is a first screening, so it does not predict project cost or profit, or
+show how full a terminal is. Unmet demand is a modelled range. Voice is not built.
 
 Built with Next.js, TypeScript, the Vercel AI SDK, Postgres and Drizzle.
 
@@ -34,6 +35,7 @@ cp .env.example .env.local
 |---|---|---|
 | `DATABASE_URL` | Yes | The app: airport data and saved conversations, as the `airport_app` user |
 | `DATABASE_LOADER_URL` | To load data | The loader scripts, as the `airport_loader` user |
+| `APP_URL`, `DATA_REFRESH_SECRET` | No | After loading, the scripts tell this app to drop its saved results. The app and the scripts need the same long random secret. Without them, old data can show for up to a day |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | No | A Gemini key for people who do not add their own |
 
 Without a site key, the chat asks each person for a Gemini, OpenAI or Anthropic key.
@@ -65,12 +67,12 @@ take a while.
 npm run db:seed         # regions and their states
 npm run load:airports   # airports
 npm run load:traffic    # traffic by airport, traffic by route, passenger forecast
+npm run load:gates      # gates at each airport, from OpenStreetMap
 npm run load:delays     # 12 months of delays and taxi times
 ```
 
 `load:traffic` can load one part: `npm run load:traffic -- traffic`, `routes` or `forecasts`.
-`load:delays` needs the airport traffic first and skips months already loaded. Gate counts for
-Boston and Providence are stored in the code, so they need no loading.
+`load:gates` and `load:delays` need the airport traffic first. `load:delays` skips months already loaded.
 
 ### 4. Start
 
@@ -100,14 +102,15 @@ GitHub Actions runs both, plus `npm run build`, on every pull request and on pus
 | `src/server/agent` | The agent, its instructions and tools |
 | `src/server/modules/airports` | The calculations: scoring, congestion, unmet demand |
 | `src/server/modules/conversations` | Saved conversations |
-| `src/server/db` | Table definitions and migrations |
+| `src/server/db` | Connection, cache, seed and migrations. Each module defines its tables in its `tables.ts` |
 | `src/server/infra` | AI providers, API keys, cookies |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Data loaders and the boundary check |
 | `test` | All tests, in the same folders as the code they test, and their helpers |
 | `docs` | Design and research notes |
 
-`npm run check:boundaries` enforces which folder may import which.
+`npm run check:boundaries` enforces which folder may import which, and that a module holds only the fixed files
+(`action`, `service`, `repository`, `schemas`, `types`, `tables`, `utils`, `constants`, `config`, `public`).
 
 ## Documents
 
