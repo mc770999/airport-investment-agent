@@ -1,0 +1,15 @@
+import messages from '@/common/messages/en.json';
+import type { AirportMessage } from '@/common/types/airport-message';
+import { useConversations } from '../hooks/use-conversations';
+import { ToolResultCard } from './tool-result-card';
+import { WaitingText } from './waiting-text';
+
+type ToolPart = Extract<AirportMessage['parts'][number], { type: `tool-${string}` }>;
+
+export function ToolMessage({ part: { state, output } }: { part: ToolPart }) {
+  const { answering } = useConversations();
+  if (state === 'output-error') return null;
+  if (state !== 'output-available') return answering ? <WaitingText text={messages.tools.working} /> : null;
+  if (!output.ok) return <p role="alert" className="text-destructive">{messages.errors[output.code]}</p>;
+  return <ToolResultCard {...output.data} />;
+}
