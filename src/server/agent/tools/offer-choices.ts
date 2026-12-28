@@ -3,7 +3,7 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import type { ActionResult } from '@/common/errors/action-result';
 import messages from '@/common/messages/en.json';
-import type { ToolResult } from '@/common/schemas/tool-result-schema';
+import type { ChoicesResult } from '@/common/schemas/tool-result-schema';
 import { agentSettings } from '../config';
 
 const { description, input: text } = messages.tools.offerChoices;
@@ -18,5 +18,5 @@ export const offerChoicesTool = tool({
     choices: z.array(choice).min(minChoices).max(maxChoices).refine((choices) => new Set(choices).size === choices.length, text.different).describe(text.choices),
     openChoice: choice.optional().describe(text.openChoice),
   }),
-  execute: async (input): Promise<ActionResult<ToolResult>> => ({ ok: true, data: { kind: 'choices', ...input } }),
+  execute: async (input): Promise<ActionResult<ChoicesResult>> => ({ ok: true, data: { kind: 'choices', ...input } }),
 });

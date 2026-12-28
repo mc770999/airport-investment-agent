@@ -1,9 +1,9 @@
 import { fillText } from '@/common/lib/fill-text';
-import { count, decimal, percent } from '@/common/lib/number-text';
+import { count, decimal } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { TableResult } from '@/common/schemas/tool-result-schema';
-import { airportSettings, type Candidate, FACTS, figureText, MEASURED_FACTS, type rankCandidates, scoringRules, type Weights } from '@/server/modules/airports/public';
-import { labelOf, listOf, monthOf } from './words';
+import { airportSettings, type Candidate, FACTS, figureText, MEASURED_FACTS, type rankCandidates, scoringRules } from '@/server/modules/airports/public';
+import { labelOf, listOf, monthOf, weightsText } from './words';
 
 type Ranking = Awaited<ReturnType<typeof rankCandidates>>;
 type Column = { label: string; cell: (candidate: Candidate) => string };
@@ -13,7 +13,6 @@ const { facts, rankCandidates: text } = messages.tools;
 
 const estimate = (label: string) => fillText(text.columns.estimate, { label });
 const withScore = (airport: Candidate) => `${labelOf(airport)} ${airport.score}`;
-const weightsText = (weights: Weights) => listOf(FACTS.map((fact) => `${facts[fact].name.toLowerCase()} ${percent(weights[fact])}`));
 
 export function candidatesTable(ranking: Ranking): TableResult {
   const columns = tableColumns(ranking);

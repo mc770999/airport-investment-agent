@@ -13,7 +13,11 @@ const mapFacts = (valueOf: (fact: Fact) => number) => Object.fromEntries(FACTS.m
 const monthNumber = (month: string) => Number(month.slice(0, 4)) * MONTHS_IN_YEAR + Number(month.slice(5, 7));
 const percentChange = (from: number, to: number, years = 1) => ((to / from) ** (1 / years) - 1) * 100;
 
-export function weightsFrom(asked: Partial<Weights> = {}): Weights {
+export const ourWeights = (): Weights => ({ ...weightsPercent });
+
+export const isOurWeights = (weights: Weights) => FACTS.every((fact) => weights[fact] === weightsPercent[fact]);
+
+export function chooseWeights(asked: Partial<Weights>): Weights {
   const others = FACTS.filter((fact) => asked[fact] === undefined);
   const left = 100 - sum(FACTS.map((fact) => asked[fact] ?? 0));
   const ourTotal = sum(others.map((fact) => weightsPercent[fact]));

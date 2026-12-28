@@ -76,6 +76,9 @@ Our weights are the default. In the chat a user can ask, for example, "make grow
 - The AI never chooses a weight. If the user gives no number, it shows a few percentages as buttons, with a
   field for another one.
 - The result shows the weights it used, and our score in its own column.
+- Code remembers the weights, not the AI. The tool `setWeights` returns them, and `prepareStep` puts them in
+  the agent's state (the AI SDK's `runtimeContext`). `rankCandidates` gets them from there and has no weights
+  input. The state lives during one answer. The next answer reads the last weights from the conversation.
 
 The scales are fixed. Changing both at once would make it hard to see why a score moved.
 

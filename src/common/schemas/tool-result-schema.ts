@@ -12,6 +12,12 @@ const tableResultSchema = z.object({
 
 const choicesResultSchema = z.object({ kind: z.literal('choices'), title: z.string(), choices: z.array(z.string()), openChoice: z.string().optional() });
 
+const weightsResultSchema = z.object({
+  kind: z.literal('weights'),
+  weights: z.object({ passengersPerGate: z.number(), growth: z.number(), seatsFilled: z.number(), lastYear: z.number() }),
+  text: z.string(),
+});
+
 export type TableResult = z.infer<typeof tableResultSchema>;
 export type ChoicesResult = z.infer<typeof choicesResultSchema>;
-export type ToolResult = TableResult | ChoicesResult;
+export type WeightsResult = z.infer<typeof weightsResultSchema>;

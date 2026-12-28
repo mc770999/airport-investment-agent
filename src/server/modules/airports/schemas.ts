@@ -5,7 +5,7 @@ import { airportSettings } from './config';
 import { FACTS } from './constants';
 import type { Fact, Weights } from './types';
 
-const { weights, weightsTotal } = messages.tools.rankCandidates.input;
+const { weights, weightsTotal } = messages.tools.setWeights.input;
 const weight = (fact: Fact) => z.number().min(0).max(100).optional().describe(fillText(weights[fact], { ours: airportSettings.score.weightsPercent[fact] }));
 
 const totalIsPossible = (asked: Partial<Weights>) => {
@@ -14,12 +14,6 @@ const totalIsPossible = (asked: Partial<Weights>) => {
   return given.length === FACTS.length ? Math.abs(total - 100) < 0.1 : total <= 100;
 };
 
-export const rankCandidatesInput = z.object({
-  weights: z
-    .object({ passengersPerGate: weight('passengersPerGate'), growth: weight('growth'), seatsFilled: weight('seatsFilled'), lastYear: weight('lastYear') })
-    .refine(totalIsPossible, weightsTotal)
-    .optional()
-    .describe(weights.all),
-});
-
-export type RankCandidatesInput = z.infer<typeof rankCandidatesInput>;
+export const chosenWeightsInput = z
+  .object({ passengersPerGate: weight('passengersPerGate'), growth: weight('growth'), seatsFilled: weight('seatsFilled'), lastYear: weight('lastYear') })
+  .refine(totalIsPossible, weightsTotal);

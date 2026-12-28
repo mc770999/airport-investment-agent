@@ -14,6 +14,7 @@ import { ensureVisitorId } from '../infra/visitor-cookie';
 import { prepareQuestion, saveAnswer } from '../modules/conversations/public';
 import { createAirportAgent } from './airport-agent';
 import { describeHiddenParts } from './hidden-parts';
+import { stateFrom } from './state';
 
 function toAppError(cause: unknown) {
   if (isKeyRefused(cause)) return new ApiKeyNeededError({ cause });
@@ -23,7 +24,7 @@ function toAppError(cause: unknown) {
 
 const askAgent = async (model: LanguageModel, messages: AirportMessage[], signal: AbortSignal) =>
   createAgentUIStream({
-    agent: await createAirportAgent(model),
+    agent: await createAirportAgent(model, stateFrom(messages)),
     uiMessages: describeHiddenParts(messages),
     abortSignal: signal,
     onError: (error) => JSON.stringify(failureOf(toAppError(error))),

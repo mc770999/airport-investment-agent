@@ -1,16 +1,32 @@
 import { isStepCount, type LanguageModel, type StepResult, ToolLoopAgent } from 'ai';
 import { agentSettings } from './config';
 import { AGENT_INSTRUCTIONS } from './instructions';
+import { type AgentState, toolsContextFrom, weightsIn } from './state';
 import { airportTools } from './tools';
 
 type AirportTools = Awaited<ReturnType<typeof airportTools>>;
+type Step = StepResult<AirportTools, AgentState>;
 
-const waitsForChoice = ({ steps }: { steps: StepResult<AirportTools>[] }) => steps[steps.length - 1].toolResults.some(({ toolName }) => toolName === 'offerChoices');
+const waitsForChoice = ({ steps }: { steps: Step[] }) => steps[steps.length - 1].toolResults.some(({ toolName }) => toolName === 'offerChoices');
 
-const lastStepWritesText = ({ stepNumber }: { stepNumber: number }) => (stepNumber === agentSettings.answer.maxSteps - 1 ? { toolChoice: 'none' as const } : {});
+const newWeightsIn = (step?: Step) => step?.toolResults.flatMap((result) => (result.toolName === 'setWeights' && !result.dynamic ? (weightsIn(result.output) ?? []) : [])).at(-1);
 
-export const createAirportAgent = async (model: LanguageModel) =>
+function prepareStep({ steps, stepNumber, runtimeContext }: { steps: Step[]; stepNumber: number; runtimeContext: AgentState }) {
+  const lastStep = steps.at(-1);
+  const newWeights = newWeightsIn(lastStep);
+  const state = newWeights ? { weights: newWeights } : runtimeContext;
+  const rankedWithOldWeights = newWeights && lastStep?.toolResults.some(({ toolName }) => toolName === 'rankCandidates');
+  return { runtimeContext: state, toolsContext: toolsContextFrom(state), ...toolChoiceFor(stepNumber, Boolean(rankedWithOldWeights)) };
+}
+
+function toolChoiceFor(stepNumber: number, rankAgain: boolean) {
+  if (stepNumber === agentSettings.answer.maxSteps - 1) return { toolChoice: 'none' as const };
+  return rankAgain ? { toolChoice: { type: 'tool' as const, toolName: 'rankCandidates' as const } } : {};
+}
+
+export const createAirportAgent = async (model: LanguageModel, state: AgentState) =>
   new ToolLoopAgent({
     model, instructions: AGENT_INSTRUCTIONS, tools: await airportTools(), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
-    prepareStep: lastStepWritesText, providerOptions: { openai: { store: false } },
+    runtimeContext: state, toolsContext: toolsContextFrom(state), prepareStep,
+    providerOptions: { openai: { store: false, parallelToolCalls: false }, anthropic: { disableParallelToolUse: true } },
   });

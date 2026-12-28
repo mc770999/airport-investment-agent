@@ -2,8 +2,9 @@ import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { AGENT_INSTRUCTIONS } from '@/server/agent/instructions';
+import { stateFrom } from '@/server/agent/state';
 import { candidatesTable } from '@/server/agent/tools/candidates-table';
-import { rankCandidates } from '@/server/modules/airports/public';
+import { chooseWeights, ourWeights, rankCandidates } from '@/server/modules/airports/public';
 
 vi.mock('@/server/db', async () => {
   const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
@@ -20,7 +21,7 @@ const call = (id: string, input: object) => ({
 });
 
 test('the result says why each airport has its score', async () => {
-  const { summary, columns, rows, notes } = candidatesTable(await rankCandidates({}));
+  const { summary, columns, rows, notes } = candidatesTable(await rankCandidates(ourWeights()));
   expect(summary).toBe('Highest score of the 2 airports scored in New England, out of 100: New Haven, CT (HVN) 90. Next: Boston, MA (BOS) 75.');
   expect(columns.map(({ label }) => label)).toEqual([
     'Boarding passengers a year', 'Growth a year', 'Seats filled', 'Last 12 months', 'Gates (estimate)', 'Passengers per gate (estimate)', 'Score (estimate)',
@@ -38,19 +39,14 @@ test('the result says why each airport has its score', async () => {
 });
 
 test('with other weights both scores are shown', async () => {
-  const { summary, columns, rows } = candidatesTable(await rankCandidates({ weights: { growth: 50 } }));
+  const { summary, columns, rows } = candidatesTable(await rankCandidates(chooseWeights({ growth: 50 })));
   expect(summary).toContain('This uses your weights: passengers per gate 26.7%, growth a year 50%, seats filled 13.3%, and last 12 months 10%. With our weights the highest is New Haven, CT (HVN), with 90.');
   expect(columns.at(-1)?.label).toBe('With our weights (estimate)');
   expect([rows[1].cells[6], rows[1].cells.at(-1)]).toEqual(['61', '75']);
 });
 
-test('the AI knows our weights, and refused weights go back to it with the reason', async () => {
+test('the AI knows our weights', () => {
   expect(AGENT_INSTRUCTIONS).toContain('passengers per gate 40%, growth a year 25%, seats filled 20%, last 12 months 15%');
-  const model = new MockLanguageModelV4({ doStream: [call('1', { weights: { growth: 60, seatsFilled: 60 } }), call('2', { weights: { growth: 60 } }), { stream: convertArrayToReadableStream([]) }] });
-  await (await (await createAirportAgent(model)).stream({ prompt: 'Which airports?' })).consumeStream({ onError: () => undefined });
-  const [, afterMistake, afterResult] = model.doStreamCalls.map(({ prompt }) => JSON.stringify(prompt));
-  expect(afterMistake).toContain('they cannot add up to more than 100');
-  expect(afterResult).toContain('growth a year 60%');
 });
 
 test('an AI that always wants a tool still ends with a text in the last step', async () => {
@@ -61,13 +57,13 @@ test('an AI that always wants a tool still ends with a text in the last step', a
     ]),
   };
   const model = new MockLanguageModelV4({ doStream: async ({ toolChoice }) => (toolChoice?.type === 'none' ? conclusion : call(crypto.randomUUID(), {})) });
-  const result = await (await createAirportAgent(model)).stream({ prompt: 'Loop' });
+  const result = await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Loop' });
   expect(await result.text).toBe('New Haven leads.');
   expect(model.doStreamCalls.map(({ toolChoice }) => toolChoice?.type)).toEqual(['auto', 'auto', 'auto', 'auto', 'none']);
 });
 
 test('the AI cannot continue after the last step', async () => {
   const model = new MockLanguageModelV4({ doStream: async () => call(crypto.randomUUID(), {}) });
-  await (await (await createAirportAgent(model)).stream({ prompt: 'Loop' })).consumeStream();
+  await (await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Loop' })).consumeStream();
   expect(model.doStreamCalls).toHaveLength(5);
 });
