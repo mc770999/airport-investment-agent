@@ -8,7 +8,7 @@ import {
   SidebarMenuItem, useSidebar,
 } from '@/front/components/ui/sidebar';
 import { conversationPath } from '../utils';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 import { ApiKeyButton } from './api-key-button';
 import { ConversationMenu } from './conversation-menu';
 import { SiteName } from './site-name';

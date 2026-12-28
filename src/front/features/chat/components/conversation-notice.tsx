@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { CHAT_PATH } from '@/common/data/site-constants';
 import messages from '@/common/messages/en.json';
 import { Button } from '@/front/components/ui/button';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 
 export function ConversationNotice() {
   const { failure, startNew } = useConversations();

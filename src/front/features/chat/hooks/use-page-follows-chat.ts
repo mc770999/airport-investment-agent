@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { END_DISTANCE_PX } from '../constants';
-import { useConversations } from '../components/chat';
+import { chatSettings } from '../config';
+import { useConversations } from './use-conversations';
 
 const distanceToEnd = () => document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
 
@@ -17,7 +17,7 @@ export function usePageFollowsChat() {
 
   useEffect(() => {
     const update = () => {
-      following.current = distanceToEnd() <= END_DISTANCE_PX;
+      following.current = distanceToEnd() <= chatSettings.pageEnd.reachedWithinPx;
       setAtEnd(following.current);
     };
     window.addEventListener('scroll', update, { passive: true });

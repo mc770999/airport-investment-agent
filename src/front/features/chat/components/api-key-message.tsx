@@ -1,6 +1,6 @@
 'use client';
 import type { AirportDataParts } from '@/common/types/airport-message';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 import { ApiKeyCard } from './api-key-card';
 import { ApiKeySaved } from './api-key-saved';
 

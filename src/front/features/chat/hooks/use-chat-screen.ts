@@ -2,7 +2,7 @@
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { HOME_PATH } from '@/common/data/site-constants';
-import { useConversations } from '../components/chat';
+import { useConversations } from './use-conversations';
 import { useConversationUrl } from './use-conversation-url';
 
 export function useChatScreen() {

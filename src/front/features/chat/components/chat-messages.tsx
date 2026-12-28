@@ -4,7 +4,7 @@ import { readFailure } from '@/common/errors/action-result';
 import messages from '@/common/messages/en.json';
 import { Button } from '@/front/components/ui/button';
 import { usePageFollowsChat } from '../hooks/use-page-follows-chat';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 import { ChatMessage } from './chat-message';
 
 export function ChatMessages() {

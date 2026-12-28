@@ -9,7 +9,7 @@ import {
 import { InputGroupButton } from '@/front/components/ui/input-group';
 import { useAction } from '@/front/core/actions/use-action';
 import { chooseModel } from '@/server/infra/ai/model-actions';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 
 const text = messages.chat.model;
 

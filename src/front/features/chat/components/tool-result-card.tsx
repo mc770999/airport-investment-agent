@@ -4,7 +4,7 @@ import { cn } from '@/front/lib/utils';
 
 const TAG_STYLES = { good: 'bg-primary text-primary-foreground', neutral: 'bg-foreground/10', weak: 'text-muted-foreground ring-1 ring-border ring-inset' };
 
-export function ToolResultCard({ title, summary, columns, rows, notes }: ToolResult) {
+export function ToolResultCard({ title, summary, rowLabel = messages.tools.airport, columns, rows, notes }: ToolResult) {
   const hasTags = rows.some(({ tag }) => tag);
 
   return (
@@ -18,7 +18,7 @@ export function ToolResultCard({ title, summary, columns, rows, notes }: ToolRes
           <table className="w-full text-sm whitespace-nowrap tabular-nums">
             <thead className="text-muted-foreground">
               <tr>
-                <th scope="col" className="py-2 pe-4 text-start font-normal">{messages.tools.airport}</th>
+                <th scope="col" className="py-2 pe-4 text-start font-normal">{rowLabel}</th>
                 {hasTags && <th scope="col" className="py-2 pe-4 text-start font-normal">{messages.tools.result}</th>}
                 {columns.map(({ label, numeric }) => <th key={label} scope="col" className={cn('py-2 pe-4 font-normal', numeric ? 'text-end' : 'text-start')}>{label}</th>)}
               </tr>

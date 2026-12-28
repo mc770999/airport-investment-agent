@@ -7,7 +7,7 @@ import { MessageFooter } from '@/front/components/ui/message';
 import { cn } from '@/front/lib/utils';
 import { useCopy } from '../hooks/use-copy';
 import { textOf } from '../utils';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 
 const text = messages.chat.actions;
 const SHOWN_ON_HOVER = 'transition-opacity duration-150 group-focus-within/message:opacity-100 group-hover/message:opacity-100 [@media(hover:hover)]:not-group-hover/message:not-group-focus-within/message:opacity-0';

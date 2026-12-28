@@ -7,7 +7,7 @@ import { asksForKey, withoutKeyRequest, withSavedKey } from '@/common/lib/key-bo
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { ConversationSummary, Visibility } from '@/common/types/conversation';
 import { openConversation as openSaved } from '@/server/modules/conversations/action';
-import { STREAM_THROTTLE_MS } from '../constants';
+import { chatSettings } from '../config';
 import { textOf } from '../utils';
 import { useAiSetup } from './use-ai-setup';
 
@@ -35,7 +35,7 @@ export function useAirportConversations(saved: ActionResult<ConversationSummary[
     id: current.id,
     messages: current.messages,
     transport,
-    throttle: STREAM_THROTTLE_MS,
+    throttle: chatSettings.answerStream.updateEveryMs,
     onFinish: ({ message, isError }) => {
       if (!isError && !message.parts.some(asksForKey)) void showSavedDetails(current.id);
     },
