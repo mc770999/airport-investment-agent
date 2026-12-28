@@ -3,9 +3,10 @@ import { MockLanguageModelV4 } from 'ai/test';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { callError } from '../../../call-error';
 import { jar, setCookies } from '../../../cookies';
-import { ANTHROPIC_KEY, OPENAI_KEY } from '../../../fake-keys';
+import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../../fake-keys';
 import { ensureVisitorId } from '@/server/infra/visitor-cookie';
-import { removeApiKey, saveApiKey } from '@/server/infra/ai/api-key-actions';
+import { getAiSetup, removeApiKey, saveApiKey } from '@/server/infra/ai/api-key-actions';
+import { aiSettings } from '@/server/infra/ai/config';
 import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown }));
@@ -48,6 +49,19 @@ test('a removed key is cleared', async () => {
   jar.set('api-key-openai', OPENAI_KEY);
   await removeApiKey({ provider: 'openai' });
   expect(setCookies[0]).toMatchObject({ name: 'api-key-openai', value: '', options: { httpOnly: true, maxAge: 0 } });
+});
+
+test.each([
+  ['the saved model', { 'api-key-google': FAKE_KEYS[0][1], 'api-key-anthropic': ANTHROPIC_KEY }, 'anthropic:claude-sonnet-5-6', ['anthropic', 'google', 'openai']],
+  ['the only saved key', { 'api-key-openai': OPENAI_KEY }, undefined, ['openai', 'google', 'anthropic']],
+  ['nothing saved yet', {}, undefined, ['google', 'openai', 'anthropic']],
+])('the provider of the user comes first, and the others are secondary: %s', async (_, saved, modelId, order) => {
+  Object.entries(saved).forEach(([name, key]) => jar.set(name, key));
+  if (modelId) jar.set(aiSettings.modelCookie.name, modelId);
+  const result = await getAiSetup();
+  if (!result.ok) throw new Error(result.code);
+  expect(result.data.provider).toBe(order[0]);
+  expect(result.data.keys.map(({ provider: id }) => id)).toEqual(order);
 });
 
 test('the visitor cookie cannot be read by scripts', async () => {

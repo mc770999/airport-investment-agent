@@ -1,7 +1,7 @@
 'use client';
 import { CheckIcon } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
-import { AI_PROVIDERS, type AiProvider, DEFAULT_PROVIDER, providerOfKey } from '@/common/data/ai-providers';
+import { AI_PROVIDERS, type AiProvider, providerOfKey } from '@/common/data/ai-providers';
 import messages from '@/common/messages/en.json';
 import { Button } from '@/front/components/ui/button';
 import { Input } from '@/front/components/ui/input';
@@ -19,13 +19,13 @@ type Props = { onSaved?: (providerName: string) => void };
 
 export function ApiKeyForm({ onSaved }: Props) {
   const { ai } = useConversations();
-  if (ai.setup) return <LoadedForm keys={ai.setup.keys} onSaved={onSaved} />;
+  if (ai.setup) return <LoadedForm setup={ai.setup} onSaved={onSaved} />;
   return ai.failure && <p role="alert" className="text-sm text-destructive">{messages.errors[ai.failure]} <Button variant="outline" size="sm" onClick={() => void ai.load()}>{messages.chat.actions.tryAgain}</Button></p>;
 }
 
-function LoadedForm({ keys, onSaved }: Props & { keys: AiSetup['keys'] }) {
+function LoadedForm({ setup: { provider: userProvider, keys }, onSaved }: Props & { setup: AiSetup }) {
   const { ai } = useConversations();
-  const [provider, setProvider] = useState<AiProvider>(DEFAULT_PROVIDER);
+  const [provider, setProvider] = useState<AiProvider>(() => findOrThrow(AI_PROVIDERS, ({ id }) => id === userProvider));
   const [apiKey, setApiKey] = useState('');
   const { run: saveKey, pending: saving, error, clearError } = useAction(saveApiKey, (setup) => {
     ai.setSetup(setup);
