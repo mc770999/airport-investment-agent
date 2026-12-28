@@ -9,5 +9,5 @@ export type TrafficMonth = typeof airportTraffic.$inferSelect;
 export type YearTotal = { passengers: number; seats: number };
 export type MeasuredTraffic = { firstYear: YearTotal; yearBefore: YearTotal; thisYear: YearTotal };
 export type Candidate = Airport & {
-  traffic: MeasuredTraffic; figures: Figures; points: Figures; score: number; scoreWithOurWeights: number; scoreWithoutGates?: number; scoreWithMoreGates?: number;
+  traffic: MeasuredTraffic; figures: Figures; points: Figures; score: number; scoreWithOurWeights: number; scoreWithMoreGates?: number;
 };
