@@ -1,3 +1,4 @@
+import { isStaticToolUIPart } from 'ai';
 import { siteSettings } from '@/common/data/config';
 import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
@@ -16,3 +17,5 @@ export function shortTime(sentAt: Date, now = new Date()) {
   if (daysAgo > 0) return new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' }).format(-daysAgo, 'day');
   return fillText(messages.chat.today, { time: sentAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) });
 }
+
+export const hasShownPart = ({ parts }: AirportMessage) => parts.some((part) => (part.type === 'text' ? part.text !== '' : part.type === 'data-apiKey' || isStaticToolUIPart(part)));
