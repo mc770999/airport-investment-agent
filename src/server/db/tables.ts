@@ -1,0 +1,76 @@
+import { bigint, boolean, date, integer, json, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import type { Region } from '@/common/data/regions';
+import type { AirportMessage } from '@/common/types/airport-message';
+import type { Visibility } from '@/common/types/conversation';
+
+const createdAt = timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
+
+export const users = pgTable('users', {
+  id: uuid('id').primaryKey(),
+  createdAt,
+  lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const conversations = pgTable('conversations', {
+  id: uuid('id').primaryKey(),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  visibility: text('visibility').$type<Visibility>().notNull().default('private'),
+  createdAt,
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const messages = pgTable(
+  'messages',
+  {
+    conversationId: uuid('conversation_id').notNull().references(() => conversations.id, { onDelete: 'cascade' }),
+    id: text('id').notNull(),
+    position: bigint('position', { mode: 'number' }).generatedAlwaysAsIdentity(),
+    role: text('role').$type<'user' | 'assistant'>().notNull(),
+    parts: json('parts').$type<AirportMessage['parts']>().notNull(),
+    createdAt,
+  },
+  (table) => [primaryKey({ columns: [table.conversationId, table.id] })],
+);
+
+export const countries = pgTable('countries', { code: text('code').primaryKey(), name: text('name').notNull() });
+
+export const states = pgTable('states', { code: text('code').primaryKey(), name: text('name').notNull(), region: text('region').$type<Region>() });
+
+export const cityAreas = pgTable('city_areas', { id: integer('id').primaryKey(), name: text('name').notNull() });
+
+export const airports = pgTable('airports', {
+  id: integer('id').primaryKey(),
+  code: text('code').notNull(),
+  faaCode: text('faa_code'),
+  name: text('name').notNull(),
+  city: text('city').notNull(),
+  cityAreaId: integer('city_area_id').notNull().references(() => cityAreas.id),
+  stateCode: text('state_code').references(() => states.code),
+  countryCode: text('country_code').notNull().references(() => countries.code),
+  publicUse: boolean('public_use'),
+  closed: boolean('closed').notNull(),
+});
+
+export const dataSources = pgTable('data_sources', { name: text('name').primaryKey(), coversUntil: date('covers_until').notNull() });
+
+export const airportMonths = pgTable(
+  'airport_months',
+  {
+    airportId: integer('airport_id').notNull().references(() => airports.id),
+    month: date('month').notNull(),
+    passengers: integer('passengers').notNull(),
+    seats: integer('seats').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.airportId, table.month] })],
+);
+
+export const forecasts = pgTable(
+  'forecasts',
+  {
+    airportId: integer('airport_id').notNull().references(() => airports.id),
+    year: integer('year').notNull(),
+    passengers: integer('passengers').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.airportId, table.year] })],
+);
