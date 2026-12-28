@@ -1,39 +1,22 @@
-import { connectLoader, findScoredCodes } from './lib/database.ts';
+import { sql } from 'drizzle-orm';
+import { airportTraffic } from '../src/server/modules/airports/tables.ts';
+import { fetchAirportMonths } from './lib/airport-api.ts';
+import { loadSettings } from './lib/config.ts';
+import { connectLoader, findCodesWithGates, inParts } from './lib/database.ts';
+import { withoutMonth } from './lib/newest-month.ts';
 
-const TRAFFIC_API = 'https://data.bts.gov/resource/r495-tyji.json';
-const loadSettings = { traffic: { loadedYears: 5, maxRows: 5000 }, retry: { maxAttempts: 10, waitMs: 2000, requestTimeoutMs: 20_000 } } as const;
-
-type ApiRow = { origin_airport_code: string; reporting_month: string; total_passengers: string; total_seats: string };
-
-async function fetchTraffic(codes: string[]): Promise<ApiRow[]> {
-  const { loadedYears, maxRows } = loadSettings.traffic;
-  const { maxAttempts, waitMs, requestTimeoutMs } = loadSettings.retry;
-  const query = new URLSearchParams({
-    $select: 'origin_airport_code,reporting_month,total_passengers,total_seats',
-    $where: `origin_airport_code in (${codes.map((code) => `'${code}'`)}) and reporting_month >= '${new Date().getFullYear() - loadedYears}-01-01T00:00:00'`,
-    $limit: String(maxRows),
-  });
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const response = await fetch(`${TRAFFIC_API}?${query}`, { signal: AbortSignal.timeout(requestTimeoutMs) });
-      if (!response.ok) throw new Error(`The traffic API answered ${response.status}`);
-      return await response.json();
-    } catch (error) {
-      if (attempt === maxAttempts) throw error;
-      console.log(`Try ${attempt} failed, trying again`);
-      await new Promise((resolve) => setTimeout(resolve, waitMs));
-    }
-  }
-}
-
+const { loadedYears, minWithNewestMonthPercent } = loadSettings.traffic;
 const db = connectLoader();
-const codes = await findScoredCodes(db);
+const codes = await findCodesWithGates(db);
+const rows = (await fetchAirportMonths(new Set(codes), new Date().getFullYear() - loadedYears)).map(({ airportCode, month, passengers, seats }) => ({ airportCode, month, passengers, seats }));
 
-const rows = (await fetchTraffic(codes)).map((row) => ({ airport_code: row.origin_airport_code, month: row.reporting_month.slice(0, 10), passengers: Number(row.total_passengers), seats: Number(row.total_seats) }));
-const missing = codes.filter((code) => !rows.some(({ airport_code }) => airport_code === code));
-if (missing.length > 0) throw new Error(`No traffic for ${missing}. Nothing was saved`);
+const { newestMonth, late, latePercent } = withoutMonth(codes, rows);
+if (latePercent > 100 - minWithNewestMonthPercent) throw new Error(`Nothing was saved. ${late.length} of ${codes.length} airports do not have the newest month yet`);
 
-const sql = db.$client;
-await sql`insert into airport_traffic ${sql(rows)} on conflict (airport_code, month) do update set passengers = excluded.passengers, seats = excluded.seats`;
-await sql.end();
-console.log(`${rows.length} months saved for ${codes.length} airports, until ${rows.map(({ month }) => month).sort().at(-1)}`);
+await db.transaction((save) =>
+  inParts(rows, (part) =>
+    save.insert(airportTraffic).values(part).onConflictDoUpdate({ target: [airportTraffic.airportCode, airportTraffic.month], set: { passengers: sql`excluded.passengers`, seats: sql`excluded.seats` } }),
+  ),
+);
+await db.$client.end();
+console.log(`${rows.length} months saved for ${codes.length} airports, until ${newestMonth}. Without the newest month: ${late.join(', ') || 'none'}`);

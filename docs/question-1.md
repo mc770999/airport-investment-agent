@@ -98,14 +98,19 @@ All three read the same settings as the calculation, so they cannot say somethin
 | Airports, cities and states | US Department of Transportation, [Master Coordinate table](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FLL&QO_fu146_anzr=N8vn6v10%20f722146%20gnoyrf) | Saved in `airports`, `states` and `regions`: `npm run load:airports` |
 | Gates | OpenStreetMap, and Wikipedia for Worcester, counted in December 2026 | Saved in `airport_gates`, with the source of each count: `npm run load:gates` |
 
-**Which airports are scored:** open airports in a New England state that have a gate count. Today that is 11.
+**Which airports are scored:** the open airports of one US region that have a gate count. The region is an input of
+`rankCandidates`, from the 9 Census divisions. New England has 11 such airports, and the US has 227. The scales are
+the same everywhere, so scores from two regions can be compared.
+
+**Airports without the newest month.** `load:traffic` saves the others and names the missing ones. If more than 10%
+are missing, the month is not fully published yet, so it saves nothing. An airport with a missing month has no score.
 `load:gates` prints every count that changed, because one gate more or less changes the score of a small airport a lot.
 
 We save the traffic because the API often answers "unavailable", and new months come only once a month.
 
 **The next way to load it.** `npm run load:routes` saves the traffic of each route in `flight_routes`, from the
 T-100 route file, and compares it with the API above. The view `q1_expansion` then has the four years of each
-airport ready. It gives the same scores for all 11 airports, but the app does not read it yet: the allowed
+airport ready. It covers the same 227 airports and gives New England the same scores, but the app does not read it yet: the allowed
 difference between the two sources is not decided. See [Flight routes](flight-routes.md).
 
 ## The API columns: what we keep and what we leave out
@@ -155,7 +160,7 @@ month, and Boston's has 17% more. This is not in the score or in "Why?" yet.
   and that small gap gave Portland 10 more points out of 100 for that fact.
 - **Small airports depend on their gate count.** With 5 gates or fewer, the result also shows the score
   with 2 more gates.
-- **New England only.** We have gates for 229 US airports, but we load traffic only for New England.
+- **US only.** Gate counts outside New England come from the same volunteers, but we did not check them one by one.
 - **Left out:** New England airports without a known gate count (the largest are Nantucket, Portsmouth and Martha's
   Vineyard), FAA forecasts because they are estimates, airport finances, project cost, runways, and how
   full the terminal building is, which nobody publishes.

@@ -1,7 +1,6 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNotNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { SCORED_REGION } from '../../src/server/modules/airports/constants.ts';
 import { airportGates, airports, states } from '../../src/server/modules/airports/tables.ts';
 import { loadSettings } from './config.ts';
 
@@ -13,10 +12,10 @@ export function connectLoader() {
   return drizzle(postgres(url, { prepare: false, max: 1 }));
 }
 
-export async function findScoredCodes(db: Loader) {
+export async function findCodesWithGates(db: Loader) {
   const found = await db.select({ code: airports.code }).from(airports)
     .innerJoin(states, eq(states.code, airports.stateCode)).innerJoin(airportGates, eq(airportGates.airportId, airports.id))
-    .where(and(eq(states.region, SCORED_REGION), eq(airports.closed, false)));
+    .where(and(isNotNull(states.region), eq(airports.closed, false)));
   if (found.length === 0) throw new Error('There are no airports with gates yet. Run npm run load:airports and npm run load:gates first');
   return found.map(({ code }) => code);
 }

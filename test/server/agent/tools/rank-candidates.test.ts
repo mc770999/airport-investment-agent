@@ -22,7 +22,7 @@ const call = (id: string, input: object) => ({
 });
 
 test('the result says why each airport has its score', async () => {
-  const { summary, columns, rows, notes } = candidatesTable(await rankCandidates());
+  const { summary, columns, rows, notes } = candidatesTable(await rankCandidates('New England'));
   expect(summary).toBe('Highest score of the 2 airports scored in New England, out of 100: New Haven, CT (HVN) 90. Next: Boston, MA (BOS) 75.');
   expect(columns.map(({ label }) => label)).toEqual([
     'Boarding passengers a year', 'Growth a year', 'Seats filled', 'Last 12 months', 'Gates (estimate)', 'Passengers per gate (estimate)', 'Score (estimate)',
@@ -40,7 +40,7 @@ test('the result says why each airport has its score', async () => {
 });
 
 test('with other weights both scores are shown', async () => {
-  const { summary, columns, rows } = candidatesTable(await rankCandidates(chooseWeights({ growth: 50 })));
+  const { summary, columns, rows } = candidatesTable(await rankCandidates('New England', chooseWeights({ growth: 50 })));
   expect(summary).toContain('This uses your weights: passengers per gate 26.7%, growth a year 50%, seats filled 13.3%, and last 12 months 10%. With our weights the highest is New Haven, CT (HVN), with 90.');
   expect(columns.at(-1)?.label).toBe('With our weights (estimate)');
   expect([rows[1].cells[6], rows[1].cells.at(-1)]).toEqual(['61', '75']);
@@ -57,14 +57,14 @@ test('an AI that always wants a tool still ends with a text in the last step', a
       { type: 'finish' as const, usage, finishReason: { unified: 'stop' as const, raw: undefined } },
     ]),
   };
-  const model = new MockLanguageModelV4({ doStream: async ({ toolChoice }) => (toolChoice?.type === 'none' ? conclusion : call(crypto.randomUUID(), {})) });
+  const model = new MockLanguageModelV4({ doStream: async ({ toolChoice }) => (toolChoice?.type === 'none' ? conclusion : call(crypto.randomUUID(), { region: 'New England' })) });
   const result = await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Loop' });
   expect(await result.text).toBe('New Haven leads.');
   expect(model.doStreamCalls.map(({ toolChoice }) => toolChoice?.type)).toEqual(['auto', 'auto', 'auto', 'auto', 'none']);
 });
 
 test('the AI cannot continue after the last step', async () => {
-  const model = new MockLanguageModelV4({ doStream: async () => call(crypto.randomUUID(), {}) });
+  const model = new MockLanguageModelV4({ doStream: async () => call(crypto.randomUUID(), { region: 'New England' }) });
   await (await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Loop' })).consumeStream();
   expect(model.doStreamCalls).toHaveLength(5);
 });
