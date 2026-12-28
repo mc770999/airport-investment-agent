@@ -1,11 +1,11 @@
 import { AirportDataMissingError } from '@/common/errors/errors';
-import type { Region } from '@/common/schemas/region-schema';
-import type { Weights } from '@/common/schemas/weights-schema';
+import type { Ranking } from '@/common/schemas/ranking-schema';
 import { airportSettings } from './config';
 import { findAirports, findTraffic } from './repository';
+import type { RankCandidatesInput } from './schemas';
 import { isOurWeights, ourWeights, scoreCandidate, scoringRules, yearTotals } from './utils';
 
-export async function rankCandidates(region: Region, weights: Weights = ourWeights()) {
+export async function rankCandidates({ region, weights = ourWeights() }: RankCandidatesInput): Promise<Ranking> {
   const { comparedYears } = airportSettings.traffic;
   const { closeBelowPoints } = airportSettings.score;
   const airports = await findAirports(region);

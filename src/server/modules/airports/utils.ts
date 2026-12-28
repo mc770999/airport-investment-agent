@@ -3,9 +3,10 @@ import { figureText } from '@/common/lib/figure-text';
 import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { Weights } from '@/common/schemas/weights-schema';
-import type { ScoringRule } from '@/common/types/scoring-rule';
+import type { Airport, Candidate, Fact, Figures, YearTotal } from '@/common/schemas/ranking-schema';
+import type { ScoringRule } from '@/common/schemas/scoring-rule-schema';
 import { airportSettings } from './config';
-import type { Airport, Candidate, Fact, Figures, TrafficMonth, YearTotal } from './types';
+import type { TrafficMonth } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
 const MONTHS_IN_YEAR = 12;
@@ -21,7 +22,7 @@ export const isOurWeights = (weights: Weights) => FACTS.every((fact) => weights[
 
 export function chooseWeights(asked: Partial<Weights>): Weights {
   const others = FACTS.filter((fact) => asked[fact] === undefined);
-  const left = 100 - sum(FACTS.map((fact) => asked[fact] ?? 0));
+  const left = Math.max(0, 100 - sum(FACTS.map((fact) => asked[fact] ?? 0)));
   const ourTotal = sum(others.map((fact) => weightsPercent[fact]));
   return mapFacts((fact) => asked[fact] ?? (left * weightsPercent[fact]) / ourTotal);
 }

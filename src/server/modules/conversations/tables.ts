@@ -1,6 +1,6 @@
 import { bigint, index, json, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import type { AirportMessage } from '@/common/types/airport-message';
-import type { Visibility } from '@/common/types/conversation';
+import type { Visibility } from '@/common/schemas/conversation-schema';
 
 const createdAt = timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 

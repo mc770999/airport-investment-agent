@@ -53,3 +53,9 @@ export class AirportDataMissingError extends AppError {
     super('AIRPORT_DATA_MISSING', options);
   }
 }
+
+export class InvalidResultError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('INVALID_RESULT', options);
+  }
+}

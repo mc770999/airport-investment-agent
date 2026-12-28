@@ -15,7 +15,7 @@ vi.mock('@/server/db', async () => {
 const scoresOf = ({ candidates }: Awaited<ReturnType<typeof rankCandidates>>) => candidates.map(({ code, score }) => `${code} ${score}`);
 
 test('the score adds the points of the four facts on fixed scales', async () => {
-  const { candidates, firstMonth, newestMonth, usesOurWeights, leaders } = await rankCandidates('New England');
+  const { candidates, firstMonth, newestMonth, usesOurWeights, leaders } = await rankCandidates({ region: 'New England' });
   const [first, second, last] = candidates;
   expect(candidates.map(({ code }) => code)).toEqual(['HVN', 'BOS', 'AUG']);
 
@@ -38,29 +38,29 @@ test('the score adds the points of the four facts on fixed scales', async () => 
 });
 
 test('an airport with missing months is named and not scored', async () => {
-  const { incomplete, candidates } = await rankCandidates('New England');
+  const { incomplete, candidates } = await rankCandidates({ region: 'New England' });
   expect(incomplete.map(({ code }) => code)).toContain('PWM');
   expect(candidates.map(({ code }) => code)).not.toContain('PWM');
 });
 
 test('the real passengers and seats come with the score', async () => {
-  const { candidates } = await rankCandidates('New England');
+  const { candidates } = await rankCandidates({ region: 'New England' });
   const boston = candidates.find(({ code }) => code === 'BOS');
   expect(boston?.traffic).toEqual({ firstYear: { passengers: 18_000_000, seats: 22_500_000 }, yearBefore: { passengers: 18_000_000, seats: 22_500_000 }, thisYear: { passengers: 19_800_000, seats: 24_750_000 } });
 });
 
 test('with 0% on passengers per gate, the other three facts share the 100 points', async () => {
-  expect(scoresOf(await rankCandidates('New England', chooseWeights({ passengersPerGate: 0 }))).slice(0, 2)).toEqual(['HVN 83', 'BOS 65']);
+  expect(scoresOf(await rankCandidates({ region: 'New England', weights: chooseWeights({ passengersPerGate: 0 }) })).slice(0, 2)).toEqual(['HVN 83', 'BOS 65']);
 });
 
 test('a small gate count also gives the score with more gates', async () => {
-  const [first, second] = (await rankCandidates('New England')).candidates;
+  const [first, second] = (await rankCandidates({ region: 'New England' })).candidates;
   expect(first.scoreWithMoreGates).toBe(79);
   expect(second.scoreWithMoreGates).toBeUndefined();
 });
 
 test('the user can choose weights, and the others share the rest like ours', async () => {
-  const { weights, usesOurWeights, candidates, bestWithOurWeights } = await rankCandidates('New England', chooseWeights({ growth: 50 }));
+  const { weights, usesOurWeights, candidates, bestWithOurWeights } = await rankCandidates({ region: 'New England', weights: chooseWeights({ growth: 50 }) });
   expect(weights.growth).toBe(50);
   expect(weights.passengersPerGate).toBeCloseTo((50 * 40) / 75);
   expect(weights.seatsFilled).toBeCloseTo((50 * 20) / 75);
@@ -69,9 +69,13 @@ test('the user can choose weights, and the others share the rest like ours', asy
   expect(candidates.find(({ code }) => code === 'BOS')).toMatchObject({ score: 61, scoreWithOurWeights: 75 });
   expect(bestWithOurWeights?.code).toBe('HVN');
 
-  expect(scoresOf(await rankCandidates('New England', chooseWeights({ growth: 100 })))).toEqual(['HVN 100', 'BOS 32', 'AUG 0']);
-  expect(scoresOf(await rankCandidates('New England', chooseWeights({ passengersPerGate: 40, growth: 25, seatsFilled: 20, lastYear: 15 })))).toEqual(scoresOf(await rankCandidates('New England')));
-  expect((await rankCandidates('New England', chooseWeights({}))).usesOurWeights).toBe(true);
+  expect(scoresOf(await rankCandidates({ region: 'New England', weights: chooseWeights({ growth: 100 }) }))).toEqual(['HVN 100', 'BOS 32', 'AUG 0']);
+  expect(scoresOf(await rankCandidates({ region: 'New England', weights: chooseWeights({ passengersPerGate: 40, growth: 25, seatsFilled: 20, lastYear: 15 }) }))).toEqual(scoresOf(await rankCandidates({ region: 'New England' })));
+  expect((await rankCandidates({ region: 'New England', weights: chooseWeights({}) })).usesOurWeights).toBe(true);
+});
+
+test('rounding never gives a weight below 0', () => {
+  expect(chooseWeights({ passengersPerGate: 33.3, growth: 33.3, seatsFilled: 33.4 }).lastYear).toBeGreaterThanOrEqual(0);
 });
 
 test.each([[{ growth: 101 }], [{ growth: -1 }], [{ growth: 60, seatsFilled: 60 }], [{ passengersPerGate: 40, growth: 40, seatsFilled: 40, lastYear: 40 }], [{ passengersPerGate: 0, growth: 0, seatsFilled: 0, lastYear: 0 }]])('weights %j are refused', (weights) => {

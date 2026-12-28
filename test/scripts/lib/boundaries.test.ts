@@ -104,3 +104,9 @@ test('screen code may not hide missing backend data', () => {
   expect(problemsOf({ [PAGE]: 'const x = result.ok ? result.data : undefined;' })).toEqual([]);
   expect(problemsOf({ [PAGE]: 'const x = message.metadata?.actions;' })).toEqual([]);
 });
+
+test.each([`${AIRPORTS}/action.ts`, 'src/server/infra/ai/key-actions.ts', 'src/app/api/chat/route.ts'])('every runAction takes its input from schemas.ts: %s', (file) => {
+  const good = "'use server';\nexport const rank = runAction('rank', rankInput, service.rank);";
+  expect(problemsOf({ [file]: good })).toEqual([]);
+  expect(problemsOf({ [file]: `${good}\nimport { z } from 'zod';` })).toEqual(expect.arrayContaining([expect.stringContaining('in schemas.ts')]));
+});

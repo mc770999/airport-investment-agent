@@ -1,7 +1,5 @@
-import type { FACTS } from '../data/scoring-facts';
+import type { Fact } from '../schemas/ranking-schema';
 import { change, count, percent } from './number-text';
-
-type Fact = (typeof FACTS)[number];
 
 const FIGURE_TEXT: Record<Fact, (value: number) => string> = { passengersPerGate: count, growth: change, seatsFilled: percent, lastYear: change };
 

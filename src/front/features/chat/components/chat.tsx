@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 import { type ReactNode, useState } from 'react';
 import { siteSettings } from '@/common/data/config';
 import type { ActionResult } from '@/common/errors/action-result';
-import type { ConversationSummary } from '@/common/types/conversation';
+import type { ConversationSummary } from '@/common/schemas/conversation-schema';
 import { SidebarProvider } from '@/front/components/ui/sidebar';
 import { useAirportConversations } from '../hooks/use-airport-conversations';
 import { ConversationsContext, useConversations } from '../hooks/use-conversations';

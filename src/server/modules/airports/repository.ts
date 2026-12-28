@@ -1,8 +1,9 @@
 import 'server-only';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
+import type { Airport } from '@/common/schemas/ranking-schema';
 import { db } from '@/server/db';
 import { airportGates, airports, airportTraffic, states } from './tables';
-import type { Airport, TrafficMonth } from './types';
+import type { TrafficMonth } from './types';
 
 export const findAirports = (region: string): Promise<Airport[]> =>
   db.select({ code: airports.code, city: airports.city, gates: airportGates.gates }).from(airports)

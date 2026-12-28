@@ -1,6 +1,9 @@
 import { z } from 'zod';
-import { VISIBILITIES } from '@/common/types/conversation';
+import { conversationSummarySchema, openedConversationSchema, visibilitySchema } from '@/common/schemas/conversation-schema';
 
-export const conversationId = z.uuid();
-export const openInput = z.object({ id: conversationId });
-export const visibilityInput = z.object({ id: conversationId, visibility: z.enum(VISIBILITIES) });
+const conversationId = z.uuid();
+
+export const listConversationsSchema = { input: z.void(), output: z.array(conversationSummarySchema) };
+export const openConversationSchema = { input: z.object({ id: conversationId }), output: openedConversationSchema };
+export const changeVisibilitySchema = { input: z.object({ id: conversationId, visibility: visibilitySchema }), output: visibilitySchema };
+export const deleteConversationSchema = { input: conversationId, output: z.void() };

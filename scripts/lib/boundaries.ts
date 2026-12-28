@@ -18,6 +18,9 @@ const SERVICE = /^src\/server\/modules\/[^/]+\/service\.ts$/;
 const MODULE_FILE = /^src\/server\/modules\/[^/]+\/(action|service|repository|schemas|types|tables|utils|constants|config|public)\.ts$/;
 const AGENT = /^src\/server\/agent\//;
 const TOOLS = /^src\/server\/agent\/tools\//;
+const RUN_ACTION = 'src/server/infra/run-action.ts';
+const ZOD = /from\s*(['"])zod\1/;
+const ACTIONS = /\brunAction\(/;
 const TEST = /^test\//;
 const TEST_FILE = /\.(test|spec)\.[^/]+$/;
 const SOURCE = /^src\//;
@@ -84,6 +87,7 @@ export function findProblems(files: Map<string, string>) {
     ...problems,
     ...names.filter((file) => TEST_FILE.test(file) && !TEST.test(file)).map((file) => `${file}: tests belong in the test folder`),
     ...names.filter((file) => file.startsWith('src/server/modules/') && !MODULE_FILE.test(file)).map((file) => `${file}: a module holds only action, service, repository, schemas, types, tables, utils, constants, config and public`),
+    ...names.filter((file) => SOURCE.test(file) && file !== RUN_ACTION).filter((file) => ACTIONS.test(files.get(file) ?? '') && ZOD.test(files.get(file) ?? '')).map((file) => `${file}: write what an action takes and returns in schemas.ts`),
     ...names.filter((file) => PLAIN_SCRIPT.test(file)).map((file) => `${file}: use a .ts or .tsx file, so every check can read it`),
     ...names.filter((file) => SCREEN_CODE.test(file) && HIDES_MISSING_DATA.test(files.get(file) ?? '')).map((file) => `${file}: trust backend data, so write data.name and not data?.name or data ?? other`),
     ...names.filter((file) => SOURCE.test(file) && !LAYERS.some(({ files: own }) => own.test(file))).map((file) => `${file} is not in a known folder, so no rule covers it`),
