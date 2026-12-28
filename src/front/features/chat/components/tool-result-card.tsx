@@ -1,5 +1,9 @@
+import { ChevronDownIcon } from 'lucide-react';
 import messages from '@/common/messages/en.json';
 import type { ToolResult } from '@/common/schemas/tool-result-schema';
+import { Button } from '@/front/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/front/components/ui/collapsible';
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/front/components/ui/table';
 import { cn } from '@/front/lib/utils';
 import { ToolResultRow } from './tool-result-row';
 
@@ -13,26 +17,26 @@ export function ToolResultCard({ title, summary, rowLabel = messages.tools.airpo
         <p className="mt-2">{summary}</p>
       </header>
       {rows.length > 0 && (
-        <div className="@container max-h-120 overflow-auto">
-          <table className="w-full text-sm whitespace-nowrap tabular-nums">
-            <thead className="text-muted-foreground">
-              <tr>
-                <th scope="col" className="py-2 pe-4 text-start font-normal">{rowLabel}</th>
-                {hasTags && <th scope="col" className="py-2 pe-4 text-start font-normal">{messages.tools.result}</th>}
-                {columns.map(({ label, numeric }) => <th key={label} scope="col" className={cn('py-2 pe-4 font-normal', numeric ? 'text-end' : 'text-start')}>{label}</th>)}
-              </tr>
-            </thead>
-            <tbody>
+        <div className="@container *:max-h-120">
+          <Table className="tabular-nums">
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col" className="font-normal text-muted-foreground">{rowLabel}</TableHead>
+                {hasTags && <TableHead scope="col" className="font-normal text-muted-foreground">{messages.tools.result}</TableHead>}
+                {columns.map(({ label, numeric }) => <TableHead key={label} scope="col" className={cn('font-normal text-muted-foreground', numeric && 'text-end')}>{label}</TableHead>)}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => <ToolResultRow key={row.name} row={row} columns={columns} />)}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
       {notes.map(({ title, items }) => (
-        <details key={title} className="text-sm">
-          <summary className="cursor-pointer font-medium">{title}</summary>
-          <ul className="mt-2 list-disc ps-5 text-muted-foreground">{items.map((item) => <li key={item}>{item}</li>)}</ul>
-        </details>
+        <Collapsible key={title}>
+          <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>{title}<ChevronDownIcon className="transition-transform group-aria-expanded/button:rotate-180" /></CollapsibleTrigger>
+          <CollapsibleContent><ul className="mt-2 list-disc ps-6 text-sm text-muted-foreground">{items.map((item) => <li key={item}>{item}</li>)}</ul></CollapsibleContent>
+        </Collapsible>
       ))}
     </section>
   );
