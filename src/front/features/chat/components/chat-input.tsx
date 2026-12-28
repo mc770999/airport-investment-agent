@@ -1,7 +1,7 @@
 'use client';
 import { ArrowUpIcon, SquareIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
-import { KEY_PATTERN } from '@/common/data/gemini-key';
+import { AI_PROVIDER } from '@/common/data/ai-provider';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/front/components/ui/input-group';
 import { useAirportChat } from './chat';
 
@@ -14,7 +14,7 @@ export function ChatInput() {
   const ask = (e: FormEvent) => {
     e.preventDefault();
     if (!question.trim() || answering) return;
-    if (KEY_PATTERN.test(question)) {
+    if (AI_PROVIDER.keyPattern.test(question)) {
       setQuestion('');
       setKeyBlocked(true);
       return;
@@ -42,7 +42,7 @@ export function ChatInput() {
           )}
         </InputGroupAddon>
       </InputGroup>
-      {keyBlocked && <p role="alert" className="absolute inset-x-0 bottom-full mb-2 rounded-2xl bg-background px-5 py-3 text-start text-sm">That looks like a key, so it was not sent. To save it, open the side panel and choose “Gemini key”.</p>}
+      {keyBlocked && <p role="alert" className="absolute inset-x-0 bottom-full mb-2 rounded-2xl bg-background px-5 py-3 text-start text-sm">That looks like a key, so it was not sent. To save it, open the side panel and choose “API key”.</p>}
     </form>
   );
 }

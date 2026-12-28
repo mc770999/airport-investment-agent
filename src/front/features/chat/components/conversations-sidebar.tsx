@@ -9,7 +9,7 @@ import {
 } from '@/front/components/ui/sidebar';
 import { conversationPath } from '../utils';
 import { useConversations } from './chat';
-import { KeySettings } from './key-settings';
+import { ApiKeySettings } from './api-key-settings';
 
 export function ConversationsSidebar() {
   const { conversations, conversationId, startNew, removeConversation } = useConversations();
@@ -50,7 +50,7 @@ export function ConversationsSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <SidebarMenu><SidebarMenuItem><KeySettings /></SidebarMenuItem></SidebarMenu>
+        <SidebarMenu><SidebarMenuItem><ApiKeySettings /></SidebarMenuItem></SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   );
