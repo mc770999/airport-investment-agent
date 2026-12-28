@@ -21,6 +21,27 @@ Data to August 2026. The score goes from 0 to 100.
 **New Haven is the strongest candidate, but check its gates first.** We count 3. With 5 gates its score
 would be 74, and with 6 it would be 70, the same as Bangor.
 
+## Real numbers and estimates
+
+The result shows both, and says which is which.
+
+| Figure | Kind | Why |
+|---|---|---|
+| Passengers and seats | Real number | Official data |
+| Growth, seats filled, last 12 months | Real number | Calculated only from official data |
+| Gates, passengers per gate | Estimate | Volunteers count most of the gates |
+| Score | Estimate | We chose the weights and the scales |
+
+**The score without gates** leaves out passengers per gate, and the other three facts share the 100 points in
+the same proportion. It is still an estimate, but it does not depend on a gate count. The leader changes:
+
+| Airport | Score | Score without gates |
+|---|--:|--:|
+| New Haven (HVN) | **85** | 76 |
+| Bangor (BGR) | 70 | **93** |
+| Boston (BOS) | 64 | 44 |
+| Portland (PWM) | 61 | 63 |
+
 ## How an airport gets its score
 
 Four facts, each on a fixed scale. Halfway along the scale gives half of the points.
@@ -66,7 +87,7 @@ The scales are fixed. Changing both at once would make it hard to see why a scor
 
 ## Where the app explains a score
 
-- **"Why?" next to each airport:** the four parts, the figure behind each part, and the scale it is on.
+- **"Why?" next to each airport:** the real numbers first, then the estimates, with the points and the scale of each part.
 - **"How the score works" under the table:** the weights that were used.
 - **The page "How it works":** the table of weights and scales, and why each fact counts.
 
