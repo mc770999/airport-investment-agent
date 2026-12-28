@@ -1,23 +1,16 @@
 import 'server-only';
-import { isToolUIPart } from 'ai';
 import { ConversationNotFoundError, InvalidInputError } from '@/common/errors/errors';
 import { asksForKey, onlyKeyBox, withoutKeyBox, withoutKeyRequest, withSavedKey } from '@/common/lib/key-box';
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { OpenedConversation, Visibility } from '@/common/types/conversation';
-import { conversationSettings } from './config';
-import { presentMessages } from './utils';
 import * as repository from './repository';
 import { conversationId } from './schemas';
+import { finishedMessages, hasAnswer, hasContent, presentMessages, titleOf, withoutUnfinishedTools } from './utils';
 
 type Question = { id: string; text: string };
 type PreparedQuestion = { id: string; history: AirportMessage[]; messages: AirportMessage[]; title: string; replacesAnswer: boolean };
 
-const isAnswerPart = ({ type }: AirportMessage['parts'][number]) => type === 'text' || type.startsWith('tool-');
-const isUnfinishedTool = (part: AirportMessage['parts'][number]) => isToolUIPart(part) && !part.state.startsWith('output-');
-const withoutUnfinishedTools = <T extends AirportMessage>(message: T): T => ({ ...message, parts: message.parts.filter((part) => !isUnfinishedTool(part)) });
-const hasContent = ({ parts }: AirportMessage) => parts.some((part) => isAnswerPart(part) || part.type === 'data-apiKey');
-const findFinishedMessages = async (id: string) => (await repository.findMessages(id)).map(withoutUnfinishedTools).filter(hasContent);
-const titleOf = (text: string) => text.slice(0, conversationSettings.title.maxCharacters);
+const findFinishedMessages = async (id: string) => finishedMessages(await repository.findMessages(id));
 
 export const listConversations = repository.findUserConversations;
 
@@ -59,7 +52,7 @@ export async function prepareQuestion({ id, userId, question, providerName }: { 
   const prepared = {
     id, history, messages: [...earlier, asked, ...keyLines],
     title: earlier.length === 0 ? titleOf(question.text) : title,
-    replacesAnswer: afterQuestion.some(({ parts }) => parts.some(isAnswerPart)),
+    replacesAnswer: afterQuestion.some(hasAnswer),
   };
   if (!prepared.replacesAnswer) await saveChange(prepared, prepared.messages);
   return prepared;
@@ -67,8 +60,8 @@ export async function prepareQuestion({ id, userId, question, providerName }: { 
 
 export async function saveAnswer(prepared: PreparedQuestion, response: AirportMessage, { failed }: { failed: boolean }) {
   const answer = withoutUnfinishedTools(response);
-  const hasAnswer = !failed && answer.parts.some(isAnswerPart) && !answer.parts.some(asksForKey);
-  if (!hasContent(answer) || (prepared.replacesAnswer && !hasAnswer)) return;
+  const isAnswered = !failed && hasAnswer(answer) && !answer.parts.some(asksForKey);
+  if (!hasContent(answer) || (prepared.replacesAnswer && !isAnswered)) return;
   if (await repository.findConversation(prepared.id)) await saveChange(prepared, [...prepared.messages.filter((message) => message.id !== answer.id), answer]);
 }
 
