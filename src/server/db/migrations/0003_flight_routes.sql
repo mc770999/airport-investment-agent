@@ -1,4 +1,4 @@
-create table route_traffic (
+create table flight_routes (
   airport_code text not null,
   destination_code text not null,
   month date not null,
@@ -11,20 +11,20 @@ create table route_traffic (
   primary key (airport_code, destination_code, month, cargo)
 );
 
-grant select on route_traffic to airport_app;
-grant select, insert, delete on route_traffic to airport_loader;
+grant select on flight_routes to airport_app;
+grant select, insert, delete on flight_routes to airport_loader;
 
-alter table route_traffic enable row level security;
+alter table flight_routes enable row level security;
 
-create policy app_reads on route_traffic for select to airport_app using (true);
-create policy loader_writes on route_traffic to airport_loader using (true) with check (true);
+create policy app_reads on flight_routes for select to airport_app using (true);
+create policy loader_writes on flight_routes to airport_loader using (true) with check (true);
 
 create materialized view q1_expansion as
 with months as (
   select airport_code, month,
     sum(passengers) as passengers, sum(seats) as seats, sum(passengers) filter (where international) as international_passengers,
     (extract(year from age(max(max(month)) over (), month)))::integer as years_ago
-  from route_traffic
+  from flight_routes
   where not cargo
   group by airport_code, month
 ),

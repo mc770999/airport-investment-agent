@@ -4,10 +4,10 @@ import { q1Expansion } from '@/server/modules/airports/tables';
 import { createTestDatabase } from '../../../database';
 
 const db = await createTestDatabase(`
-  insert into route_traffic
+  insert into flight_routes
   select 'BOS', destination, month, cargo, 100, destination = 'VIE', 1, case when cargo then 0 when month = '2025-10-01' then 200 else 100 end + (extract(year from month) - 2022)::int, case when cargo then 999 else 250 end
   from generate_series('2022-08-01'::date, '2026-08-01', interval '1 month') month, (values ('JFK', false), ('VIE', false), ('JFK', true)) kind (destination, cargo);
-  insert into route_traffic select 'PWM', 'JFK', month, false, 100, false, 1, 10, 20 from generate_series('2026-07-01'::date, '2026-08-01', interval '1 month') month;
+  insert into flight_routes select 'PWM', 'JFK', month, false, 100, false, 1, 10, 20 from generate_series('2026-07-01'::date, '2026-08-01', interval '1 month') month;
   refresh materialized view q1_expansion;
 `);
 const rows = await db.select().from(q1Expansion).orderBy(q1Expansion.airportCode);
@@ -25,5 +25,5 @@ test('an airport with missing months can be recognised', () => {
 
 test('the app may read the view and the table, but not change them', async () => {
   await expect(db.execute(sql`refresh materialized view q1_expansion`)).rejects.toThrow();
-  await expect(db.execute(sql`delete from route_traffic`)).rejects.toThrow();
+  await expect(db.execute(sql`delete from flight_routes`)).rejects.toThrow();
 });

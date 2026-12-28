@@ -44,7 +44,7 @@ npm run load:traffic
 ```
 
 `npm run load:routes` loads the traffic of each route, for the next questions. The app does not use it yet. See
-[Route traffic](docs/route-traffic.md).
+[Flight routes](docs/flight-routes.md).
 
 ```bash
 npm run dev     # development, http://localhost:3000

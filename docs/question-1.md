@@ -101,10 +101,10 @@ All three read the same settings as the calculation, so they cannot say somethin
 We save the traffic because the API often answers "unavailable", and new months come only once a month.
 If the request fails, or an airport does not have the newest month yet, nothing is saved and the old data stays.
 
-**The next way to load it.** `npm run load:routes` saves the traffic of each route in `route_traffic`, from the
+**The next way to load it.** `npm run load:routes` saves the traffic of each route in `flight_routes`, from the
 T-100 route file, and compares it with the API above. The view `q1_expansion` then has the four years of each
 airport ready. It gives the same scores for all 11 airports, but the app does not read it yet: the allowed
-difference between the two sources is not decided. See [Route traffic](route-traffic.md).
+difference between the two sources is not decided. See [Flight routes](flight-routes.md).
 
 ## The API columns: what we keep and what we leave out
 
