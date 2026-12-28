@@ -1,15 +1,12 @@
-# Route traffic: the new table, and how it compares with the airport API
+# Flight routes: the new table, and how it compares with the airport API
 
-`npm run load:routes` fills `route_traffic` and refreshes the view `q1_expansion`. The app does not read them
+`npm run load:routes` fills `flight_routes` and refreshes the view `q1_expansion`. The app does not read them
 yet. Question 1 still uses `airport_traffic`.
 
 ## The table
 
 One row for each airport, destination, month, and passenger or cargo plane. The source is the US Department of
 Transportation, T-100 Segment, All Carriers. The airports are the 11 in New England, and LAX, SNA, ANC and SFO.
-
-The first plan called this table `route_months`. That name is already used in the database by an older version
-of the app, with other columns.
 
 ## The comparison, December 2026
 

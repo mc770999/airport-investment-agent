@@ -1,4 +1,4 @@
-import { q1Expansion, routeTraffic } from '../src/server/modules/airports/tables.ts';
+import { q1Expansion, flightRoutes } from '../src/server/modules/airports/tables.ts';
 import { fetchAirportMonths } from './lib/airport-api.ts';
 import { compareTraffic } from './lib/compare-traffic.ts';
 import { loadSettings } from './lib/config.ts';
@@ -23,8 +23,8 @@ console.table(differences);
 if (kept.length === 0 || missing.length > 0) throw new Error(`Nothing was saved. ${missing.join(', ') || 'There are no routes'}`);
 
 await db.transaction(async (save) => {
-  await save.delete(routeTraffic);
-  await inParts(kept, (part) => save.insert(routeTraffic).values(part));
+  await save.delete(flightRoutes);
+  await inParts(kept, (part) => save.insert(flightRoutes).values(part));
   await save.refreshMaterializedView(q1Expansion);
 });
 await db.$client.end();
