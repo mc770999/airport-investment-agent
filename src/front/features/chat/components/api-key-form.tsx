@@ -1,7 +1,7 @@
 'use client';
 import { CheckIcon } from 'lucide-react';
 import { type FormEvent, useId, useState } from 'react';
-import { AI_PROVIDERS, type AiProvider, providerOfKey } from '@/common/data/ai-providers';
+import { AI_PROVIDERS, type AiProvider, DEFAULT_PROVIDER, providerOfKey } from '@/common/data/ai-providers';
 import messages from '@/common/messages/en.json';
 import { Button } from '@/front/components/ui/button';
 import { Input } from '@/front/components/ui/input';
@@ -25,7 +25,7 @@ export function ApiKeyForm({ onSaved }: Props) {
 
 function LoadedForm({ keys, onSaved }: Props & { keys: AiSetup['keys'] }) {
   const { ai } = useConversations();
-  const [provider, setProvider] = useState<AiProvider>(AI_PROVIDERS[0]);
+  const [provider, setProvider] = useState<AiProvider>(DEFAULT_PROVIDER);
   const [apiKey, setApiKey] = useState('');
   const { run: saveKey, pending: saving, error, clearError } = useAction(saveApiKey, (setup) => {
     ai.setSetup(setup);

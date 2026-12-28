@@ -1,11 +1,12 @@
-export const AI_PROVIDERS = [
-  {
-    id: 'google',
-    name: 'Gemini',
-    models: [{ id: 'google:gemini-3.8-flash', name: 'Gemini 3.8 Flash', cost: 'lower' }, { id: 'google:gemini-4-neon', name: 'Gemini 4 Neon', cost: 'higher' }],
-    keyPageUrl: 'https://aistudio.google.com/apikey',
-    keyPattern: /AIza[\w-]{35}|AQ\.[\w.-]{20,}/,
-  },
+export const DEFAULT_PROVIDER = {
+  id: 'google',
+  name: 'Gemini',
+  models: [{ id: 'google:gemini-3.8-flash', name: 'Gemini 3.8 Flash', cost: 'lower' }, { id: 'google:gemini-4-neon', name: 'Gemini 4 Neon', cost: 'higher' }],
+  keyPageUrl: 'https://aistudio.google.com/apikey',
+  keyPattern: /AIza[\w-]{35}|AQ\.[\w.-]{20,}/,
+} as const;
+
+const SECONDARY_PROVIDERS = [
   {
     id: 'openai',
     name: 'OpenAI',
@@ -22,13 +23,15 @@ export const AI_PROVIDERS = [
   },
 ] as const;
 
+export const AI_PROVIDERS = [DEFAULT_PROVIDER, ...SECONDARY_PROVIDERS] as const;
+
 export type AiProvider = (typeof AI_PROVIDERS)[number];
 export type AiModelId = AiProvider['models'][number]['id'];
 
 export const AI_MODEL_IDS = AI_PROVIDERS.flatMap(({ models }) => models.map(({ id }) => id));
 
-export const providerOfModel = (modelId: AiModelId) => AI_PROVIDERS.find(({ models }) => models.some(({ id }) => id === modelId)) ?? AI_PROVIDERS[0];
-export const defaultModel = (providerId: AiProvider['id']): AiModelId => (AI_PROVIDERS.find(({ id }) => id === providerId) ?? AI_PROVIDERS[0]).models[0].id;
+export const providerOfModel = (modelId: AiModelId) => AI_PROVIDERS.find(({ models }) => models.some(({ id }) => id === modelId)) ?? DEFAULT_PROVIDER;
+export const defaultModel = (providerId: AiProvider['id']): AiModelId => (AI_PROVIDERS.find(({ id }) => id === providerId) ?? DEFAULT_PROVIDER).models[0].id;
 
 const ANY_API_KEY = new RegExp(AI_PROVIDERS.map(({ keyPattern }) => keyPattern.source).join('|'), 'g');
 
