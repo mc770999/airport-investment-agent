@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { FAKE_KEYS } from '../../../test/fake-keys';
-import { containsApiKey, hideApiKeys, providerOfKey } from './ai-providers';
+import { FAKE_KEYS } from '../../fake-keys';
+import { containsApiKey, hideApiKeys, providerOfKey } from '@/common/data/ai-providers';
 
 test.each(FAKE_KEYS)('a %s key is found and hidden wherever it is pasted', (provider, key) => {
   expect(providerOfKey(key)?.id).toBe(provider);

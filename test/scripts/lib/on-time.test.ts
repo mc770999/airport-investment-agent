@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { summariseFlights } from './on-time.ts';
+import { summariseFlights } from '../../../scripts/lib/on-time.ts';
 
 const HEADER = '"Year","OriginAirportID","OriginCityName","DestAirportID","CRSDepTime","CRSArrTime","DepDel15","TaxiOut","NASDelay","Cancelled",';
 const flight = (origin: number, destination: number, leaves: string, arrives: string, late: string, taxi: string, delay: string, cancelled: string) =>

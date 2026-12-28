@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
-import { shortTime } from './present';
-import { changeVisibility, deleteConversation, listConversations, openConversation, prepareQuestion, saveAnswer } from './service';
+import { shortTime } from '@/server/modules/conversations/present';
+import { changeVisibility, deleteConversation, listConversations, openConversation, prepareQuestion, saveAnswer } from '@/server/modules/conversations/service';
 
-vi.mock('@/server/db', async () => ({ db: await (await import('../../../../test/database')).createTestDatabase() }));
+vi.mock('@/server/db', async () => ({ db: await (await import('../../../database')).createTestDatabase() }));
 
 const NOT_FOUND = { code: 'CONVERSATION_NOT_FOUND' };
 const timeZone = 'America/New_York';

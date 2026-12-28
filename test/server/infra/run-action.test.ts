@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 import { ConversationNotFoundError } from '@/common/errors/errors';
-import { actionResponse, jsonBody } from './http';
-import { runAction } from './run-action';
+import { actionResponse, jsonBody } from '@/server/infra/http';
+import { runAction } from '@/server/infra/run-action';
 
 const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 beforeEach(() => log.mockClear());
