@@ -3,11 +3,10 @@ import { expect, test, vi } from 'vitest';
 import { placeNames, rankCandidates } from '@/server/modules/airports/public';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 
-const { airport, year, forecast } = vi.hoisted(() => ({
+const { airport, years } = vi.hoisted(() => ({
   airport: (id: number, code: string, name: string, city: string, state: string) => `(${id}, '${code}', '${name}', '${city}', 1, '${state}', 'US', true, false)`,
-  year: (id: number, passengers: number, seatsFilled: number, change: number) =>
-  `(${id}, '2026-08-01', 1, ${passengers}, ${Math.round((passengers / seatsFilled) * 100)}, 0), (${id}, '2025-08-01', 1, ${Math.round(passengers / (1 + change / 100))}, ${passengers * 2}, 0)`,
-  forecast: (id: number, base: number, growth: number) => `(${id}, 2025, ${base}, false), (${id}, 2035, ${Math.round(base * (1 + growth / 100) ** 10)}, true)`,
+  years: (id: number, start: number, before: number, now: number, seats: number) =>
+    `(${id}, '2022-08-01', 1, 90000000, 1, 0), (${id}, '2023-08-01', 1, ${start}, 1, 0), (${id}, '2024-08-01', 1, ${start}, 1, 0), (${id}, '2025-08-01', 1, ${before}, 1, 0), (${id}, '2026-08-01', 1, ${now}, ${seats}, 0)`,
 }));
 
 vi.mock('@/server/db', async () => ({
@@ -19,9 +18,10 @@ vi.mock('@/server/db', async () => ({
     insert into airports (id, code, name, city, city_area_id, state_code, country_code, public_use, closed) values
       ${airport(1, 'BOS', 'Logan International', 'Boston, MA', 'MA')}, ${airport(2, 'BGR', 'Bangor International', 'Bangor, ME', 'ME')},
       ${airport(3, 'PWM', 'Portland International Jetport', 'Portland, ME', 'ME')}, ${airport(4, 'PDX', 'Portland International', 'Portland, OR', 'OR')},
-      ${airport(5, 'BHB', 'Hancock County-Bar Harbor', 'Bar Harbor, ME', 'ME')};
-    insert into airport_months values ${year(1, 20_000_000, 81, -2)}, ${year(2, 500_000, 80, 14)}, ${year(3, 1_300_000, 75, 0)}, ${year(4, 9_000_000, 78, 1)}, ${year(5, 9_000, 50, 1)};
-    insert into forecasts values ${forecast(1, 20_000_000, 2.4)}, ${forecast(2, 500_000, 2.6)}, ${forecast(3, 1_300_000, 1.5)}, ${forecast(4, 9_000_000, 2.0)}, ${forecast(5, 9_000, 1)};
+      ${airport(5, 'BHB', 'Hancock County-Bar Harbor', 'Bar Harbor, ME', 'ME')}, ${airport(6, 'PSM', 'Pease International', 'Portsmouth, ME', 'ME')}, ${airport(7, 'NEW', 'New Field', 'Newtown, ME', 'ME')};
+    insert into airport_months values ${years(1, 16_000_000, 21_000_000, 20_000_000, 25_000_000)}, ${years(2, 250_000, 450_000, 500_000, 625_001)}, ${years(3, 1_300_000, 1_300_000, 1_300_000, 2_000_000)},
+      ${years(4, 9_000_000, 9_000_000, 9_000_000, 10_000_000)}, ${years(5, 10_000, 9_000, 9_000, 18_000)}, ${years(6, 80_000, 80_000, 86_000, 100_000)}, (7, '2026-08-01', 1, 5000, 6000, 0);
+    insert into airport_gates values (1, 100, 'https://example.org'), (2, 5, 'https://example.org'), (3, 10, 'https://example.org'), (4, 60, 'https://example.org'), (5, 1, 'https://example.org'), (7, 1, 'https://example.org');
     insert into data_sources values ('airport_traffic', 'T-100', 'https://example.org', '2026-08-31');`),
 }));
 
@@ -36,27 +36,37 @@ const say = (delta: string) => reply([{ type: 'text-start', id: 't' }, { type: '
 
 const codesOf = ({ candidates }: Awaited<ReturnType<typeof rankCandidates>>) => candidates.map(({ code }) => code);
 
-test('a region is ranked by verdict, then by added passengers', async () => {
-  const { candidates, dataUntil } = await rankCandidates({ region: 'New England' });
-  expect(candidates.map(({ code, verdict }) => `${code} ${verdict}`)).toEqual(['BOS possible', 'BGR possible', 'PWM weak']);
-  expect(candidates[1]).toMatchObject({ passengers: 500_000, sizeGroup: 'large' });
-  expect(candidates[1].growth).toBeCloseTo(2.6, 3);
-  expect(candidates[1].recentChange).toBeCloseTo(14, 3);
-  expect(candidates[1].normal.growth).toBeCloseTo(2.2, 3);
+test('a region is ranked by the average of three places among its own airports', async () => {
+  const { candidates, dataUntil, growth, leaders, leadersWithoutGates } = await rankCandidates({ region: 'New England' });
+  expect(candidates.map(({ code, score }) => `${code} ${score}`)).toEqual(['BOS 89', 'BGR 67', 'PWM 44', 'BHB 0']);
+  expect(candidates[0]).toMatchObject({ passengers: 20_000_000, gates: 100, passengersPerGate: 200_000, seatsFilled: 80, comparedWith: 3 });
+  expect(candidates[0].growth).toBeCloseTo(((21 / 16) ** (2 / 6) * (20 / 21) ** (3 / 6) - 1) * 100, 6);
+  expect(candidates[0].yearlyChanges.map((change) => change.toFixed(2))).toEqual(['0.00', '31.25', '-4.76']);
+  expect(growth).toEqual({ years: 3, yearEnds: ['2023-08-31', '2024-08-31', '2025-08-31', '2026-08-31'] });
   expect(dataUntil).toBe('2026-08-31');
+  expect([leaders, leadersWithoutGates].map((airports) => airports.map(({ code }) => code))).toEqual([['BOS'], ['BOS', 'BGR']]);
 });
 
-test('order and minimum size follow the input', async () => {
-  expect(codesOf(await rankCandidates({ region: 'New England', rankBy: 'growth' }))).toEqual(['BGR', 'BOS', 'PWM']);
-  expect(codesOf(await rankCandidates({ region: 'New England', minPassengers: 1_000_000 }))).toEqual(['BOS', 'PWM']);
+test('airports without gates or without earlier years are named, not scored, and never compared with', async () => {
+  const { unscored, moreUnscored } = await rankCandidates({ region: 'New England' });
+  expect(unscored).toEqual([{ code: 'PSM', city: 'Portsmouth, ME', reason: 'noGates' }, { code: 'NEW', city: 'Newtown, ME', reason: 'noHistory' }]);
+  expect(moreUnscored).toBe(0);
+  expect((await rankCandidates({ airports: ['PDX'] })).unscored).toEqual([{ code: 'PDX', city: 'Portland, OR', reason: 'noOthers' }]);
+});
+
+test('a minimum size or another order never changes a score', async () => {
+  const large = await rankCandidates({ region: 'New England', minPassengers: 1_000_000 });
+  expect(large.candidates.map(({ code, score }) => `${code} ${score}`)).toEqual(['BOS 89', 'PWM 44']);
+  expect(codesOf(await rankCandidates({ region: 'New England', rankBy: 'growth' }))).toEqual(['BGR', 'BOS', 'PWM', 'BHB']);
+  expect((await rankCandidates({ airports: ['BGR'] })).candidates[0].score).toBe(67);
 });
 
 test('names are matched, and unclear, unknown and small ones are reported', async () => {
   const named = await rankCandidates({ airports: ['bangor', 'pdx', 'Logan', 'Portland', 'LA', 'Bar Harbor'] });
-  expect(codesOf(named).sort()).toEqual(['BGR', 'BOS', 'PDX']);
+  expect(codesOf(named)).toEqual(['BOS', 'BGR', 'BHB']);
   expect(named.unclear).toEqual([{ text: 'Portland', options: expect.arrayContaining(['Portland, ME (PWM)', 'Portland, OR (PDX)']) }]);
   expect(named.notFound).toEqual(['LA']);
-  expect(named.tooSmall).toEqual(['Bar Harbor']);
+  expect((await rankCandidates({ airports: ['Bar Harbor'], minPassengers: 100_000 })).tooSmall).toEqual(['Bar Harbor']);
 });
 
 test('a refused input goes back to the AI, which corrects it and gets a short result', async () => {
@@ -66,7 +76,7 @@ test('a refused input goes back to the AI, which corrects it and gets a short re
 
   const [, afterMistake, afterResult] = model.doStreamCalls.map(({ prompt }) => JSON.stringify(prompt));
   expect(afterMistake).toContain('Invalid input for tool rankCandidates');
-  expect(afterResult).toContain('No airport is a strong candidate yet');
+  expect(afterResult).toContain('Boston, MA (BOS) has the highest score of the 4 airports scored in New England: 89 out of 100.');
   expect(afterResult).not.toContain('columns');
   expect(await result.text).toBe('Done.');
 });

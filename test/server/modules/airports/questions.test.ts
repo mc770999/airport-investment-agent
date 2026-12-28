@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { turnedAwayPerSeat } from '@/server/modules/airports/unmet-demand';
+import { turnedAwayPerSeat } from '@/server/modules/airports/utils';
 
 const { airport, traffic, hours, route } = vi.hoisted(() => ({
   airport: (id: number, code: string, city: string, area: number) => `(${id}, '${code}', '${code} Airport', '${city}', ${area}, 'CA', 'US', true, false)`,
@@ -21,7 +21,7 @@ vi.mock('@/server/db', async () => ({
     insert into quiet_taxi values (1, '2026-08-01', 12), (2, '2026-08-01', 8), (3, '2026-08-01', 11), (4, '2026-08-01', 9), (1, '2025-08-01', 1);
     insert into forecasts values (1, 2025, 900000, false), (1, 2035, 1080000, true);
     insert into route_months values
-      ${route(1, 3, false, 337, 60, 9000, 10_000)}, ${route(1, 4, false, 3000, 30, 4000, 5000)}, ${route(1, 2, false, 2600, 5, 990, 1000)}, ${route(1, 3, true, 3600, 105)}, ${route(1, 3, false, 5000, 999, 9, 10, '2025-08-01')};
+      ${route(1, 3, false, 337, 60, 9000, 10_000)}, ${route(1, 4, false, 3000, 30, 4000, 5000)}, ${route(1, 2, false, 2600, 5, 990, 1000)}, ${route(1, 3, true, 3600, 105)}, ${route(2, 3, false, 337, 100, 7000, 10_000)}, ${route(1, 3, false, 5000, 999, 9, 10, '2025-08-01')};
     insert into data_sources values ('airport_traffic', 'T-100', 'https://example.org', '2026-08-31'), ('route_traffic', 'T-100', 'https://example.org', '2026-09-30'), ('on_time', 'On-Time', 'https://example.org', '2026-10-31');`),
 }));
 
@@ -62,7 +62,9 @@ test('unmet demand is a range by route, with its reasons', async () => {
   expect(estimate?.routes.map(({ code }) => code)).toEqual(['LAX', 'SNA']);
   expect(estimate?.turnedAway.low).toBeGreaterThan(0);
   expect(estimate?.turnedAway.high).toBeGreaterThan(estimate?.turnedAway.low ?? 0);
-  expect(estimate?.nearby).toEqual([{ code: 'OAK', city: 'Oakland, CA', filled: 70 }]);
+  expect(estimate?.nearby).toMatchObject([{ code: 'OAK', city: 'Oakland, CA', filled: 70, passengers: 7000, departures: 100 }]);
+  expect(estimate?.nearby[0].turnedAway.high).toBeCloseTo(turnedAwayPerSeat(0.7, 0.35) * 10_000, 5);
+  expect(estimate?.congestion?.limit).toEqual({ from: '2026-03-30', until: '2026-09-29' });
   expect(estimate?.congestion?.level).toBe('high');
   expect(estimate?.future?.moreSeats).toBeCloseTo(200_000, 0);
 });

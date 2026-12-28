@@ -2,7 +2,7 @@ import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { Visibility } from '@/common/types/conversation';
 import { db } from '@/server/db';
-import { conversations, messages, users } from '@/server/db/tables';
+import { conversations, messages, users } from './tables';
 import { conversationSettings } from './config';
 
 const ownedBy = (userId: string, id: string) => and(eq(conversations.id, id), eq(conversations.userId, userId));

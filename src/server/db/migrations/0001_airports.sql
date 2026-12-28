@@ -42,10 +42,11 @@ create index airports_by_city_area on airports (city_area_id);
 create index airports_by_country on airports (country_code);
 
 do $$ begin
+  if not exists (select from pg_roles where rolname = 'airport_app') then create role airport_app nologin; end if;
   if not exists (select from pg_roles where rolname = 'airport_loader') then create role airport_loader nologin; end if;
 end $$;
 
-grant usage on schema public to airport_loader;
+grant usage on schema public to airport_app, airport_loader;
 grant select on countries, regions, states, city_areas, airports to airport_app;
 grant select, insert, update on countries, regions, states, city_areas, airports to airport_loader;
 

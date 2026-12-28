@@ -7,7 +7,9 @@ export const loadSettings = {
   traffic: { firstYear: 2019, maxRowsPerYear: 50_000, requestTimeoutMs: 200_000, minReceivedRows: 70_000 },
   routes: { minReceivedRows: 100_000 },
   forecasts: { firstYear: 2019, requestTimeoutMs: 200_000, minReceivedRows: 50_000, maxLoggedMissingAirports: 8 },
+  gates: { mapTimeoutSeconds: 60, requestTimeoutMs: 90_000, sameAirportWithinKm: 5, minReceivedGates: 5000 },
   delays: { loadedMonths: 12, minMonthlyFlights: 400_000 },
   onTime: { quietTaxiShare: 0.1 },
+  refresh: { requestTimeoutMs: 15_000 },
   database: { rowsPerInsert: 5000, maxConnections: 1, maxPipelinedQueries: 1 },
 } as const;
