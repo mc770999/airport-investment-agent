@@ -4,7 +4,6 @@ import { asksForKey, onlyKeyBox, withoutKeyBox, withoutKeyRequest, withSavedKey 
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { OpenedConversation, Visibility } from '@/common/types/conversation';
 import * as repository from './repository';
-import { conversationId } from './schemas';
 import { finishedMessages, hasAnswer, hasContent, presentMessages, titleOf, withoutUnfinishedTools } from './utils';
 
 type Question = { id: string; text: string };
@@ -15,7 +14,6 @@ const findFinishedMessages = async (id: string) => finishedMessages(await reposi
 export const listConversations = repository.findUserConversations;
 
 export async function openConversation({ id, userId }: { id: string; userId?: string }): Promise<OpenedConversation> {
-  if (!conversationId.safeParse(id).success) throw new ConversationNotFoundError();
   const [conversation, saved] = await Promise.all([repository.findConversation(id), findFinishedMessages(id)]);
   const isOwner = conversation !== undefined && conversation.userId === userId;
   if (!isOwner && conversation?.visibility !== 'shared') throw new ConversationNotFoundError();
