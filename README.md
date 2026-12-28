@@ -103,7 +103,7 @@ GitHub Actions runs both, plus `npm run build`, on every pull request and on pus
 | `src/server/infra` | AI providers, API keys, cookies |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Data loaders and the boundary check |
-| `test` | Test helpers |
+| `test` | All tests, in the same folders as the code they test, and their helpers |
 | `docs` | Design and research notes |
 
 `npm run check:boundaries` enforces which folder may import which.
