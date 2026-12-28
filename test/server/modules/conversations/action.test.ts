@@ -8,7 +8,6 @@ vi.mock('@/server/db', async () => ({ db: await (await import('../../../database
 vi.mock('next/headers', async () => await import('../../../cookies'));
 
 const NOT_FOUND = { ok: false, code: 'CONVERSATION_NOT_FOUND' };
-const timeZone = 'UTC';
 const visitAs = (userId: string) => jar.set('visitor-id', userId);
 
 async function startConversation(text = 'Which airports?') {
@@ -24,7 +23,7 @@ beforeEach(() => jar.clear());
 test('the owner can list, open, share and delete', async () => {
   const { id } = await startConversation();
   expect(await listConversations()).toMatchObject({ ok: true, data: [{ id, visibility: 'private' }] });
-  expect(await openConversation({ id, timeZone })).toMatchObject({ ok: true, data: { isOwner: true } });
+  expect(await openConversation({ id })).toMatchObject({ ok: true, data: { isOwner: true } });
   expect(await changeVisibility({ id, visibility: 'shared' })).toEqual({ ok: true, data: 'shared' });
   expect(await deleteConversation(id)).toMatchObject({ ok: true });
   expect(await findConversation(id)).toBeUndefined();
@@ -34,7 +33,7 @@ test.each([['another visitor', true], ['no cookie', false], ['a broken cookie', 
   const { id, owner, stranger } = await startConversation();
   jar.clear();
   if (visitor) visitAs(visitor === 'broken' ? 'not-an-id' : stranger);
-  const claimed = { id, timeZone, userId: owner };
+  const claimed = { id, userId: owner };
 
   expect(await listConversations()).toEqual({ ok: true, data: [] });
   expect(await openConversation(claimed)).toMatchObject(NOT_FOUND);
