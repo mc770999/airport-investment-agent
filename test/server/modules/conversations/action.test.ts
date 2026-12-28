@@ -58,3 +58,10 @@ test('when two visitors start the same id at once, only one gets it', async () =
   const results = await Promise.allSettled([1, 2].map(() => prepareQuestion({ id, userId: crypto.randomUUID(), question: { id: 'q1', text: 'Hi' } })));
   expect(results.map(({ status }) => status).sort()).toEqual(['fulfilled', 'rejected']);
 });
+
+test('a broken id is refused before the service runs', async () => {
+  const refused = { ok: false, code: 'INVALID_INPUT' };
+  expect(await openConversation({ id: 'nope' })).toMatchObject(refused);
+  expect(await changeVisibility({ id: 'nope', visibility: 'shared' })).toMatchObject(refused);
+  expect(await deleteConversation('nope')).toMatchObject(refused);
+});
