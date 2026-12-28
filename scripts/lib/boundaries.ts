@@ -16,9 +16,9 @@ const SERVER_ACTION = /^src\/server\/(modules\/[^/]+\/action|infra\/.+-actions)\
 const REPOSITORY = /^src\/server\/modules\/[^/]+\/([^/]+-)?repository\.ts$/;
 const SERVICE = /^src\/server\/modules\/[^/]+\/([^/]+-)?service\.ts$/;
 const AGENT = /^src\/server\/agent\//;
-const TEST = /(\.test\.tsx?$)|(^test\/)/;
+const TEST = /^test\//;
+const TEST_FILE = /\.(test|spec)\.[^/]+$/;
 const SOURCE = /^src\//;
-const SERVER = /^src\/server\//;
 const PLAIN_SCRIPT = /^(src|scripts|test)\/.*\.([cm]?js|jsx|cts|mts)$/;
 const OWN_GROUP = /^(src\/front\/features\/[^/]+\/|src\/server\/modules\/[^/]+\/|src\/server\/agent\/|src\/app\/)/;
 
@@ -40,16 +40,12 @@ const isServerAction = (code: string) => /^\s*(['"])use server\1/.test(code);
 
 function reasonAgainst({ from, to, typeOnly }: Import, files: Map<string, string>) {
   if (typeOnly && TYPE_EXCEPTIONS.some((exception) => exception.from === from && exception.to === to)) return undefined;
-  const isTest = TEST.test(from);
-  if (TEST.test(to)) return isTest ? undefined : 'only tests may use test files';
+  if (TEST.test(to)) return TEST.test(from) ? undefined : 'only tests may use test files';
   if (!SOURCE.test(from)) return undefined;
   if (!SOURCE.test(to)) return 'the app may not use files outside src';
-  if (isTest && SERVER.test(from) && DB.test(to)) return undefined;
   if (DB.test(to) && !DB.test(from) && !REPOSITORY.test(from)) return 'only a repository may use the database';
-  if (!isTest) {
-    if (REPOSITORY.test(to) && !SERVICE.test(from)) return 'only a service may use a repository';
-    if (SERVICE.test(to) && !MODULE_ENTRY.test(from) && !MODULE_ACTION.test(from)) return 'only action.ts and public.ts may use a service';
-  }
+  if (REPOSITORY.test(to) && !SERVICE.test(from)) return 'only a service may use a repository';
+  if (SERVICE.test(to) && !MODULE_ENTRY.test(from) && !MODULE_ACTION.test(from)) return 'only action.ts and public.ts may use a service';
   if (SERVER_ACTION.test(to) && (FEATURE.test(from) || runsInBrowser(files.get(from) ?? '')) && !isServerAction(files.get(to) ?? '')) return "the browser may only use server files that start with 'use server'";
   if (APP.test(from) && runsInBrowser(files.get(from) ?? '') && to.startsWith('src/server/') && !SERVER_ACTION.test(to)) return 'a browser file may use only server actions';
 
@@ -79,6 +75,7 @@ export function findProblems(files: Map<string, string>) {
   const names = [...files.keys()];
   return [
     ...problems,
+    ...names.filter((file) => TEST_FILE.test(file) && !TEST.test(file)).map((file) => `${file}: tests belong in the test folder`),
     ...names.filter((file) => PLAIN_SCRIPT.test(file)).map((file) => `${file}: use a .ts or .tsx file, so every check can read it`),
     ...names.filter((file) => SOURCE.test(file) && !LAYERS.some(({ files: own }) => own.test(file))).map((file) => `${file} is not in a known folder, so no rule covers it`),
     ...imports.flatMap((found) => {
