@@ -1,14 +1,14 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { HOME_PATH } from '@/common/data/site-constants';
+import { siteSettings } from '@/common/data/config';
 import { useConversations } from './use-conversations';
 import { useConversationUrl } from './use-conversation-url';
 
 export function useChatScreen() {
   const { chat, conversationId, isOwner, failure } = useConversations();
   const { opening } = useConversationUrl();
-  const onHome = usePathname() === HOME_PATH;
+  const onHome = usePathname() === siteSettings.home.path;
   const [startedHere, setStartedHere] = useState<string | null>(null);
 
   const askingFirstQuestion = chat.status === 'submitted' && chat.messages.length === 1;

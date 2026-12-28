@@ -1,6 +1,6 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
-import { rankCandidates } from '@/server/modules/airports/public';
+import { placeNames, rankCandidates } from '@/server/modules/airports/public';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 
 const { airport, year, forecast } = vi.hoisted(() => ({
@@ -61,7 +61,7 @@ test('names are matched, and unclear, unknown and small ones are reported', asyn
 
 test('a refused input goes back to the AI, which corrects it and gets a short result', async () => {
   const model = new MockLanguageModelV4({ doStream: [call('1', { region: 'Boston area' }), call('2', { region: 'New England' }), say('Done.')] });
-  const result = await createAirportAgent(model).stream({ prompt: 'Which airports?' });
+  const result = await createAirportAgent(model, await placeNames()).stream({ prompt: 'Which airports?' });
   await result.consumeStream();
 
   const [, afterMistake, afterResult] = model.doStreamCalls.map(({ prompt }) => JSON.stringify(prompt));
@@ -73,6 +73,6 @@ test('a refused input goes back to the AI, which corrects it and gets a short re
 
 test('the AI cannot keep calling the tool forever', async () => {
   const model = new MockLanguageModelV4({ doStream: async () => call(crypto.randomUUID(), { region: 'Nowhere' }) });
-  await (await createAirportAgent(model).stream({ prompt: 'Loop' })).consumeStream();
+  await (await createAirportAgent(model, await placeNames()).stream({ prompt: 'Loop' })).consumeStream();
   expect(model.doStreamCalls).toHaveLength(5);
 });

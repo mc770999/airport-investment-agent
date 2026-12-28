@@ -1,5 +1,3 @@
-import type { Region } from '@/common/data/regions';
-
 export type SizeGroup = 'large' | 'medium' | 'small' | 'nonHub';
 export type DemandFigures = { growth: number; recentChange: number; seatsFilled: number };
 export type GateUse = { gates: number; daytimePlanes: number };
@@ -11,7 +9,7 @@ export type AirportTraffic = {
   code: string;
   name: string;
   city: string;
-  region: Region | null;
+  region: string | null;
   passengers: number;
   previousPassengers: number;
   seats: number;
@@ -23,7 +21,7 @@ export type AirportFigures = DemandFigures & {
   code: string;
   name: string;
   city: string;
-  region: Region | null;
+  region: string | null;
   sizeGroup: SizeGroup;
   passengers: number;
   addedPassengers: number;
@@ -51,3 +49,5 @@ export type Congestion = DelayFigures & { places: { extraTaxi: number; lateShare
 export type RouteMonthFigures = { code: string; city: string; passengers: number; seats: number; departures: number };
 export type UnmetRange = { low: number; high: number };
 export type UnmetRoute = RouteMonthFigures & { turnedAway: UnmetRange };
+
+export type PlaceNames = { regions: string[]; states: string[] };

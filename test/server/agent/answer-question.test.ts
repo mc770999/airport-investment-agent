@@ -9,7 +9,7 @@ import { answerQuestion } from '@/server/agent/answer-question';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown, saves: [] as Promise<unknown>[] }));
 
-vi.mock('@/server/db', async () => ({ db: await (await import('../../database')).createTestDatabase() }));
+vi.mock('@/server/db', async () => ({ db: await (await import('../../database')).createTestDatabase("insert into countries values ('US', 'United States'); insert into regions values ('Pacific'); insert into states values ('CA', 'California', 'Pacific'); insert into city_areas values (1, 'Area'); insert into airports (id, code, name, city, city_area_id, state_code, country_code, closed) values (1, 'SFO', 'San Francisco International', 'San Francisco, CA', 1, 'CA', 'US', false);") }));
 vi.mock('next/headers', async () => await import('../../cookies'));
 vi.mock('next/server', () => ({ after: (work: () => Promise<unknown>) => provider.saves.push(work()) }));
 vi.mock('@/server/infra/ai/server-key', () => ({ serverKey: undefined }));

@@ -1,5 +1,4 @@
 import { bigint, boolean, date, integer, json, pgTable, primaryKey, smallint, text, timestamp, uuid } from 'drizzle-orm/pg-core';
-import type { Region } from '@/common/data/regions';
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { Visibility } from '@/common/types/conversation';
 
@@ -35,7 +34,9 @@ export const messages = pgTable(
 
 export const countries = pgTable('countries', { code: text('code').primaryKey(), name: text('name').notNull() });
 
-export const states = pgTable('states', { code: text('code').primaryKey(), name: text('name').notNull(), region: text('region').$type<Region>() });
+export const regions = pgTable('regions', { name: text('name').primaryKey() });
+
+export const states = pgTable('states', { code: text('code').primaryKey(), name: text('name').notNull(), region: text('region') });
 
 export const cityAreas = pgTable('city_areas', { id: integer('id').primaryKey(), name: text('name').notNull() });
 

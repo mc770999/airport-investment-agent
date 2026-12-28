@@ -15,6 +15,7 @@
     "check:boundaries": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-boundaries.ts",
     "check": "npm run typecheck && npm run check:unused && npm run check:boundaries",
     "test": "vitest run",
+    "db:seed": "node --env-file=.env.local --experimental-strip-types src/server/db/seed.ts",
     "load:airports": "node --env-file=.env.local --experimental-strip-types scripts/load-airports.ts",
     "load:traffic": "node --env-file=.env.local --experimental-strip-types scripts/load-traffic.ts",
     "load:delays": "node --env-file=.env.local --experimental-strip-types scripts/load-delays.ts"

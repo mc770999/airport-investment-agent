@@ -1,8 +1,9 @@
 import { and, eq, gt, lte, sql, sum } from 'drizzle-orm';
 import { db } from '@/server/db';
+import { dbCache } from '@/server/db/cache';
 import { airportHours, quietTaxi } from '@/server/db/tables';
 
-export async function findDelays(until: string) {
+export const findDelays = dbCache('delays', async (until: string) => {
   const monthly = db
     .select({
       airportId: airportHours.airportId, month: airportHours.month, departures: sum(airportHours.departures).as('month_departures'), late: sum(airportHours.lateDepartures).as('month_late'),
@@ -21,4 +22,4 @@ export async function findDelays(until: string) {
     .from(monthly)
     .innerJoin(quietTaxi, and(eq(quietTaxi.airportId, monthly.airportId), eq(quietTaxi.month, monthly.month)))
     .groupBy(monthly.airportId);
-}
+});

@@ -1,19 +1,20 @@
 import { and, asc, eq, gt, inArray, lte, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { db } from '@/server/db';
+import { dbCache } from '@/server/db/cache';
 import { airportMonths, airports, dataSources, forecasts, states } from '@/server/db/tables';
 import { airportSettings } from './config';
 import type { AirportTraffic } from './types';
 
 type DataSource = 'airport_traffic' | 'route_traffic' | 'on_time';
 
-export async function findDataEnd(names: DataSource[]) {
+export const findDataEnd = dbCache('data-end', async (names: DataSource[]) => {
   const sources = await db.select({ coversUntil: dataSources.coversUntil }).from(dataSources).where(inArray(dataSources.name, names)).orderBy(asc(dataSources.coversUntil));
   if (sources.length < names.length) throw new Error(`Not all of this data has been loaded: ${names}`);
   return sources[0].coversUntil;
-}
+});
 
-export async function findAirportTraffic(trafficEnd: string): Promise<AirportTraffic[]> {
+export const findAirportTraffic = dbCache('airport-traffic', async (trafficEnd: string): Promise<AirportTraffic[]> => {
   const start = alias(forecasts, 'forecast_start');
   const end = alias(forecasts, 'forecast_end');
   const yearStart = sql`(${trafficEnd}::date - interval '1 year')::date`;
@@ -35,4 +36,4 @@ export async function findAirportTraffic(trafficEnd: string): Promise<AirportTra
     .leftJoin(end, and(eq(end.airportId, airports.id), eq(end.year, airportSettings.forecast.toYear)))
     .where(and(eq(airports.countryCode, 'US'), gt(airportMonths.month, twoYearsStart), lte(airportMonths.month, trafficEnd)))
     .groupBy(airports.id, states.region);
-}
+});
