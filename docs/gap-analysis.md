@@ -1,5 +1,14 @@
 # Gap analysis: ideal data, real data, and calculations that narrow the gap
 
+> **Early research, written before the app was built.** [The design document](design.md) describes
+> what was built. Main points below that are out of date:
+>
+> - Many calculations proposed here were not built: passengers per gate, busiest-hour and runway
+>   measures, re-weighting a score (there are no weights), yearly surplus against debt, and fares.
+> - Unmet demand is estimated one way, from how full each route is. The second method based on the
+>   forecast is not used as a comparison.
+> - Airport finances and runways are not loaded.
+
 For each question:
 
 1. **Ideal:** the data we would want to answer with full confidence.

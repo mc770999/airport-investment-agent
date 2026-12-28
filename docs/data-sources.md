@@ -1,5 +1,16 @@
 # From question to data
 
+> **Early research, written before the app was built.** [The design document](design.md) describes
+> what was built. Main points below that are out of date:
+>
+> - The early SFO estimate (about 1.2 to 4.7 million passengers a year, from yearly averages) has been
+>   replaced: the app now works it out route by route and month by month. Do not quote the old figure.
+> - No source is called during a chat. All data is loaded into the database first, and there is no
+>   fallback from a live call to a saved file.
+> - FAA runways and FAA CATS finances are marked "Use" but are not loaded.
+> - Terminal pressure is not passengers per gate: it is planes on short daytime stops against gates,
+>   measured for Boston and Providence only. Runway use and busiest hours are not calculated.
+
 For each question the agent must answer: what we calculate, which fields we need, which source we rely on, and how sure we can be.
 Checked on 2026-12-28 against each source's own documentation and sample data.
 

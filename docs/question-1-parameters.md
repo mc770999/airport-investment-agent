@@ -1,5 +1,15 @@
 # Question 1: tool parameters and who provides them
 
+> **Early research, written before the app was built.** [The design document](design.md) describes
+> what was built. Main points below that are out of date:
+>
+> - The tools are built, but not as described here. There are no page settings, `toolsContext` or
+>   confirmation tool: the model fills in every input from the chat.
+> - `rankCandidates` takes `region` or `airports`, `minPassengers` (250,000 or more) and `rankBy`
+>   (`addedPassengers` or `growth`). It does not take `states`, `maxPassengers`, `forecastYear` or
+>   `limit`.
+> - `checkDemand`, `checkGates` and `checkFinances` do not exist.
+
 Design only; nothing here is built. Tools are described in [question-1.md](question-1.md).
 SDK details were checked against the documentation installed with `ai` 7.1.21.
 

@@ -1,5 +1,14 @@
 # Vercel AI SDK: a short brief for our project
 
+> **Early research, written before the app was built.** [The design document](design.md) describes
+> what was built. Main points below that are out of date:
+>
+> - Conversations are saved in the database, although section 2 says saved memory is not needed.
+> - The chat works with Gemini, OpenAI or Anthropic, not only Gemini.
+> - The tools are `findAirports`, `rankCandidates`, `compareCongestion`, `longHaulShare` and
+>   `estimateUnmetDemand`, and the step limit is 5, not 8.
+> - Voice was not built.
+
 What the SDK covers, how it does it, and what we need. Based on the documentation installed with `ai` 7.1.21.
 
 ## 1. The idea in one minute

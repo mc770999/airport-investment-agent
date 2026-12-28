@@ -1,5 +1,15 @@
 # Question 1: Which airports in New England are strong candidates for terminal expansion?
 
+> **Early research, written before the app was built.** [The design document](design.md) describes
+> what was built. Main points below that are out of date:
+>
+> - The tools in section 8 were built differently: there is one tool for this question,
+>   `rankCandidates`, and no `checkDemand`, `checkGates` or `checkFinances`.
+> - Runways are not loaded or checked.
+> - Airport finances are not loaded, so that check always shows "No data".
+> - The choices left open in sections 4 and 10 have been made, and data is now loaded into the
+>   database ahead of time.
+
 Everything we know so far. Research as of 2026-12-28.
 Points marked **Proposed** still need a decision. Points marked **Not tested** still need checking.
 
