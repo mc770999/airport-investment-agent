@@ -1,16 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { AiModelId } from '@/common/data/ai-providers';
+import { UNEXPECTED_FAILURE } from '@/common/errors/action-result';
+import type { ErrorCode } from '@/common/errors/codes';
 import type { AiSetup } from '@/common/types/ai-setup';
 import { loadAiSetup } from '../api-key-requests';
 
 export function useAiSetup() {
-  const [setup, setSetup] = useState<AiSetup | undefined>();
+  const [setup, setSetup] = useState<AiSetup>();
+  const [failure, setFailure] = useState<ErrorCode>();
   const [keysOpen, setKeysOpen] = useState(false);
 
-  useEffect(() => {
-    void loadAiSetup().then((result) => result.ok && setSetup(result.data)).catch(() => undefined);
+  const load = useCallback(async () => {
+    setFailure(undefined);
+    const result = await loadAiSetup().catch(() => UNEXPECTED_FAILURE);
+    if (result.ok) setSetup(result.data);
+    else setFailure(result.code);
   }, []);
 
+  useEffect(() => void load(), [load]);
+
   const setModelId = (modelId: AiModelId) => setSetup((current) => current && { ...current, modelId });
-  return { keys: setup?.keys ?? [], modelGroups: setup?.modelGroups ?? [], modelId: setup?.modelId, loaded: setup !== undefined, setSetup, setModelId, keysOpen, setKeysOpen };
+  return { setup, failure, load, setSetup, setModelId, keysOpen, setKeysOpen };
 }
