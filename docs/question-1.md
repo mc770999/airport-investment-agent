@@ -160,7 +160,7 @@ month, and Boston's has 17% more. This is not in the score or in "Why?" yet.
 | Weights, scales and years | `src/server/modules/airports/config.ts` |
 | The calculation | `src/server/modules/airports/utils.ts`, called by `service.ts` |
 | The tool the AI calls | `src/server/agent/tools/rank-candidates.ts` |
-| The explanation of each score | `src/server/agent/tools/present-candidates.ts` |
+| The table the user sees, and "Why?" for each score | `src/server/agent/tools/candidates-table.ts` |
 
 ---
 
