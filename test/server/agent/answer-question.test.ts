@@ -19,7 +19,6 @@ vi.mock('@/server/agent/tools', async () => {
 });
 vi.mock('next/headers', async () => await import('../../cookies'));
 vi.mock('next/server', () => ({ after: (work: () => Promise<unknown>) => provider.saves.push(work()) }));
-vi.mock('@/server/infra/ai/server-key', () => ({ serverKey: undefined }));
 vi.mock('@/server/infra/ai/models', () => ({ createModel: () => provider.model }));
 
 const usage = { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } };
