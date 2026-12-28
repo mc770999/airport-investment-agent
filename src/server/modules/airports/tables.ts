@@ -64,6 +64,35 @@ export const flightRoutes = pgTable(
   (table) => [primaryKey({ columns: [table.airportCode, table.destinationCode, table.month, table.cargo] })],
 );
 
+export const flightDelays = pgTable(
+  'flight_delays',
+  {
+    airportCode: text('airport_code').notNull(),
+    destinationCode: text('destination_code').notNull(),
+    month: date('month').notNull(),
+    departures: integer('departures').notNull(),
+    lateDepartures: integer('late_departures').notNull(),
+    cancelled: integer('cancelled').notNull(),
+    gateToTakeoffMinutes: integer('gate_to_takeoff_minutes').notNull(),
+    waitingMinutes: integer('waiting_minutes').notNull(),
+    arrivals: integer('arrivals').notNull(),
+    airTrafficDelayMinutes: integer('air_traffic_delay_minutes').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.airportCode, table.destinationCode, table.month] })],
+);
+
+export const runways = pgTable(
+  'runways',
+  {
+    airportCode: text('airport_code').notNull(),
+    name: text('name').notNull(),
+    lengthFeet: integer('length_feet').notNull(),
+    widthFeet: integer('width_feet').notNull(),
+    sourceUrl: text('source_url').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.airportCode, table.name] })],
+);
+
 export const q1Expansion = pgMaterializedView('q1_expansion', {
   airportCode: text('airport_code').notNull(),
   months: integer('months').notNull(),
@@ -75,4 +104,20 @@ export const q1Expansion = pgMaterializedView('q1_expansion', {
   busiestMonth: date('busiest_month').notNull(),
   busiestMonthPassengers: integer('busiest_month_passengers').notNull(),
   busiestMonthSeats: integer('busiest_month_seats').notNull(),
+}).existing();
+
+export const q2Congestion = pgMaterializedView('q2_congestion', {
+  airportCode: text('airport_code').notNull(),
+  firstMonth: date('first_month').notNull(),
+  newestMonth: date('newest_month').notNull(),
+  monthsWithDelayData: integer('months_with_delay_data').notNull(),
+  measuredDepartures: integer('measured_departures'),
+  lateDepartures: integer('late_departures'),
+  cancelled: integer('cancelled'),
+  waitingMinutes: integer('waiting_minutes'),
+  arrivals: integer('arrivals'),
+  airTrafficDelayMinutes: integer('air_traffic_delay_minutes'),
+  takeoffs: integer('takeoffs').notNull(),
+  passengerTakeoffs: integer('passenger_takeoffs').notNull(),
+  runwayLengths: integer('runway_lengths').array(),
 }).existing();

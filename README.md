@@ -44,6 +44,14 @@ npm run load:traffic
 `npm run load:routes` loads the traffic of each route, for the next questions. The app does not use it yet. See
 [Flight routes](docs/flight-routes.md).
 
+`load:delays` and `load:runways` load the delays and runways, to compare the congestion of two airports. Run
+`load:routes` before `load:delays`. The app does not use them yet. See [Congestion data](docs/congestion-data.md).
+
+```bash
+npm run load:delays
+npm run load:runways
+```
+
 ```bash
 npm run dev     # development, http://localhost:3000
 npm run build   # production build
