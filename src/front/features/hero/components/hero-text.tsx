@@ -5,11 +5,11 @@ import { HERO_SLIDES } from '../constants';
 import { useHero } from './hero';
 
 export function HeroText() {
-  const { textSlide, textLeaving, still } = useHero();
+  const { textSlide, textLeaving, still, animated } = useHero();
   const { title, description } = HERO_SLIDES[textSlide];
 
   return (
-    <div inert={still} className={cn('col-start-1 row-start-1 flex w-full max-w-6xl flex-col items-center justify-end pt-20 pb-10 transition-opacity duration-500 ease-in-out', still && 'opacity-0')}>
+    <div inert={still} className={cn('col-start-1 row-start-1 flex w-full max-w-6xl flex-col items-center justify-end pt-20 pb-10', still && 'opacity-0', animated && 'transition-opacity duration-500 ease-in-out')}>
       <h1 className="sr-only">{APP_NAME}</h1>
       <ul className="sr-only">
         {HERO_SLIDES.map((slide) => <li key={slide.title}>{slide.title}: {slide.description}</li>)}

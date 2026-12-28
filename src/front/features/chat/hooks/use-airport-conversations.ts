@@ -8,7 +8,7 @@ import { withKeyRequest, withSavedKey } from '../utils';
 import { useSavedConversations } from './use-saved-conversations';
 
 export function useAirportConversations() {
-  const { conversations, save, remove } = useSavedConversations();
+  const { conversations, loaded, save, remove } = useSavedConversations();
   const [conversationId, setConversationId] = useState(generateId);
   const [exampleQuestion, setExampleQuestion] = useState<string | null>(null);
   const chat = useChat<AirportMessage>({
@@ -50,5 +50,5 @@ export function useAirportConversations() {
     if (id === conversationId) startNew();
   };
 
-  return { chat, conversations, conversationId, openConversation: setConversationId, startNew, askInNewConversation, answerWithKey, removeConversation };
+  return { chat, conversations, loaded, conversationId, openConversation: setConversationId, startNew, askInNewConversation, answerWithKey, removeConversation };
 }

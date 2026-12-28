@@ -9,7 +9,7 @@ const UNDERNEATH = 'z-1 scale-106 opacity-100 transition-[scale] duration-[11s] 
 const FADING_IN = 'z-2 scale-106 opacity-100 transition-[opacity,scale] [transition-duration:1800ms,11s] [transition-timing-function:ease-in-out,linear]';
 
 export function HeroPhotos() {
-  const { photoSlide, still } = useHero();
+  const { photoSlide, still, animated } = useHero();
   const previousSlide = (photoSlide - 1 + HERO_SLIDES.length) % HERO_SLIDES.length;
 
   const placeOf = (slide: number) => {
@@ -35,7 +35,7 @@ export function HeroPhotos() {
         />
       ))}
       <div className="absolute inset-0 z-3 bg-linear-to-b from-background/55 via-background/45 via-50% to-transparent to-85%" />
-      <div className={cn('absolute inset-0 z-3 bg-background transition-opacity duration-1000 ease-in-out', still ? 'opacity-65 delay-700' : 'opacity-0')} />
+      <div className={cn('absolute inset-0 z-3 bg-background', still ? 'opacity-65' : 'opacity-0', animated && 'transition-opacity duration-1000 ease-in-out', animated && still && 'delay-700')} />
     </div>
   );
 }

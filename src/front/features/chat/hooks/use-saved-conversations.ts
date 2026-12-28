@@ -23,8 +23,12 @@ function writeToBrowser(conversations: Conversation[]) {
 
 export function useSavedConversations() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => setConversations(readFromBrowser()), []);
+  useEffect(() => {
+    setConversations(readFromBrowser());
+    setLoaded(true);
+  }, []);
 
   const change = useCallback((next: Conversation[]) => {
     writeToBrowser(next);
@@ -38,5 +42,5 @@ export function useSavedConversations() {
 
   const remove = useCallback((id: string) => change(readFromBrowser().filter((conversation) => conversation.id !== id)), [change]);
 
-  return { conversations, save, remove };
+  return { conversations, loaded, save, remove };
 }
