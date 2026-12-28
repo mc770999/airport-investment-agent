@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import type { FACTS } from '../data/scoring-facts';
-import { regionSchema } from './region-schema';
 import { scoringRuleSchema } from './scoring-rule-schema';
 import { weightsSchema } from './weights-schema';
 
@@ -14,7 +13,7 @@ const candidateSchema = airportSchema.extend({
 });
 
 export const rankingSchema = z.object({
-  region: regionSchema, candidates: z.array(candidateSchema), leaders: z.array(candidateSchema), incomplete: z.array(airportSchema),
+  region: z.string(), candidates: z.array(candidateSchema), leaders: z.array(candidateSchema), incomplete: z.array(airportSchema),
   weights: weightsSchema, ourWeights: weightsSchema, usesOurWeights: z.boolean(), bestWithOurWeights: candidateSchema.optional(), rules: z.array(scoringRuleSchema),
   firstMonth: z.string(), newestMonth: z.string(), comparedYears: z.number(), closeBelowPoints: z.number(), extraGates: z.number(),
 });

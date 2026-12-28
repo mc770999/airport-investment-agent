@@ -99,7 +99,7 @@ All three read the same settings as the calculation, so they cannot say somethin
 | Gates | OpenStreetMap, and Wikipedia for Worcester, counted in December 2026 | Saved in `airport_gates`, with the source of each count: `npm run load:gates` |
 
 **Which airports are scored:** the open airports of one US region that have a gate count. The region is an input of
-`rankCandidates`, from the 9 Census divisions. New England has 11 such airports, and the US has 227. The scales are
+`rankCandidates`, from the 9 Census divisions. Their names and states come from the tables `regions` and `states`. New England has 11 such airports, and the US has 227. The scales are
 the same everywhere, so scores from two regions can be compared.
 
 **Airports without the newest month.** `load:traffic` saves the others and names the missing ones. If more than 10%

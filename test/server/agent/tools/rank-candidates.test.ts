@@ -1,10 +1,14 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
+import { z } from 'zod';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { agentInstructions } from '@/server/agent/instructions';
 import { stateFrom } from '@/server/agent/state';
+import { rankCandidatesTool } from '@/server/agent/tools/rank-candidates';
 import { candidatesTable } from '@/server/agent/tools/candidates-table';
-import { rankCandidates } from '@/server/modules/airports/service';
+import { listRegions, rankCandidates } from '@/server/modules/airports/service';
+import { db } from '@/server/db';
+import { states } from '@/server/modules/airports/tables';
 import { chooseWeights, scoringRules } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
@@ -67,4 +71,13 @@ test('the AI cannot continue after the last step', async () => {
   const model = new MockLanguageModelV4({ doStream: async () => call(crypto.randomUUID(), { region: 'New England' }) });
   await (await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Loop' })).consumeStream();
   expect(model.doStreamCalls).toHaveLength(5);
+});
+
+test('the AI can choose exactly the regions in the database, and knows their states', async () => {
+  const saved = Map.groupBy((await db.select().from(states)).filter(({ region }) => region), ({ region }) => region);
+  const { inputSchema } = rankCandidatesTool(await listRegions());
+  const shown = z.toJSONSchema(inputSchema as z.ZodType);
+  expect(saved.size).toBe(9);
+  expect(shown).toMatchObject({ properties: { region: { enum: [...saved.keys()].sort() } } });
+  for (const [region, inRegion] of saved) expect(JSON.stringify(shown)).toContain(`${region}: ${inRegion.map(({ code }) => code).sort().join(' ')}.`);
 });

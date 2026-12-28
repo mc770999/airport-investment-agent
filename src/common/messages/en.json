@@ -170,7 +170,7 @@
     "rankCandidates": {
       "description": "Scores the airports of one US region as candidates for terminal expansion and ranks them. The score adds four facts: passengers per gate, growth a year, seats filled and the last 12 months. It uses the weights from setWeights, or our own weights. Covers the US only.",
       "input": {
-        "region": "The region to score. New England: CT MA ME NH RI VT. Middle Atlantic: NJ NY PA. South Atlantic: DC DE FL GA MD NC SC VA WV. East North Central: IL IN MI OH WI. West North Central: IA KS MN MO ND NE SD. East South Central: AL KY MS TN. West South Central: AR LA OK TX. Mountain: AZ CO ID MT NM NV UT WY. Pacific: AK CA HI OR WA."
+        "region": "The region to score. {regions}"
       },
       "title": "Terminal expansion candidates",
       "summary": {

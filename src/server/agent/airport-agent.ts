@@ -1,12 +1,12 @@
 import { isStepCount, type LanguageModel, type StepResult, ToolLoopAgent } from 'ai';
 import { AnswerFailedError } from '@/common/errors/errors';
-import { getScoringRules } from '@/server/modules/airports/action';
+import { getRegions, getScoringRules } from '@/server/modules/airports/action';
 import { agentSettings } from './config';
 import { agentInstructions } from './instructions';
 import { type AgentState, toolsContextFrom, weightsIn } from './state';
 import { airportTools } from './tools';
 
-type AirportTools = Awaited<ReturnType<typeof airportTools>>;
+type AirportTools = ReturnType<typeof airportTools>;
 type Step = StepResult<AirportTools, AgentState>;
 
 const waitsForChoice = ({ steps }: { steps: Step[] }) => steps[steps.length - 1].toolResults.some(({ toolName }) => toolName === 'offerChoices');
@@ -27,11 +27,11 @@ function toolChoiceFor(stepNumber: number, rankAgain: boolean) {
 }
 
 export async function createAirportAgent(model: LanguageModel, state: AgentState) {
-  const ourRules = await getScoringRules();
-  if (!ourRules.ok) throw new AnswerFailedError();
+  const [ourRules, regions] = await Promise.all([getScoringRules(), getRegions()]);
+  if (!ourRules.ok || !regions.ok) throw new AnswerFailedError();
 
   return new ToolLoopAgent({
-    model, instructions: agentInstructions(ourRules.data), tools: await airportTools(), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
+    model, instructions: agentInstructions(ourRules.data), tools: airportTools(regions.data), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
     runtimeContext: state, toolsContext: toolsContextFrom(state), prepareStep,
     providerOptions: { openai: { store: false, parallelToolCalls: false }, anthropic: { disableParallelToolUse: true } },
   });

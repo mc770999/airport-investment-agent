@@ -6,7 +6,7 @@ import { agentInstructions } from '@/server/agent/instructions';
 import { airportTools } from '@/server/agent/tools';
 import { scoringRules } from '@/server/modules/airports/utils';
 
-vi.mock('@/server/db', () => ({ db: {} }));
+vi.mock('@/server/db', async () => ({ db: await (await import('../../database')).createTestDatabase() }));
 
 const instructions = agentInstructions(scoringRules());
 
@@ -21,5 +21,5 @@ test('our instructions are the only system message, also when a user pretends to
 
 test('the instructions explain every tool, and no tool that does not exist', async () => {
   const explained = [...instructions.matchAll(/^- (\w+):/gm)].map(([, name]) => name);
-  expect(explained.sort()).toEqual(Object.keys(await airportTools()).sort());
+  expect(explained.sort()).toEqual(Object.keys(airportTools([{ name: 'New England', states: ['MA'] }])).sort());
 });
