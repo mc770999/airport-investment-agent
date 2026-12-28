@@ -21,6 +21,8 @@ const TEST = /^test\//;
 const TEST_FILE = /\.(test|spec)\.[^/]+$/;
 const SOURCE = /^src\//;
 const PLAIN_SCRIPT = /^(src|scripts|test)\/.*\.([cm]?js|jsx|cts|mts)$/;
+const SCREEN_CODE = /^src\/(front|app)\//;
+const HIDES_MISSING_DATA = /\bdata\s*(\?\.|\?\?)/;
 const OWN_GROUP = /^(src\/front\/features\/[^/]+\/|src\/server\/modules\/[^/]+\/|src\/server\/agent\/|src\/app\/)/;
 
 const TYPE_EXCEPTIONS = [{ from: 'src/common/types/airport-message.ts', to: 'src/server/agent/airport-agent.ts' }];
@@ -79,6 +81,7 @@ export function findProblems(files: Map<string, string>) {
     ...names.filter((file) => TEST_FILE.test(file) && !TEST.test(file)).map((file) => `${file}: tests belong in the test folder`),
     ...names.filter((file) => file.startsWith('src/server/modules/') && !MODULE_FILE.test(file)).map((file) => `${file}: a module holds only action, service, repository, schemas, types, tables, utils, constants, config and public`),
     ...names.filter((file) => PLAIN_SCRIPT.test(file)).map((file) => `${file}: use a .ts or .tsx file, so every check can read it`),
+    ...names.filter((file) => SCREEN_CODE.test(file) && HIDES_MISSING_DATA.test(files.get(file) ?? '')).map((file) => `${file}: trust backend data, so write data.name and not data?.name or data ?? other`),
     ...names.filter((file) => SOURCE.test(file) && !LAYERS.some(({ files: own }) => own.test(file))).map((file) => `${file} is not in a known folder, so no rule covers it`),
     ...imports.flatMap((found) => {
       const reason = reasonAgainst(found, files);

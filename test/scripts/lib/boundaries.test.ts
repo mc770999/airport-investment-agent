@@ -92,3 +92,9 @@ test('circular imports are found, but types may point back', () => {
   expect(problemsOf({ 'src/common/a.ts': "import { b } from './b';", 'src/common/b.ts': "import { a } from './a';" })).toEqual(['circular import: src/common/a.ts -> src/common/b.ts -> src/common/a.ts']);
   expect(problemsOf({ 'src/common/a.ts': "import { b } from './b';", 'src/common/b.ts': "import { type A } from './a';" })).toEqual([]);
 });
+
+test('screen code may not hide missing backend data', () => {
+  for (const code of ['const x = result.data?.name;', 'const x = data ?? [];']) expect(problemsOf({ [PAGE]: code })).toEqual([expect.stringContaining('trust backend data')]);
+  expect(problemsOf({ [PAGE]: 'const x = result.ok ? result.data : undefined;' })).toEqual([]);
+  expect(problemsOf({ [PAGE]: 'const x = message.metadata?.actions;' })).toEqual([]);
+});
