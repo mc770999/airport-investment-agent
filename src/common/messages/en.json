@@ -7,7 +7,8 @@
     "home": "Home",
     "tabs": {
       "home": "Home",
-      "chat": "Chat"
+      "chat": "Chat",
+      "howItWorks": "How it works"
     }
   },
   "hero": {
@@ -129,6 +130,122 @@
     "working": "Checking the airports…",
     "airport": "Airport",
     "result": "Result",
-    "why": "Why?"
+    "why": "Why?",
+    "facts": {
+      "passengersPerGate": {
+        "name": "Passengers per gate",
+        "measure": "Boarding passengers in the last 12 months, divided by the number of gates.",
+        "why": "Busy gates are the most direct public sign that a terminal needs more room, so this counts the most."
+      },
+      "growth": {
+        "name": "Growth a year",
+        "measure": "Average yearly growth in boarding passengers since the first year without COVID.",
+        "why": "An expansion takes years, so steady growth matters more than one good year."
+      },
+      "seatsFilled": {
+        "name": "Seats filled",
+        "measure": "The share of airline seats filled in the last 12 months.",
+        "why": "When planes are already full, more passengers need more flights, and more flights need gates."
+      },
+      "lastYear": {
+        "name": "Last 12 months",
+        "measure": "Change in boarding passengers against the 12 months before.",
+        "why": "Shows if the growth is still going on. One year can be unusual, so this counts the least."
+      }
+    },
+    "rankCandidates": {
+      "description": "Scores the New England airports as candidates for terminal expansion and ranks them. The score adds four facts: passengers per gate, growth a year, seats filled and the last 12 months. It has our own weights, and the user can choose other weights. Covers New England only.",
+      "input": {
+        "weights": {
+          "all": "Only when the user chose weights. Leave out to use our weights. Weights that are left out share the rest of the 100 in the same proportion as ours.",
+          "passengersPerGate": "Weight in percent for passengers per gate. Ours is {ours}.",
+          "growth": "Weight in percent for growth a year. Ours is {ours}.",
+          "seatsFilled": "Weight in percent for seats filled. Ours is {ours}.",
+          "lastYear": "Weight in percent for the last 12 months. Ours is {ours}."
+        },
+        "weightsTotal": "The four weights must add up to 100. If only some are given, they cannot add up to more than 100."
+      },
+      "title": "Terminal expansion candidates",
+      "summary": {
+        "none": "The airport data is not complete, so no airport could be scored.",
+        "first": "Highest score of the {total} airports scored in {region}, out of 100: {airports}.",
+        "equal": "Highest scores of the {total} airports scored in {region}, out of 100, and about equal: {airports}.",
+        "next": "Next: {airports}.",
+        "yourWeights": "This uses your weights: {weights}. With our weights the highest is {airport}, with {score}."
+      },
+      "columns": {
+        "score": "Score",
+        "ourScore": "With our weights",
+        "gates": "Gates",
+        "passengers": "Boarding passengers a year"
+      },
+      "reasons": {
+        "score": "Score {score} = {parts}, one part for each fact below, rounded.",
+        "passengersPerGate": "Passengers per gate: {figure} a year, on {gates} gates. {points} of {weight} points, because {noPoints} gives none and {allPoints} or more gives all.",
+        "growth": "Growth: {figure} a year. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
+        "seatsFilled": "Seats filled: {figure}. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
+        "lastYear": "Last 12 months: {figure}. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
+        "fewGates": "Check first: the gate count is only {gates}. With {more} more gates the score would be {score}."
+      },
+      "scoringTitle": "How the score works",
+      "rule": "{name}, {weight} of the score: from {noPoints} (no points) to {allPoints} (all points).",
+      "missingTitle": "What is missing",
+      "sourcesTitle": "Sources",
+      "missing": {
+        "incomplete": "{airport}: some months are missing in the traffic data, so it has no score.",
+        "gates": "Airports without a known gate count have no score. The largest are Nantucket (ACK), Portsmouth (PSM) and Martha’s Vineyard (MVY).",
+        "terminal": "It does not show how full the terminal building is, because nobody publishes that.",
+        "runways": "Runways are not checked. If they are the limit, more gates may not bring more flights.",
+        "profit": "This is a first screening. Project cost and profit are not part of it."
+      },
+      "assumptions": {
+        "ourWeights": "The weights and the scales are our own judgment, not an industry standard. You can ask for other weights.",
+        "yourWeights": "You chose these weights. Ours are {weights}. The scales are our own judgment.",
+        "period": "Growth compares 12-month years from {from} to {until}. Earlier years are left out because of COVID.",
+        "equal": "Scores less than {points} points apart count as about equal."
+      },
+      "sources": {
+        "traffic": "Passengers and seats: US Department of Transportation, T-100, data until {until}.",
+        "gates": "Gates: © OpenStreetMap contributors, with Worcester from Wikipedia. Counted in December 2026."
+      }
+    }
+  },
+  "method": {
+    "title": "How it works",
+    "intro": "Code calculates every score from public data. AI chooses the calculation and explains the result.",
+    "sections": {
+      "score": "How an airport gets its score",
+      "weights": "Use your own weights",
+      "sources": "Where the data comes from",
+      "limits": "What it cannot tell you"
+    },
+    "score": [
+      "Each fact gives points on a fixed scale. Halfway along the scale gives half of the points.",
+      "The four parts add up to a score from 0 to 100. A higher score means a stronger candidate for terminal expansion.",
+      "In the chat, open “Why?” next to an airport to see its points for each fact."
+    ],
+    "table": {
+      "fact": "Fact",
+      "weight": "Weight",
+      "noPoints": "No points at",
+      "allPoints": "All points from",
+      "why": "Why it counts"
+    },
+    "weights": [
+      "The weights are our own judgment. You can choose others in the chat, for example: “Make growth 50%”.",
+      "Weights that you do not name share the rest in the same proportion as ours.",
+      "The result always shows the weights it used, and the score with our weights next to it."
+    ],
+    "sources": {
+      "traffic": "Passengers and seats for each airport and month",
+      "gates": "Gates at each airport. Worcester comes from Wikipedia"
+    },
+    "limits": [
+      "It covers New England only, and only airports with a known gate count.",
+      "It is a first screening. It does not predict profit, because project costs are not public.",
+      "It cannot see whether security, check-in or baggage areas are full.",
+      "Runways are not checked. If they are the limit, more gates may not bring more flights.",
+      "At a small airport, one gate more or less changes the score a lot. The result says when to check this."
+    ]
   }
 }

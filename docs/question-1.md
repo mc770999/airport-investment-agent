@@ -1,5 +1,116 @@
 # Question 1: Which airports in New England are strong candidates for terminal expansion?
 
+## The answer
+
+Data to August 2026. The score goes from 0 to 100.
+
+| Airport | Passengers per gate (40) | Growth a year (25) | Seats filled (20) | Last 12 months (15) | Score |
+|---|---|---|---|---|---|
+| New Haven (HVN) | 242,009 = 40.0 | +15.2% = 25.0 | 77.8% = 14.2 | +1.2% = 6.2 | **85** |
+| Bangor (BGR) | 68,232 = 13.6 | +11.4% = 25.0 | 80.1% = 16.1 | +13.8% = 15.0 | **70** |
+| Boston (BOS) | 190,773 = 38.2 | +2.5% = 6.3 | 81.0% = 16.8 | -1.9% = 3.1 | **64** |
+| Portland (PWM) | 116,452 = 23.3 | +6.1% = 15.3 | 81.7% = 17.3 | -0.1% = 4.9 | **61** |
+| Providence (PVD) | 85,532 = 17.1 | +7.0% = 17.6 | 78.1% = 14.5 | -2.8% = 2.2 | **51** |
+| Hartford (BDL) | 144,946 = 29.0 | +1.0% = 2.5 | 81.5% = 17.2 | -4.5% = 0.5 | **49** |
+| Burlington (BTV) | 69,775 = 14.0 | +2.9% = 7.2 | 80.9% = 16.7 | -2.5% = 2.5 | **40** |
+| Worcester (ORH) | 19,328 = 3.9 | +3.5% = 8.8 | 71.9% = 9.5 | +9.5% = 14.5 | **37** |
+| Presque Isle (PQI) | 21,439 = 4.3 | +6.1% = 15.3 | 43.3% = 0.0 | +1.1% = 6.1 | **26** |
+| Manchester (MHT) | 46,946 = 9.4 | +0.2% = 0.5 | 75.1% = 12.1 | -2.1% = 2.9 | **25** |
+| Augusta (AUG) | 4,057 = 0.8 | -9.6% = 0.0 | 39.1% = 0.0 | -13.5% = 0.0 | **1** |
+
+**New Haven is the strongest candidate, but check its gates first.** We count 3. With 5 gates its score
+would be 74, and with 6 it would be 70, the same as Bangor.
+
+## How an airport gets its score
+
+Four facts, each on a fixed scale. Halfway along the scale gives half of the points.
+
+| Fact | Weight | No points at | All points from | Why it counts |
+|---|---|---|---|---|
+| Passengers per gate | 40% | 0 | 200,000 a year | Busy gates are the most direct public sign that a terminal needs more room |
+| Growth a year | 25% | 0% | 10% | An expansion takes years, so steady growth matters more than one good year |
+| Seats filled | 20% | 60% | 85% | When planes are full, more passengers need more flights, and those need gates |
+| Last 12 months | 15% | -5% | +10% | Shows if the growth is still going on. One year can be unusual, so it counts least |
+
+```
+points = (figure - no points at) / (all points from - no points at) × weight, never below 0 or above the weight
+score  = the four parts added up, rounded
+```
+
+**Example: Boston**
+
+| Fact | Calculation | Points |
+|---|---|---|
+| Passengers per gate | 20,984,982 / 110 gates = 190,773. 190,773 / 200,000 × 40 | 38.2 |
+| Growth a year | 19,474,948 to 20,984,982 in 3 years = 2.5% a year. 2.5 / 10 × 25 | 6.3 |
+| Seats filled | 81.0%. (81.0 - 60) / (85 - 60) × 20 | 16.8 |
+| Last 12 months | -1.9%. (-1.9 + 5) / (10 + 5) × 15 | 3.1 |
+| **Score** | | **64** |
+
+**The years.** We compare four 12-month years: September 2022 to August 2023, up to September 2025 to
+August 2026. Earlier years are left out because of COVID. Growth a year is the compound growth from the
+first of them to the last. Every year counts the same in it, because the last 12 months already have
+their own weight. When newer months are loaded, all four years move forward.
+
+## The user can choose the weights
+
+Our weights are the default. In the chat a user can ask, for example, "make growth 50%".
+
+- Weights that the user does not name share the rest in the same proportion as ours. With growth at 50%,
+  passengers per gate gets 26.7%, seats filled 13.3% and the last 12 months 10%.
+- Four weights must add up to 100. Other totals are refused, and the AI asks again.
+- The AI never chooses a weight. If the user gives no number, it shows ours and asks.
+- The result shows the weights it used, and our score in its own column.
+
+The scales are fixed. Changing both at once would make it hard to see why a score moved.
+
+## Where the app explains a score
+
+- **"Why?" next to each airport:** the four parts, the figure behind each part, and the scale it is on.
+- **"How the score works" under the table:** the weights that were used.
+- **The page "How it works":** the table of weights and scales, and why each fact counts.
+
+All three read the same settings as the calculation, so they cannot say something different from it.
+
+## Data
+
+| Data | Source | How we get it |
+|---|---|---|
+| Passengers and seats by month | US Department of Transportation, [T-100 by airport](https://data.bts.gov/d/r495-tyji) | One API request, saved in one table: `npm run load:traffic` |
+| Gates | OpenStreetMap, and Wikipedia for Worcester, counted in December 2026 | A list in `src/server/modules/airports/constants.ts` |
+
+We save the traffic because the API often answers "unavailable", and new months come only once a month.
+
+## Tradeoffs
+
+- **Weights and scales are our judgment.** No public source sets them. That is why the user can change the
+  weights, and why every result says so.
+- **A fixed scale, not a place in a ranking.** Before, we ranked the airports on each fact and averaged the
+  places. That saw who was ahead but not by how much: Portland fills 81.7% of its seats and Hartford 81.5%,
+  and that small gap gave Portland 10 more points out of 100 for that fact.
+- **Small airports depend on their gate count.** With 5 gates or fewer, the result also shows the score
+  with 2 more gates.
+- **New England only.** Another region needs its airports and gates added to the list.
+- **Left out:** airports without a known gate count (the largest are Nantucket, Portsmouth and Martha's
+  Vineyard), FAA forecasts because they are estimates, airport finances, project cost, runways, and how
+  full the terminal building is, which nobody publishes.
+
+## Where it is in the code
+
+| Part | File |
+|---|---|
+| Weights, scales and years | `src/server/modules/airports/config.ts` |
+| The calculation | `src/server/modules/airports/utils.ts`, called by `service.ts` |
+| The tool the AI calls | `src/server/agent/tools/rank-candidates.ts` |
+| The explanation of each score | `src/server/agent/tools/present-candidates.ts` |
+
+---
+
+# Early research
+
+> Written before the app was built, and replaced by everything above. It judged airports with a forecast, a
+> gate check and a finance check. None of these is used today.
+
 Everything we know so far. Research as of 2026-12-28.
 Points marked **Proposed** still need a decision. Points marked **Not tested** still need checking.
 

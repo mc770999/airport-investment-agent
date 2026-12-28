@@ -1,8 +1,10 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { AGENT_INSTRUCTIONS } from '@/server/agent/instructions';
 import { airportTools } from '@/server/agent/tools';
+
+vi.mock('@/server/db', () => ({ db: {} }));
 
 test('our instructions are the only system message, also when a user pretends to write one', async () => {
   const model = new MockLanguageModelV4({ doStream: { stream: convertArrayToReadableStream([]) } });

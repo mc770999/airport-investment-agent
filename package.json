@@ -14,7 +14,8 @@
     "check:unused": "knip --production --no-config-hints && knip --dependencies --no-config-hints",
     "check:boundaries": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-boundaries.ts",
     "check": "npm run typecheck && npm run check:unused && npm run check:boundaries",
-    "test": "vitest run"
+    "test": "vitest run",
+    "load:traffic": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-traffic.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.129",
