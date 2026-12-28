@@ -1,0 +1,37 @@
+export const AI_PROVIDERS = [
+  {
+    id: 'google',
+    name: 'Gemini',
+    models: [{ id: 'google:gemini-3.8-flash', name: 'Gemini 3.8 Flash', cost: 'lower' }, { id: 'google:gemini-4-neon', name: 'Gemini 4 Neon', cost: 'higher' }],
+    keyPageUrl: 'https://aistudio.google.com/apikey',
+    keyPattern: /AIza[\w-]{35}|AQ\.[\w.-]{20,}/,
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    models: [{ id: 'openai:gpt-6.2-sol', name: 'GPT-6.2 Sol', cost: 'lower' }, { id: 'openai:gpt-6.3-astra', name: 'GPT-6.3 Astra', cost: 'higher' }],
+    keyPageUrl: 'https://platform.openai.com/api-keys',
+    keyPattern: /(?:(?<![A-Za-z])sk-|sk-(?=[\w-]*[A-Z\d]))(?!ant-)[\w-]{20,}/,
+  },
+  {
+    id: 'anthropic',
+    name: 'Anthropic',
+    models: [{ id: 'anthropic:claude-opus-5-6', name: 'Claude Opus 5.6', cost: 'higher' }, { id: 'anthropic:claude-sonnet-5-6', name: 'Claude Sonnet 5.6', cost: 'lower' }],
+    keyPageUrl: 'https://platform.claude.com/settings/keys',
+    keyPattern: /sk-ant-[\w-]{20,}/,
+  },
+] as const;
+
+export type AiProvider = (typeof AI_PROVIDERS)[number];
+export type AiModelId = AiProvider['models'][number]['id'];
+
+export const AI_MODEL_IDS = AI_PROVIDERS.flatMap(({ models }) => models.map(({ id }) => id));
+
+export const providerOfModel = (modelId: AiModelId) => AI_PROVIDERS.find(({ models }) => models.some(({ id }) => id === modelId)) ?? AI_PROVIDERS[0];
+export const defaultModel = (providerId: AiProvider['id']): AiModelId => (AI_PROVIDERS.find(({ id }) => id === providerId) ?? AI_PROVIDERS[0]).models[0].id;
+
+const ANY_API_KEY = new RegExp(AI_PROVIDERS.map(({ keyPattern }) => keyPattern.source).join('|'), 'g');
+
+export const providerOfKey = (apiKey: string) => AI_PROVIDERS.find(({ keyPattern }) => new RegExp(`^(?:${keyPattern.source})$`).test(apiKey));
+export const containsApiKey = (text: string) => text.search(ANY_API_KEY) >= 0;
+export const hideApiKeys = (text: string) => text.replace(ANY_API_KEY, '[hidden key]');
