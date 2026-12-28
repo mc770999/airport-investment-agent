@@ -1,5 +1,5 @@
 import type { InferAgentUIMessage, UIMessage } from 'ai';
-import type { createAirportAgent } from '@/server/modules/agent/public';
+import type { createAirportAgent } from '@/server/agent/airport-agent';
 
 type AgentMessage = InferAgentUIMessage<ReturnType<typeof createAirportAgent>>;
 

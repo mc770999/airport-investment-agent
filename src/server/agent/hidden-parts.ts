@@ -1,10 +1,14 @@
+import { hideApiKeys } from '@/common/data/ai-providers';
 import type { AirportMessage } from '@/common/types/airport-message';
-import { HIDDEN_KEY_NOTE } from './constants';
+
+const HIDDEN_KEY_NOTE = '[Note from the app: the user added an API key in a private box here. You cannot see the key or the box, because secrets are never shared with you. Do not ask for the key.]';
 
 type Part = AirportMessage['parts'][number];
 
 const isKeyPart = (part: Part) => part.type === 'data-apiKey';
 const isSavedKeyPart = (part: Part) => part.type === 'data-apiKey' && part.data.status === 'saved';
+
+export const hideKeysInText = (messages: AirportMessage[]): AirportMessage[] => JSON.parse(hideApiKeys(JSON.stringify(messages)));
 
 export function describeHiddenParts(messages: AirportMessage[]): AirportMessage[] {
   const visible: AirportMessage[] = [];

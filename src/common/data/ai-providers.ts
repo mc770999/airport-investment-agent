@@ -7,7 +7,6 @@ export const AI_PROVIDERS = [
 export type AiProvider = (typeof AI_PROVIDERS)[number];
 
 export const ANY_API_KEY = new RegExp(AI_PROVIDERS.map(({ keyPattern }) => keyPattern.source).join('|'), 'g');
-export const API_KEY_NEEDED = 'api-key-needed';
 
 export const providerOfKey = (apiKey: string) => AI_PROVIDERS.find(({ keyPattern }) => new RegExp(`^(?:${keyPattern.source})$`).test(apiKey));
 export const containsApiKey = (text: string) => text.search(ANY_API_KEY) >= 0;

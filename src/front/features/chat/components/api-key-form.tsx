@@ -5,14 +5,15 @@ import messages from '@/common/messages/en.json';
 import { Button } from '@/front/components/ui/button';
 import { Input } from '@/front/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/front/components/ui/tabs';
-import { useApiKey } from '../hooks/use-api-key';
+import { useAction } from '@/front/core/actions/use-action';
+import { saveApiKey } from '../api-key-requests';
 
 const text = messages.chat.apiKey;
 
 export function ApiKeyForm({ onSaved }: { onSaved: (providerName: string) => void }) {
   const [provider, setProvider] = useState<AiProvider>(AI_PROVIDERS[0]);
   const [apiKey, setApiKey] = useState('');
-  const { saving, error, clearError, saveKey } = useApiKey(() => onSaved(provider.name));
+  const { run: saveKey, pending: saving, error, clearError } = useAction(saveApiKey, () => onSaved(provider.name));
   const errorId = useId();
 
   const chooseProvider = (id: AiProvider['id']) => {

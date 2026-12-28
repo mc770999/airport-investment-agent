@@ -1,0 +1,43 @@
+import type { ErrorCode } from './codes';
+
+export abstract class AppError extends Error {
+  protected constructor(readonly code: ErrorCode, options?: ErrorOptions) {
+    super(code, options);
+  }
+}
+
+export class ApiKeyNeededError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('API_KEY_NEEDED', options);
+  }
+}
+
+export class InvalidInputError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('INVALID_INPUT', options);
+  }
+}
+
+export class ApiKeyNotValidError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('API_KEY_NOT_VALID', options);
+  }
+}
+
+export class ApiKeyLimitError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('API_KEY_LIMIT', options);
+  }
+}
+
+export class ApiKeyNotCheckedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('API_KEY_NOT_CHECKED', options);
+  }
+}
+
+export class AnswerFailedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('ANSWER_FAILED', options);
+  }
+}

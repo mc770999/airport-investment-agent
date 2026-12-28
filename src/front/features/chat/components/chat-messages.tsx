@@ -1,4 +1,5 @@
 'use client';
+import { readFailure } from '@/common/errors/action-result';
 import messages from '@/common/messages/en.json';
 import {
   MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport,
@@ -20,7 +21,7 @@ export function ChatMessages() {
               </MessageScrollerItem>
             ))}
             {status === 'submitted' && <p role="status" className="text-muted-foreground">{messages.chat.thinking}</p>}
-            {error && <p role="alert" className="text-destructive">{error.message}</p>}
+            {error && <p role="alert" className="text-destructive">{messages.errors[readFailure(error.message).code]}</p>}
           </MessageScrollerContent>
         </MessageScrollerViewport>
         <MessageScrollerButton />

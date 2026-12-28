@@ -1,0 +1,12 @@
+export const ERROR_CODES = {
+  API_KEY_NEEDED: 'unauthorized',
+  INVALID_INPUT: 'validation',
+  API_KEY_NOT_VALID: 'validation',
+  API_KEY_LIMIT: 'validation',
+  API_KEY_NOT_CHECKED: 'internal',
+  ANSWER_FAILED: 'internal',
+  UNEXPECTED: 'internal',
+} as const;
+
+export type ErrorCode = keyof typeof ERROR_CODES;
+export type ErrorGroup = (typeof ERROR_CODES)[ErrorCode];

@@ -144,10 +144,12 @@
     ]
   },
   "errors": {
-    "keyNotValid": "This key does not work. Check the provider and that you copied all of the key.",
-    "keyLimit": "Your AI provider says this key has no credit left or has reached its limit.",
-    "keyNotChecked": "The key could not be checked. Try again.",
-    "connectionFailed": "The connection failed. Try again.",
-    "answerFailed": "The answer could not be completed. Try again."
+    "API_KEY_NEEDED": "Add an API key to continue.",
+    "INVALID_INPUT": "This request is not valid. Refresh the page and try again.",
+    "API_KEY_NOT_VALID": "This key does not work. Check the provider and that you copied all of the key.",
+    "API_KEY_LIMIT": "Your AI provider says this key has no credit left or has reached its limit.",
+    "API_KEY_NOT_CHECKED": "The key could not be checked. Try again.",
+    "UNEXPECTED": "Something went wrong. Check your connection and try again.",
+    "ANSWER_FAILED": "The answer could not be completed. Try again."
   }
 }

@@ -1,7 +1,7 @@
 import { useChat } from '@ai-sdk/react';
 import { generateId } from 'ai/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { API_KEY_NEEDED } from '@/common/data/ai-providers';
+import { readFailure } from '@/common/errors/action-result';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { STREAM_THROTTLE_MS } from '../constants';
 import { withKeyRequest, withSavedKey } from '../utils';
@@ -16,7 +16,7 @@ export function useAirportConversations() {
     messages: conversations.find(({ id }) => id === conversationId)?.messages ?? [],
     throttle: STREAM_THROTTLE_MS,
     onError: ({ message }) => {
-      if (message !== API_KEY_NEEDED) return;
+      if (readFailure(message).code !== 'API_KEY_NEEDED') return;
       chat.setMessages((current) => withKeyRequest(current, generateId()));
       chat.clearError();
     },

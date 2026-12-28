@@ -5,14 +5,15 @@ import messages from '@/common/messages/en.json';
 import { Button } from '@/front/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/front/components/ui/dialog';
 import { SidebarMenuButton } from '@/front/components/ui/sidebar';
-import { useApiKey } from '../hooks/use-api-key';
+import { useAction } from '@/front/core/actions/use-action';
+import { removeApiKey } from '../api-key-requests';
 import { ApiKeyForm } from './api-key-form';
 import { ApiKeyPrivacy } from './api-key-privacy';
 
 export function ApiKeySettings() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const { saving, error, removeKey } = useApiKey(close);
+  const { run: removeKey, pending: saving, error } = useAction(removeApiKey, close);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
