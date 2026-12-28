@@ -3,9 +3,12 @@ import { ChevronDownIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import messages from '@/common/messages/en.json';
 import type { TableResult } from '@/common/schemas/tool-result-schema';
+import { Badge } from '@/front/components/ui/badge';
+import { Button } from '@/front/components/ui/button';
+import { TableCell, TableHead, TableRow } from '@/front/components/ui/table';
 import { cn } from '@/front/lib/utils';
 
-const TAG_STYLES = { good: 'bg-primary text-primary-foreground', neutral: 'bg-foreground/10', weak: 'text-muted-foreground ring-1 ring-border ring-inset' };
+const TAG_VARIANTS = { good: 'default', neutral: 'secondary', weak: 'outline' } as const;
 
 export function ToolResultRow({ row: { name, tag, cells, reasons }, columns }: { row: TableResult['rows'][number]; columns: TableResult['columns'] }) {
   const [open, setOpen] = useState(false);
@@ -13,23 +16,25 @@ export function ToolResultRow({ row: { name, tag, cells, reasons }, columns }: {
 
   return (
     <>
-      <tr className="border-t">
-        <th scope="row" className="py-2.5 pe-4 text-start font-medium">
+      <TableRow className={cn(open && 'border-b-0')}>
+        <TableHead scope="row">
           {name}
           {reasons.length > 0 && (
-            <button type="button" aria-expanded={open} aria-controls={reasonsId} aria-label={`${messages.tools.why} ${name}`} onClick={() => setOpen(!open)} className="ms-2 inline-flex cursor-pointer items-center gap-0.5 rounded-sm font-normal text-muted-foreground hover:text-foreground">
-              {messages.tools.why}<ChevronDownIcon className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
-            </button>
+            <Button variant="ghost" size="xs" className="ms-1 text-muted-foreground" aria-expanded={open} aria-controls={open ? reasonsId : undefined} aria-label={`${messages.tools.why} ${name}`} onClick={() => setOpen(!open)}>
+              {messages.tools.why}<ChevronDownIcon className="transition-transform group-aria-expanded/button:rotate-180" />
+            </Button>
           )}
-        </th>
-        {tag && <td className="py-2.5 pe-4"><span className={cn('rounded-full px-2.5 py-1', TAG_STYLES[tag.tone])}>{tag.label}</span></td>}
-        {cells.map((cell, i) => <td key={columns[i].label} className={cn('py-2.5 pe-4', columns[i].numeric && 'text-end')}>{cell}</td>)}
-      </tr>
-      <tr id={reasonsId} hidden={!open}>
-        <td colSpan={columns.length + (tag ? 2 : 1)} className="pb-3">
-          <ul className="sticky start-0 w-[100cqw] list-disc ps-5 pe-4 whitespace-normal text-muted-foreground">{reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-        </td>
-      </tr>
+        </TableHead>
+        {tag && <TableCell><Badge variant={TAG_VARIANTS[tag.tone]}>{tag.label}</Badge></TableCell>}
+        {cells.map((cell, i) => <TableCell key={columns[i].label} className={cn(columns[i].numeric && 'text-end')}>{cell}</TableCell>)}
+      </TableRow>
+      {open && (
+        <TableRow id={reasonsId}>
+          <TableCell colSpan={columns.length + (tag ? 2 : 1)} className="px-0 pb-3">
+            <ul className="sticky start-0 w-[100cqw] list-disc ps-6 pe-4 whitespace-normal text-muted-foreground">{reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
+          </TableCell>
+        </TableRow>
+      )}
     </>
   );
 }
