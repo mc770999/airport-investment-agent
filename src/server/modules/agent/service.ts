@@ -1,9 +1,4 @@
-import { createGoogle } from '@ai-sdk/google';
-import { ToolLoopAgent } from 'ai';
-import { AGENT_INSTRUCTIONS, DEFAULT_MODEL } from './constants';
+import { type LanguageModel, ToolLoopAgent } from 'ai';
+import { AGENT_INSTRUCTIONS } from './constants';
 
-export const createAirportAgent = (apiKey: string) =>
-  new ToolLoopAgent({
-    model: createGoogle({ apiKey })(process.env.AI_MODEL ?? DEFAULT_MODEL),
-    instructions: AGENT_INSTRUCTIONS,
-  });
+export const createAirportAgent = (model: LanguageModel) => new ToolLoopAgent({ model, instructions: AGENT_INSTRUCTIONS });

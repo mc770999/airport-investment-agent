@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 const CONNECTION_FAILED = 'The connection failed. Try again.';
 
-export function useGeminiKey(onDone: () => void) {
+export function useApiKey(onDone: () => void) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -10,7 +10,7 @@ export function useGeminiKey(onDone: () => void) {
     setSaving(true);
     setError('');
     try {
-      const response = await fetch('/api/key', request);
+      const response = await fetch('/api/api-key', request);
       if (!response.ok) return setError((await response.text()) || CONNECTION_FAILED);
       onDone();
     } catch {
@@ -20,7 +20,7 @@ export function useGeminiKey(onDone: () => void) {
     }
   };
 
-  const saveKey = (key: string) => send({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key }) });
+  const saveKey = (apiKey: string) => send({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ apiKey }) });
   const removeKey = () => send({ method: 'DELETE' });
 
   return { saving, error, saveKey, removeKey };
