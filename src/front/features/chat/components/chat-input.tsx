@@ -17,12 +17,12 @@ export function ChatInput() {
   };
 
   return (
-    <form onSubmit={ask} className="w-full max-w-2xl">
-      <InputGroup className="h-16 rounded-full border-transparent bg-white ps-4 pe-2 text-foreground shadow-xl">
+    <form onSubmit={ask} className="col-start-1 row-start-2 w-full max-w-2xl">
+      <InputGroup className="h-16 rounded-full border-transparent! bg-white ps-4 pe-2 ring-0!">
         <InputGroupInput
           aria-label="Your question"
           autoComplete="off"
-          className="h-full text-base md:text-lg"
+          className="h-full text-base focus:placeholder:text-transparent md:text-lg"
           placeholder="Ask about an airport or region"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}

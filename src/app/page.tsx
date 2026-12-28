@@ -1,7 +1,7 @@
 import {
-  AfterFirstQuestion, BeforeFirstQuestion, Chat, ChatInput, ChatMessages, ConversationsButton, ConversationsSidebar,
+  AfterFirstQuestion, Chat, ChatInput, ChatMessages, ConversationsButton, ConversationsSidebar,
 } from '@/front/features/chat/public';
-import { Hero, HeroBrand, HeroPhotos, HeroPlayButton, HeroStill, HeroText } from '@/front/features/hero/public';
+import { Hero, HeroBrand, HeroPhotos, HeroStill, HeroText } from '@/front/features/hero/public';
 
 export default function Page() {
   return (
@@ -11,10 +11,7 @@ export default function Page() {
         <HeroPhotos />
         <HeroBrand />
         <ConversationsButton />
-        <BeforeFirstQuestion>
-          <HeroText />
-          <HeroPlayButton />
-        </BeforeFirstQuestion>
+        <HeroText />
         <AfterFirstQuestion>
           <HeroStill>
             <ChatMessages />
