@@ -2,12 +2,12 @@ import { expect, test, vi } from 'vitest';
 import { rankCandidates, rankCandidatesInput } from '@/server/modules/airports/public';
 
 vi.mock('@/server/db', async () => {
-  const { trafficRows } = await import('../../../airport-traffic');
+  const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
   const rows = [
     trafficRows('BOS', [18_000_000, 18_000_000, 18_000_000, 19_800_000], 0.8), trafficRows('HVN', [360_000, 480_000, 600_000, 720_000], 0.725),
     trafficRows('AUG', [24_000, 18_000, 12_000, 6000], 0.4), "('PWM', '2026-08-01', 100, 120)", "('BOS', '2022-08-01', 99000000, 99000000)", "('XXX', '2026-08-01', 1, 1)",
   ];
-  return { db: await (await import('../../../database')).createTestDatabase(`insert into airport_traffic values ${rows.join(', ')}`) };
+  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} insert into airport_traffic values ${rows.join(', ')}`) };
 });
 
 const scoresOf = ({ candidates }: Awaited<ReturnType<typeof rankCandidates>>) => candidates.map(({ code, score }) => `${code} ${score}`);

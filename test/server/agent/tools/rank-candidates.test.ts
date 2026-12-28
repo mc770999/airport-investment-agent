@@ -6,9 +6,9 @@ import { candidatesTable } from '@/server/agent/tools/candidates-table';
 import { rankCandidates } from '@/server/modules/airports/public';
 
 vi.mock('@/server/db', async () => {
-  const { trafficRows } = await import('../../../airport-traffic');
+  const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
   const rows = [trafficRows('BOS', [18_000_000, 18_000_000, 18_000_000, 19_800_000], 0.8), trafficRows('HVN', [360_000, 480_000, 600_000, 720_000], 0.725)];
-  return { db: await (await import('../../../database')).createTestDatabase(`insert into airport_traffic values ${rows.join(', ')}`) };
+  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} insert into airport_traffic values ${rows.join(', ')}`) };
 });
 
 const usage = { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } };

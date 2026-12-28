@@ -21,7 +21,7 @@ cp .env.example .env.local
 | Variable | Needed | Used for |
 |---|---|---|
 | `DATABASE_URL` | Yes | Saved conversations and airport traffic, as the `airport_app` user |
-| `DATABASE_LOADER_URL` | To load data | Writing airport traffic, as the `airport_loader` user |
+| `DATABASE_LOADER_URL` | To load data | Writing the airport data, as the `airport_loader` user |
 
 The site has no AI key of its own. The chat asks each person for a Gemini, OpenAI or Anthropic key.
 
@@ -33,9 +33,11 @@ alter role airport_app login password '<password>';
 alter role airport_loader login password '<another password>';
 ```
 
-Then load the airport traffic. Run it again each month for new data:
+Then load the airports, their gates and the traffic, in this order. Run the last one again each month for new data:
 
 ```bash
+npm run load:airports
+npm run load:gates
 npm run load:traffic
 ```
 

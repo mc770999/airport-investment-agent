@@ -68,4 +68,4 @@ nothing, when one source has an airport or a month that the other does not have.
 - The view leaves out cargo planes. At the 11 New England airports, cargo rows hold
   only 1 passenger and 2,138 seats in five years, all in 2023 and 2024. This changes no score.
 - The loader replaces the whole table in one transaction, then refreshes the view. If anything fails, the old data stays.
-- Gates stay in the list in the code.
+- The New England airports come from the tables `airports` and `airport_gates`. The other four are in `scripts/lib/config.ts`.

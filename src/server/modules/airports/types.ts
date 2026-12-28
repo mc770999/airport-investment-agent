@@ -1,7 +1,7 @@
-import type { AIRPORTS, FACTS } from './constants';
+import type { FACTS } from './constants';
 import type { airportTraffic } from './tables';
 
-export type Airport = (typeof AIRPORTS)[number];
+export type Airport = { code: string; city: string; gates: number };
 export type Fact = (typeof FACTS)[number];
 export type Figures = Record<Fact, number>;
 export type Weights = Figures;

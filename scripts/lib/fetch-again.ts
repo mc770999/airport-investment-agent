@@ -1,7 +1,7 @@
-import { routeSettings } from './config.ts';
+import { loadSettings } from './config.ts';
 
 export async function fetchAgain(address: string, options: RequestInit = {}) {
-  const { maxAttempts, waitMs, timeoutMs } = routeSettings.request;
+  const { maxAttempts, waitMs, timeoutMs } = loadSettings.request;
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await fetch(address, { ...options, signal: AbortSignal.timeout(timeoutMs) });
