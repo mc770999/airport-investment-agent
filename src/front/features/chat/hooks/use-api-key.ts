@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ApiKey } from '@/common/schemas/api-key-schema';
 
 const CONNECTION_FAILED = 'The connection failed. Try again.';
 
@@ -20,8 +21,10 @@ export function useApiKey(onDone: () => void) {
     }
   };
 
-  const saveKey = (apiKey: string) => send({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ apiKey }) });
+  const saveKey = (apiKey: ApiKey) => send({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(apiKey) });
   const removeKey = () => send({ method: 'DELETE' });
 
-  return { saving, error, saveKey, removeKey };
+  const clearError = () => setError('');
+
+  return { saving, error, clearError, saveKey, removeKey };
 }

@@ -1,5 +1,5 @@
 'use client';
-import { API_KEY_NEEDED } from '@/common/data/ai-provider';
+import { API_KEY_NEEDED } from '@/common/data/ai-providers';
 import {
   MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport,
 } from '@/front/components/ui/message-scroller';
