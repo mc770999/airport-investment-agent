@@ -8,7 +8,7 @@ import { Input } from '@/front/components/ui/input';
 import { useAction } from '@/front/core/actions/use-action';
 import { changeVisibility } from '@/server/modules/conversations/action';
 import { conversationPath } from '../utils';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 
 const text = messages.chat.share;
 

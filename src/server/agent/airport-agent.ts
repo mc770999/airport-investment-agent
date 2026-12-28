@@ -1,8 +1,7 @@
 import { isStepCount, type LanguageModel, ToolLoopAgent } from 'ai';
+import { agentSettings } from './config';
 import { AGENT_INSTRUCTIONS } from './instructions';
 import { airportTools } from './tools';
 
-const MAX_STEPS = 5;
-
 export const createAirportAgent = (model: LanguageModel) =>
-  new ToolLoopAgent({ model, instructions: AGENT_INSTRUCTIONS, tools: airportTools, stopWhen: isStepCount(MAX_STEPS), providerOptions: { openai: { store: false } } });
+  new ToolLoopAgent({ model, instructions: AGENT_INSTRUCTIONS, tools: airportTools, stopWhen: isStepCount(agentSettings.answer.maxSteps), providerOptions: { openai: { store: false } } });

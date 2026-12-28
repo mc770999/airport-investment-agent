@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { COPIED_MS } from '../constants';
+import { chatSettings } from '../config';
 
 export function useCopy() {
   const [copied, setCopied] = useState(false);
@@ -8,7 +8,7 @@ export function useCopy() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
-      setTimeout(() => setCopied(false), COPIED_MS);
+      setTimeout(() => setCopied(false), chatSettings.copiedMark.durationMs);
     } catch {
       setCopied(false);
     }

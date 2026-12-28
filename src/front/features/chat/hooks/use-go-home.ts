@@ -1,5 +1,5 @@
 import { useSidebar } from '@/front/components/ui/sidebar';
-import { useConversations } from '../components/chat';
+import { useConversations } from './use-conversations';
 
 export function useGoHome() {
   const { startNew } = useConversations();

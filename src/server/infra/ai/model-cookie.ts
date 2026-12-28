@@ -2,9 +2,10 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { AI_MODEL_IDS, type AiModelId } from '@/common/data/ai-providers';
+import { aiSettings } from './config';
 
 const MODEL_COOKIE = 'ai-model';
-const COOKIE_OPTIONS = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 } as const;
+const COOKIE_OPTIONS = { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: aiSettings.modelCookie.lifetimeSeconds } as const;
 
 export const modelIdSchema = z.enum(AI_MODEL_IDS);
 

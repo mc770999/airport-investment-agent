@@ -1,9 +1,10 @@
 import { AIRPORT_TRAFFIC, fetchAirportMonths } from './lib/airport-months.ts';
+import { loadSettings } from './lib/config.ts';
 import { FORECAST_FILE, fetchForecasts } from './lib/faa-forecast.ts';
 import { fetchRouteMonths } from './lib/route-months.ts';
 import { connectLoader, type Row, saveTables, type TableRows } from './lib/save-rows.ts';
 
-const FEWEST_ROWS = { traffic: 70_000, routes: 100_000, forecasts: 50_000 };
+const FEWEST_ROWS = { traffic: loadSettings.traffic.minReceivedRows, routes: loadSettings.routes.minReceivedRows, forecasts: loadSettings.forecasts.minReceivedRows };
 const LAST_FORECAST_DAY = '2055-09-30';
 const thisYear = new Date().getFullYear();
 
@@ -39,7 +40,7 @@ const loaders: Record<keyof typeof FEWEST_ROWS, (airports: Airport[]) => Promise
     const open = airports.filter(({ country_code: country, closed }) => country === 'US' && !closed);
     const idByCode = new Map(open.map(({ id, code, faa_code: faaCode }) => [faaCode ?? code, id]));
     const missing = years.filter(({ code, year }) => year === thisYear && !idByCode.has(code)).sort((a, b) => b.passengers - a.passengers);
-    console.log(`forecasts without an airport: ${missing.length}, largest: ${missing.slice(0, 8).map(({ code, passengers }) => `${code} ${passengers}`).join(', ')}`);
+    console.log(`forecasts without an airport: ${missing.length}, largest: ${missing.slice(0, loadSettings.forecasts.maxLoggedMissingAirports).map(({ code, passengers }) => `${code} ${passengers}`).join(', ')}`);
     return {
       table: 'forecasts', key: ['airport_id', 'year'], received: years.length,
       rows: years.flatMap(({ code, year, passengers, isForecast }) => (idByCode.has(code) ? [{ airport_id: idByCode.get(code)!, year, passengers, is_forecast: isForecast }] : [])),

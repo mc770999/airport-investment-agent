@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CHAT_PATH } from '@/common/data/site-constants';
 import { EXAMPLE_QUESTIONS } from '../constants';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 
 export function ExampleQuestions() {
   const { askInNewConversation } = useConversations();

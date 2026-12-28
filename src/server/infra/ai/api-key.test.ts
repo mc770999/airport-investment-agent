@@ -1,0 +1,89 @@
+import { RetryError } from 'ai';
+import { MockLanguageModelV4 } from 'ai/test';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { callError } from '../../../../test/call-error';
+import { jar, setCookies } from '../../../../test/cookies';
+import { ANTHROPIC_KEY, OPENAI_KEY } from '../../../../test/fake-keys';
+import { ensureVisitorId } from '../visitor-cookie';
+import { removeApiKey, saveApiKey } from './api-key-actions';
+import { isKeyRefused, isLimitReached } from './api-key-errors';
+
+const provider = vi.hoisted(() => ({ model: undefined as unknown }));
+
+vi.mock('next/headers', async () => await import('../../../../test/cookies'));
+vi.mock('./server-key', () => ({ serverKey: undefined }));
+vi.mock('./models', () => ({ createModel: () => provider.model }));
+
+const failing = (error: Error) =>
+  new MockLanguageModelV4({
+    doGenerate: async () => {
+      throw error;
+    },
+  });
+
+const accepting = new MockLanguageModelV4({
+  doGenerate: {
+    content: [{ type: 'text', text: 'OK' }],
+    finishReason: { unified: 'stop', raw: undefined },
+    usage: { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } },
+    warnings: [],
+  },
+});
+
+beforeEach(() => {
+  jar.clear();
+  setCookies.length = 0;
+  provider.model = accepting;
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+
+test('a saved key lives only in a cookie that scripts cannot read, and is never sent back', async () => {
+  const result = await saveApiKey({ provider: 'openai', apiKey: OPENAI_KEY });
+  expect(result.ok).toBe(true);
+  expect(JSON.stringify(result)).not.toContain(OPENAI_KEY);
+  const cookie = setCookies.find(({ name }) => name === 'api-key-openai');
+  expect(cookie).toMatchObject({ value: OPENAI_KEY, options: { httpOnly: true, sameSite: 'strict', path: '/api' } });
+});
+
+test('a removed key is cleared', async () => {
+  jar.set('api-key-openai', OPENAI_KEY);
+  await removeApiKey({ provider: 'openai' });
+  expect(setCookies[0]).toMatchObject({ name: 'api-key-openai', value: '', options: { httpOnly: true, maxAge: 0 } });
+});
+
+test('the visitor cookie cannot be read by scripts', async () => {
+  await ensureVisitorId();
+  expect(setCookies[0].options).toMatchObject({ httpOnly: true, sameSite: 'lax' });
+});
+
+test.each([
+  [callError(401), 'API_KEY_NOT_VALID'],
+  [callError(403), 'API_KEY_NOT_VALID'],
+  [callError(402), 'API_KEY_LIMIT'],
+  [callError(429), 'API_KEY_LIMIT'],
+  [callError(500), 'API_KEY_NOT_CHECKED'],
+])('a key is not saved when the provider refuses the check (%#)', async (error, code) => {
+  provider.model = failing(error);
+  const result = await saveApiKey({ provider: 'openai', apiKey: OPENAI_KEY });
+  expect(result).toMatchObject({ ok: false, code });
+  expect(JSON.stringify(result)).not.toContain('internal detail');
+  expect(setCookies).toEqual([]);
+});
+
+test('a key of another provider is not sent anywhere', async () => {
+  const model = failing(new Error('called'));
+  provider.model = model;
+  expect(await saveApiKey({ provider: 'openai', apiKey: ANTHROPIC_KEY })).toMatchObject({ code: 'API_KEY_NOT_VALID' });
+  expect(model.doGenerateCalls).toEqual([]);
+});
+
+test('refused keys and reached limits are recognised, also after retries', () => {
+  const retried = (status: number) => new RetryError({ message: 'retried', reason: 'maxRetriesExceeded', errors: [callError(status)] });
+  expect([401, 403, 429, 500].map((status) => isKeyRefused(callError(status)))).toEqual([true, true, false, false]);
+  expect([402, 429, 401, 500].map((status) => isLimitReached(callError(status)))).toEqual([true, true, false, false]);
+  expect(isKeyRefused(retried(401))).toBe(true);
+  expect(isLimitReached(retried(429))).toBe(true);
+  expect(isKeyRefused(callError(400, 'API_KEY_INVALID'))).toBe(true);
+  expect(isLimitReached(callError(400, 'Your credit balance is too low'))).toBe(true);
+  expect(isKeyRefused(new Error('401'))).toBe(false);
+});

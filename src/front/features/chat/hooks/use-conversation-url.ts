@@ -1,6 +1,6 @@
 import { useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
-import { useConversations } from '../components/chat';
+import { useConversations } from './use-conversations';
 import { conversationPath } from '../utils';
 
 const addressShows = (id: string) => new URLSearchParams(window.location.search).get('c') === id;

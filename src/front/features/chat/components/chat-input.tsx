@@ -2,11 +2,11 @@
 import { PlaneIcon, SquareIcon } from 'lucide-react';
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
 import { containsApiKey } from '@/common/data/ai-providers';
-import { MAX_QUESTION_LENGTH } from '@/common/data/site-constants';
+import { questionSettings } from '@/common/data/config';
 import messages from '@/common/messages/en.json';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/front/components/ui/input-group';
 import { cn } from '@/front/lib/utils';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 import { ModelPicker } from './model-picker';
 
 export function ChatInput({ example, exampleLeaving = false }: { example?: string; exampleLeaving?: boolean }) {
@@ -44,7 +44,7 @@ export function ChatInput({ example, exampleLeaving = false }: { example?: strin
           aria-label={messages.chat.yourQuestion}
           autoComplete="off"
           rows={1}
-          maxLength={MAX_QUESTION_LENGTH}
+          maxLength={questionSettings.text.maxCharacters}
           className={cn('min-h-15.5 overflow-hidden py-4.75 text-base placeholder:truncate placeholder:transition-opacity placeholder:duration-900 placeholder:ease-in-out focus:placeholder:text-transparent md:py-4.25 md:text-lg', exampleLeaving && 'placeholder:opacity-0')}
           placeholder={example ?? messages.chat.questionPlaceholder}
           value={question}

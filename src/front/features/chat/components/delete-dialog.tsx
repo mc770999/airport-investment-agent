@@ -7,7 +7,7 @@ import { Button } from '@/front/components/ui/button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/front/components/ui/dialog';
 import { useAction } from '@/front/core/actions/use-action';
 import { deleteConversation } from '@/server/modules/conversations/action';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 
 const text = messages.chat.delete;
 

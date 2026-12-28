@@ -36,7 +36,7 @@
       "everyAnswer": {
         "title": "Question every answer",
         "description": "Ask why, change an assumption and see what moves.",
-        "question": "Which airport is growing fastest, and why?"
+        "question": "Which New England airport is growing fastest, and why?"
       }
     }
   },
@@ -88,11 +88,11 @@
     "examples": {
       "expansion": {
         "question": "Which airports in New England are strong candidates for terminal expansion?",
-        "measure": "Looks at demand, gates and finances."
+        "measure": "Looks at demand and gates. Finances are not connected yet."
       },
       "congestion": {
         "question": "How does congestion at LA compare with Santa Ana?",
-        "measure": "Looks at delays, takeoff queues and runway use."
+        "measure": "Looks at takeoff queues, late flights and air traffic delays."
       },
       "longHaul": {
         "question": "What percentage of flights out of Anchorage are long haul?",
@@ -137,7 +137,7 @@
   "method": {
     "title": "How it works",
     "intro": "Each type of question has its own fixed calculation, run by code on public data. AI explains the result.",
-    "status": "This is the planned method. The airport data is not connected yet, so the advisor cannot give figures today.",
+    "status": "These calculations run on public data now. Finance data is not connected yet, and gates are measured only for Boston and Providence, so no airport can be rated Strong today.",
     "sections": {
       "questions": "What you can ask",
       "checks": "Three checks for an expansion",
@@ -155,7 +155,7 @@
       "gates": {
         "name": "Gates",
         "question": "Are the gates the problem?",
-        "passes": "Gates are heavily used in the daytime, and the runways still have room for more flights."
+        "passes": "Gates are heavily used in the daytime. Runway room is not checked."
       },
       "finances": {
         "name": "Finances",
@@ -181,22 +181,23 @@
       "traffic": "Passengers, seats and flights, by airport and by route",
       "onTime": "Delays, takeoff queues and time at the gate",
       "forecast": "Expected passengers in future years",
-      "runways": "Number and length of runways",
       "gates": "Number of gates, mapped by volunteers",
-      "finances": "Airport revenue, costs and debt"
+      "finances": "Airport revenue, costs and debt. Not connected yet."
     },
     "assumptions": [
       "Only airports with at least 250,000 boarding passengers a year are ranked.",
       "Airports are compared with US airports of similar size.",
       "A terminal expansion means the passenger building and its gates, not runways.",
       "Long haul means 3,000 miles or more.",
-      "The pass marks are our own choice, not an industry standard."
+      "The pass marks are our own choice, not an industry standard.",
+      "Congestion is an airport’s average place among US airports in three delay measures."
     ],
     "limits": [
       "It is a first screening. It does not predict profit, because project costs are not public.",
       "It cannot see whether security, check-in or baggage areas are full.",
       "Delay figures cover only the airlines that report them.",
-      "Missing data is shown as missing. It never counts as a pass or a fail."
+      "Missing data is shown as missing. It never counts as a pass or a fail.",
+      "Unmet demand is an estimate, given as a range. Nobody measures it directly."
     ]
   },
   "errors": {
@@ -214,7 +215,7 @@
     "airport": "Airport",
     "result": "Result",
     "rankCandidates": {
-      "description": "Judges and ranks US airports as candidates for terminal expansion, using demand, gate use and finances. Works for every US region and for named US airports.",
+      "description": "Judges and ranks US airports as candidates for terminal expansion, using demand and gate use. Finances are not connected yet. Works for every US region and for named US airports.",
       "title": "Terminal expansion candidates",
       "summary": {
         "none": "No airport in our data matches this question.",
@@ -222,8 +223,7 @@
         "noStrong": "No airport is a strong candidate yet, because none passes all three checks.",
         "possible": "Possible: {airports}.",
         "noPossible": "None of them shows clear demand.",
-        "first": "The first {shown} of {total} airports are shown.",
-        "unclear": "\"{name}\" can mean {options}."
+        "first": "The first {shown} of {total} airports are shown."
       },
       "verdicts": {
         "strong": "Strong",
@@ -258,11 +258,12 @@
       "assumptionsTitle": "Assumptions",
       "sourcesTitle": "Sources",
       "missing": {
-        "airport": "{airport}: no US airport with airline flights found under this name.",
         "gates": "Gate use is measured only for Boston and Providence, for one month, and some airlines are missing from the plane times.",
         "finances": "Airport revenue, costs and debt are not connected yet, so no airport can be rated Strong.",
         "profit": "Project cost and profit are not part of this check. It is a first screening.",
-        "tooSmall": "{airport}: fewer than {passengers} boarding passengers a year, so it was not judged."
+        "tooSmall": "{airport}: fewer than {passengers} boarding passengers a year, so it was not judged.",
+        "noForecast": "{airport}: no FAA forecast for 2025 to 2035, so it was not judged.",
+        "noHistory": "{airport}: passenger or seat data for the last two years is missing, so it was not judged."
       },
       "assumptions": {
         "size": "Only airports with at least {passengers} boarding passengers a year are included.",
@@ -299,6 +300,141 @@
         "traffic": "Many of these airports have no airline flights. Passenger figures are not connected to this list yet.",
         "source": "Source: US Department of Transportation, Master Coordinate list, and the FAA airport list."
       }
+    },
+    "names": {
+      "unclear": "\"{name}\" can mean {options}.",
+      "notFound": "{airport}: no US airport with airline flights found under this name.",
+      "none": "None"
+    },
+    "longHaulShare": {
+      "description": "Calculates what share of the flights leaving one or more US airports are long haul, for passenger flights, cargo flights and all flights together.",
+      "title": "Long haul flights",
+      "rowLabel": "Flights",
+      "summary": "{all} of flights leaving {airport} are long haul, meaning {miles} miles or more: {passenger} of passenger flights and {cargo} of cargo flights.",
+      "summaryNoCargo": "{all} of flights leaving {airport} are long haul, meaning {miles} miles or more. It has no cargo flights.",
+      "summaryNoPassenger": "{all} of flights leaving {airport} are long haul, meaning {miles} miles or more. It has no passenger flights.",
+      "noFlights": "There are no flights of this kind.",
+      "kinds": {
+        "all": "All flights",
+        "passenger": "Passenger flights",
+        "cargo": "Cargo flights"
+      },
+      "routeKinds": {
+        "passenger": "passenger",
+        "cargo": "cargo"
+      },
+      "columns": {
+        "flights": "Flights a year",
+        "longHaul": "Long haul",
+        "share": "Share",
+        "other": "If from {miles} miles"
+      },
+      "reason": "{longHaul} of {flights} flights are long haul, {share}. From {shorterMiles} miles it would be {shorter}, and from {longerMiles} miles {longer}.",
+      "routesTitle": "Busiest long haul routes from {airport}",
+      "route": "{place}: {flights} {kind} flights a year, {miles} miles",
+      "notes": {
+        "meaning": "There is no single definition of long haul. This uses {miles} miles or more, and you can ask for another distance.",
+        "stops": "Each takeoff counts once. A cargo plane that only stops to refuel is counted as a flight from this airport.",
+        "excluded": "Private and military flights are not included.",
+        "source": "Source: BTS T-100 flights by route, 12 months until {dataUntil}."
+      }
+    },
+    "compareCongestion": {
+      "description": "Measures how congested one or more US airports are, using takeoff queues, late departures and air traffic delays, and compares them with each other and with other US airports.",
+      "title": "Airport congestion",
+      "minutes": "{minutes} min",
+      "levels": {
+        "high": "High",
+        "medium": "Medium",
+        "low": "Low"
+      },
+      "summary": {
+        "level": "{airport} has a congestion level of {level}, with a score of {score} out of 100.",
+        "more": "{first} is more congested than {second}: {firstScore} against {secondScore} out of 100.",
+        "close": "{first} and {second} are about equally congested: {firstScore} and {secondScore} out of 100.",
+        "most": "{first} is the most congested, with {firstScore} out of 100, followed by {second} with {secondScore}.",
+        "mostThenTied": "{first} is the most congested, with {firstScore} out of 100, followed by {airports} with {secondScore} each.",
+        "mostClose": "{airports} are about equally the most congested: {scores} out of 100."
+      },
+      "columns": {
+        "score": "Score",
+        "extraTaxi": "Takeoff queue",
+        "late": "Leave late",
+        "airTraffic": "Air traffic delay",
+        "coverage": "Flights covered"
+      },
+      "reason": "Score {score}. Planes queue {extraTaxi} before takeoff, more than at {extraTaxiPlace} of the other airports. {late} of flights leave 15 or more minutes late, more than at {latePlace}. Air traffic control delays an arriving flight by {airTraffic} on average, more than at {airTrafficPlace}. The figures cover {coverage} of flights.",
+      "missingTitle": "What is missing",
+      "assumptionsTitle": "Assumptions",
+      "missing": {
+        "delays": "{airport}: not enough delay data to measure it.",
+        "others": "{airport}: no other airport has enough delay data to compare it with, so it has no score.",
+        "coverage": "Delays come only from the airlines that must report them. Foreign and cargo airlines are left out.",
+        "terminal": "It does not show how crowded the terminal, security lines or roads are.",
+        "limits": "Local limits on flights are not included. They can keep delays low while demand is high."
+      },
+      "assumptions": {
+        "score": "The score is the average place among {airports} US airports in three measures, which count equally. 100 is the most congested.",
+        "taxi": "The takeoff queue is the average taxi time minus the taxi time of the quickest 10% of flights at the same airport, so a large airfield is not counted as a queue.",
+        "levels": "High is a score of {high} or more, and Low is below {low}. These cutoffs are our own choice.",
+        "close": "Airports less than {points} points apart are called about equal."
+      },
+      "notes": {
+        "source": "Source: BTS On-Time Performance and T-100, 12 months until {dataUntil}."
+      }
+    },
+    "estimateUnmetDemand": {
+      "description": "Estimates how many passengers a year one US airport turns away because its flights are full, which routes are the tightest and what may be behind it.",
+      "title": "Unmet demand",
+      "rowLabel": "Route to",
+      "summary": "{airport} turns away an estimated {range} passengers a year, between {lowShare} and {highShare} of the passengers who fly today. {flights}",
+      "flights": "That is about {low} to {high} more flights a day.",
+      "fewFlights": "That is at most about {high} more flights a day.",
+      "oneFlight": "That is at most about one more flight a day.",
+      "summaryNone": "{airport} turns away almost no passengers by this estimate, less than one a day, because the routes counted have many empty seats.",
+      "cannot": {
+        "noSeats": "Unmet demand cannot be estimated for {airport}, because no passenger seats were reported for it in the last 12 months.",
+        "noRoutes": "Unmet demand cannot be estimated for {airport}, because none of its passenger routes has at least {flights} flights in a month."
+      },
+      "range": "{low} to {high}",
+      "almostNone": "almost none",
+      "columns": {
+        "passengers": "Passengers a year",
+        "filled": "Seats filled",
+        "turnedAway": "Turned away (estimate)"
+      },
+      "reason": "{filled} of seats are filled. Estimated passengers turned away: {range}.",
+      "whyTitle": "Why",
+      "why": {
+        "full": "{filled} of the seats leaving {airport} are filled on average, so many flights are full on busy days.",
+        "notFull": "{filled} of the seats leaving {airport} are filled on average. This is below {limit}, so we cannot say that many flights are full.",
+        "routes": "The {shown} tightest of {routes} routes hold {share} of the estimate.",
+        "oneRoute": "The whole estimate comes from one route.",
+        "congestion": {
+          "high": "The airport itself looks like a limit: its congestion score is {score} out of 100. Planes queue {extraTaxi} minutes before takeoff, {late} of flights leave late and air traffic control delays arrivals by {airTraffic} minutes on average.",
+          "medium": "The airport is only partly a limit: its congestion score is {score} out of 100, with {late} of flights leaving late.",
+          "low": "The airport does not look like the limit: its congestion score is only {score} out of 100. Airline choices are more likely."
+        },
+        "noCongestion": "There is not enough delay data to say whether the airport itself is the limit.",
+        "nearby": "Seats filled at other airports in the same city area: {airports}.",
+        "future": "The FAA expects {passengers} boarding passengers in {year}. At the same share of seats filled, that needs about {seats} more seats a year than today."
+      },
+      "missingTitle": "What is missing",
+      "assumptionsTitle": "Assumptions",
+      "missing": {
+        "measured": "Nobody publishes how many people wanted to fly and could not, so this is an estimate and cannot be checked directly.",
+        "price": "People put off by high fares are not counted.",
+        "routes": "Routes that do not exist today are not counted.",
+        "airlines": "Airline limits, such as too few planes or crew, are not public."
+      },
+      "assumptions": {
+        "swing": "Demand for a route goes up and down from flight to flight. The low end assumes a typical swing of {low} around the average, and the high end {high}. This choice changes the result the most.",
+        "flights": "Only routes with at least {flights} passenger flights in a month are included.",
+        "fullest": "A route more than {share} full is counted as {share} full, because the method is not reliable above that. The real number there could be higher.",
+        "perFlight": "Extra flights are counted at the number of passengers an average flight carries today.",
+        "passengers": "A passenger turned away from one flight may have taken another, so the real loss for the airport can be smaller."
+      },
+      "source": "Source: BTS T-100 by route and month, BTS On-Time Performance and FAA Terminal Area Forecast, 12 months until {dataUntil}."
     }
   }
 }

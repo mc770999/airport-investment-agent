@@ -9,7 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/front/components/ui/tabs';
 import { cn } from '@/front/lib/utils';
 import { useAction } from '@/front/core/actions/use-action';
 import { removeApiKey, saveApiKey } from '../api-key-requests';
-import { useConversations } from './chat';
+import { useConversations } from '../hooks/use-conversations';
 
 const text = messages.chat.apiKey;
 
