@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { longFlightRulesSchema } from './long-flight-schema';
 import { weightsSchema } from './weights-schema';
 
 export const tableResultSchema = z.object({
@@ -16,5 +17,11 @@ export const choicesResultSchema = z.object({ kind: z.literal('choices'), title:
 export const weightsResultSchema = z.object({
   kind: z.literal('weights'),
   weights: weightsSchema,
+  text: z.string(),
+});
+
+export const longFlightRulesResultSchema = z.object({
+  kind: z.literal('longFlightRules'),
+  rules: longFlightRulesSchema,
   text: z.string(),
 });

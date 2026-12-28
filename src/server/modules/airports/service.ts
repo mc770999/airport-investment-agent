@@ -1,10 +1,12 @@
-import { AirportDataMissingError } from '@/common/errors/errors';
+import { AirportDataMissingError, AirportNotFoundError, LongFlightDistanceNotAllowedError } from '@/common/errors/errors';
+import { flightChoiceSchema } from '@/common/schemas/long-flight-schema';
+import type { LongFlightRulesChange, LongFlights } from '@/common/types/long-flight';
 import type { Ranking } from '@/common/types/ranking';
 import type { Region } from '@/common/types/region';
 import { airportSettings } from './config';
-import { findAirports, findStatesWithRegion, findTraffic } from './repository';
-import type { RankCandidatesInput } from './types';
-import { isOurWeights, ourWeights, scoreCandidate, scoringRules, yearTotals } from './utils';
+import { findAirport, findAirports, findCities, findLongFlightPeriod, findLongFlightRoutes, findStatesWithRegion, findTraffic } from './repository';
+import type { LongFlightShareInput, RankCandidatesInput, SetLongFlightRulesInput } from './types';
+import { countLongFlights, flightsOfType, isOurWeights, isSameRules, longFlightDestinations, longFlightSettings, ourWeights, scoreCandidate, scoringRules, sum, yearTotals } from './utils';
 
 export async function listRegions(): Promise<Region[]> {
   const states = await findStatesWithRegion();
@@ -30,5 +32,38 @@ export async function rankCandidates({ region, weights = ourWeights() }: RankCan
     leaders: candidates.filter(({ score }) => candidates[0].score - score < closeBelowPoints),
     bestWithOurWeights: candidates.toSorted((a, b) => b.scoreWithOurWeights - a.scoreWithOurWeights).at(0),
     comparedYears, closeBelowPoints, extraGates: airportSettings.gateCheck.extraGates, incomplete: measured.filter(({ years }) => !years).map(({ airport }) => airport),
+  };
+}
+
+export function chooseLongFlightRules({ asked: { minMiles, minHours, flights }, current }: SetLongFlightRulesInput): LongFlightRulesChange {
+  const { ourRules, minMiles: shortest, maxMiles: longest, milesPerHour } = longFlightSettings();
+  if (minMiles === undefined && minHours === undefined && flights === undefined) return { rules: ourRules, milesPerHour };
+
+  const kept = current ?? ourRules;
+  const askedMiles = minHours === undefined ? minMiles : Math.round(minHours * milesPerHour);
+  if (askedMiles !== undefined && (askedMiles < shortest || askedMiles > longest)) throw new LongFlightDistanceNotAllowedError();
+  return { rules: { minMiles: askedMiles ?? kept.minMiles, flights: flights ?? kept.flights }, fromHours: minHours, milesPerHour };
+}
+
+export async function longFlightShare({ airport: code, rules: chosen }: LongFlightShareInput): Promise<LongFlights> {
+  const { ourRules, milesPerHour } = longFlightSettings();
+  const rules = chosen ?? ourRules;
+  const { comparedMiles, namedDestinations } = airportSettings.longFlight.notes;
+  const [airport] = await findAirport(code);
+  if (!airport) throw new AirportNotFoundError();
+  const [routes, [period]] = await Promise.all([findLongFlightRoutes(code), findLongFlightPeriod()]);
+  if (routes.length === 0) throw new AirportDataMissingError();
+
+  const destinations = longFlightDestinations(routes, rules).slice(0, namedDestinations);
+  const cities = new Map((await findCities(destinations.map((destination) => destination.code))).map((found) => [found.code, found.city]));
+
+  return {
+    airport, rules, ourRules, usesOurRules: isSameRules(rules, ourRules), milesPerHour, ...period,
+    counts: flightChoiceSchema.options.map((flights) => countLongFlights(routes, { ...rules, flights })),
+    answer: countLongFlights(routes, rules), ourAnswer: countLongFlights(routes, ourRules),
+    otherLimit: { minMiles: comparedMiles, count: countLongFlights(routes, { ...rules, minMiles: comparedMiles }) },
+    destinations: destinations.map((destination) => ({ ...destination, city: cities.get(destination.code) })),
+    withoutSeatsFlights: sum(routes.filter(({ flightType }) => flightType === 'without_seats').map(({ flights }) => flights)),
+    unknownDistanceFlights: sum(flightsOfType(routes, rules.flights).filter(({ miles }) => miles === 0).map(({ flights }) => flights)),
   };
 }
