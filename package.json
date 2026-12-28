@@ -11,7 +11,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "check:unused": "knip",
+    "check:unused": "knip --production --no-config-hints && knip --dependencies --no-config-hints",
     "check:boundaries": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-boundaries.ts",
     "check": "npm run typecheck && npm run check:unused && npm run check:boundaries",
     "test": "vitest run",
