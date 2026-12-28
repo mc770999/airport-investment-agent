@@ -14,7 +14,7 @@ const SLOTS = [
 const CENTER_SLOT = 1;
 
 export function HeroPhotos() {
-  const { activeSlide, playing } = useHero();
+  const { activeSlide, animated, still } = useHero();
 
   return (
     <div aria-hidden className="absolute inset-0 -z-10">
@@ -22,10 +22,10 @@ export function HeroPhotos() {
         const slot = (i - activeSlide + CENTER_SLOT + SLOTS.length) % SLOTS.length;
         const centered = slot === CENTER_SLOT;
         return (
-          <div key={photo} className={cn('absolute inset-y-0 overflow-hidden px-0.5', SLOTS[slot], playing && 'transition-[inset-inline-start,width] duration-1000 ease-in-out')}>
+          <div key={photo} className={cn('absolute inset-y-0 overflow-hidden px-0.5', SLOTS[slot], animated && 'transition-[inset-inline-start,width] duration-1000 ease-in-out')}>
             <div className="relative size-full">
               <Image src={photo} alt="" fill preload={i === 0} loading={i === 0 ? undefined : 'eager'} sizes="(max-width: 640px) 150vh, 100vw" className="object-cover" />
-              <div className={cn('absolute inset-0 bg-black', centered ? 'opacity-40' : 'opacity-70', playing && 'transition-opacity duration-1000')} />
+              <div className={cn('absolute inset-0 bg-black', still && 'opacity-80', !still && (centered ? 'opacity-40' : 'opacity-70'), animated && 'transition-opacity duration-1000', animated && still && 'delay-700')} />
             </div>
           </div>
         );

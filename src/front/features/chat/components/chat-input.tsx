@@ -4,7 +4,7 @@ import { type FormEvent, useState } from 'react';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/front/components/ui/input-group';
 import { useAirportChat } from './chat';
 
-export function ChatInput({ autoFocus = false }: { autoFocus?: boolean }) {
+export function ChatInput() {
   const { sendMessage, status, stop } = useAirportChat();
   const [question, setQuestion] = useState('');
   const answering = status === 'submitted' || status === 'streaming';
@@ -22,7 +22,6 @@ export function ChatInput({ autoFocus = false }: { autoFocus?: boolean }) {
         <InputGroupInput
           aria-label="Your question"
           autoComplete="off"
-          autoFocus={autoFocus}
           className="h-full text-base md:text-lg"
           placeholder="Ask about an airport or region"
           value={question}
