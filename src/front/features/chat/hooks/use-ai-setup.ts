@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { AiModelId } from '@/common/data/ai-providers';
 import { UNEXPECTED_FAILURE } from '@/common/errors/action-result';
 import type { ErrorCode } from '@/common/errors/codes';
-import type { AiSetup } from '@/common/types/ai-setup';
+import type { AiSetup } from '@/common/schemas/ai-setup-schema';
 import { loadAiSetup } from '../api-key-requests';
 
 export function useAiSetup() {

@@ -4,11 +4,9 @@ import { fillText } from '@/common/lib/fill-text';
 import { count, decimal } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { TableResult } from '@/common/schemas/tool-result-schema';
-import type { rankCandidates } from '@/server/modules/airports/action';
+import type { Candidate, Ranking } from '@/common/schemas/ranking-schema';
 import { labelOf, listOf, monthOf, weightsText } from './words';
 
-type Ranking = Extract<Awaited<ReturnType<typeof rankCandidates>>, { ok: true }>['data'];
-type Candidate = Ranking['candidates'][number];
 type Column = { label: string; cell: (candidate: Candidate) => string };
 
 const NAMED_AFTER_LEADERS = 2;

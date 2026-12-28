@@ -66,8 +66,25 @@ test.each([['refuses', () => Promise.resolve(new Response('', { status: 503 })),
 test('new months are added and changed months are corrected', async () => {
   api.mockResolvedValue(Response.json(months));
   const answer = await callWith('Bearer a-secret-for-tests');
-  expect(await answer.json()).toEqual({ ok: true, data: { months: 24, airports: 12, newestMonth: '2026-09-01', withoutNewestMonth: [] } });
+  expect(await answer.json()).toEqual({ ok: true, data: { months: 24, airports: 12, firstMonth: '2026-06-01', newestMonth: '2026-09-01', withoutNewestMonth: [] } });
   expect(await saved()).toEqual([{ airportCode: 'BOS', month: '2026-08-01', passengers: 70, seats: 100 }, { airportCode: 'BOS', month: '2026-09-01', passengers: 70, seats: 100 }]);
+});
+
+const askedFrom = () => new URL(String(api.mock.calls[0][0])).searchParams.get('$where');
+
+test('the weekly job asks only from two months before the last saved month', async () => {
+  api.mockResolvedValue(Response.json(months));
+  await callWith('Bearer a-secret-for-tests');
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(askedFrom()).toContain("reporting_month >= '2026-07-01T00:00:00'");
+});
+
+test('without saved traffic, the weekly job loads all years', async () => {
+  await db.execute('reset role');
+  await db.delete(airportTraffic);
+  api.mockResolvedValue(Response.json(months));
+  expect((await callWith('Bearer a-secret-for-tests')).status).toBe(200);
+  expect(askedFrom()).toContain(`reporting_month >= '${new Date().getFullYear() - 5}-01-01T00:00:00'`);
 });
 
 test('one airport without the newest month is named, and the others are saved', async () => {

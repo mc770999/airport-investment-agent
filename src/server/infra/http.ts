@@ -10,3 +10,10 @@ export async function jsonBody(request: Request) {
 
 export const actionResponse = (result: ActionResult<unknown>) =>
   Response.json(result, { status: result.ok ? 200 : STATUS_BY_GROUP[ERROR_CODES[result.code]] });
+
+const requestOfSignal = new WeakMap<AbortSignal, Request>();
+
+export function lastingSignal(request: Request) {
+  requestOfSignal.set(request.signal, request);
+  return request.signal;
+}

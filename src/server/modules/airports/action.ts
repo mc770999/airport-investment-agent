@@ -1,19 +1,17 @@
 'use server';
-import { z } from 'zod';
-import { regionSchema } from '@/common/schemas/region-schema';
-import { chosenWeightsSchema, weightsSchema } from '@/common/schemas/weights-schema';
 import { requireCronSecret } from '@/server/infra/cron-secret';
 import { runAction } from '@/server/infra/run-action';
+import { rankCandidatesSchema, scoringRulesSchema, setWeightsSchema, updateTrafficSchema } from './schemas';
 import * as service from './service';
 import { chooseWeights, scoringRules } from './utils';
 
-export const getScoringRules = runAction('getScoringRules', z.void(), async () => scoringRules());
+export const getScoringRules = runAction('getScoringRules', scoringRulesSchema, async () => scoringRules());
 
-export const setWeights = runAction('setWeights', chosenWeightsSchema, async (chosen) => chooseWeights(chosen));
+export const setWeights = runAction('setWeights', setWeightsSchema, async (chosen) => chooseWeights(chosen));
 
-export const rankCandidates = runAction('rankCandidates', z.object({ region: regionSchema, weights: weightsSchema.optional() }), async ({ region, weights }) => service.rankCandidates(region, weights));
+export const rankCandidates = runAction('rankCandidates', rankCandidatesSchema, service.rankCandidates);
 
-export const updateTraffic = runAction('updateTraffic', z.string().nullable(), async (authorization) => {
+export const updateTraffic = runAction('updateTraffic', updateTrafficSchema, async (authorization) => {
   requireCronSecret(authorization);
-  return service.loadTraffic();
+  return service.updateTraffic();
 });

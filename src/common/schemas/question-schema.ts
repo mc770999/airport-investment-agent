@@ -8,4 +8,6 @@ export const questionSchema = z.object({
   signal: z.custom<AbortSignal>(),
 });
 
+export const answerSchema = z.instanceof(Response);
+
 export type AskedQuestion = z.infer<typeof questionSchema>;

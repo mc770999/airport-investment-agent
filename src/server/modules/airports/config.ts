@@ -1,5 +1,5 @@
 export const airportSettings = {
-  traffic: { comparedYears: 4, loadedYears: 5, minWithNewestMonthPercent: 90, rowsPerInsert: 5000 },
+  traffic: { comparedYears: 4, loadedYears: 5, rereadMonths: 2, minWithNewestMonthPercent: 90, rowsPerInsert: 5000 },
   trafficApi: { maxRows: 50_000, maxAttempts: 10, waitMs: 2000, requestTimeoutMs: 25_000 },
   score: {
     weightsPercent: { passengersPerGate: 40, growth: 25, seatsFilled: 20, lastYear: 15 },

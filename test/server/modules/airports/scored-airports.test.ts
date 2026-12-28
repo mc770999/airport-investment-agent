@@ -12,14 +12,14 @@ vi.mock('@/server/db', async () => {
 });
 
 test('only open airports in New England with a known gate count are scored', async () => {
-  const { candidates, incomplete } = await rankCandidates('New England');
+  const { candidates, incomplete } = await rankCandidates({ region: 'New England' });
   expect(candidates.map(({ code, city, gates }) => ({ code, city, gates }))).toEqual([{ code: 'BOS', city: 'Boston, MA', gates: 110 }]);
   expect(incomplete.map(({ code }) => code)).toEqual(['AUG', 'BDL', 'BGR', 'BTV', 'HVN', 'MHT', 'ORH', 'PQI', 'PVD', 'PWM']);
 });
 
 test('another region scores its own airports, with the same scales', async () => {
-  const [boston] = (await rankCandidates('New England')).candidates;
-  const { region, candidates, incomplete } = await rankCandidates('Middle Atlantic');
+  const [boston] = (await rankCandidates({ region: 'New England' })).candidates;
+  const { region, candidates, incomplete } = await rankCandidates({ region: 'Middle Atlantic' });
   expect({ region, codes: candidates.map(({ code }) => code), incomplete }).toEqual({ region: 'Middle Atlantic', codes: ['JFK'], incomplete: [] });
   expect(candidates[0].points.growth).toBe(boston.points.growth);
 });

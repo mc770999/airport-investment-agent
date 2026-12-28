@@ -34,8 +34,8 @@ alter role airport_app login password '<password>';
 alter role airport_loader login password '<another password>';
 ```
 
-Then load the airports, their gates and the traffic, in this order. On Vercel the traffic is loaded again every Monday
-at 06:00 UTC (`vercel.json`):
+Then load the airports, their gates and the traffic, in this order. On Vercel the new months are added every
+Monday at 06:00 UTC (`vercel.json`):
 
 ```bash
 npm run load:airports

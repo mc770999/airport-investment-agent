@@ -22,7 +22,7 @@ const call = (id: string, input: object) => ({
 });
 
 test('the result says why each airport has its score', async () => {
-  const { summary, columns, rows, notes } = candidatesTable(await rankCandidates('New England'));
+  const { summary, columns, rows, notes } = candidatesTable(await rankCandidates({ region: 'New England' }));
   expect(summary).toBe('Highest score of the 2 airports scored in New England, out of 100: New Haven, CT (HVN) 90. Next: Boston, MA (BOS) 75.');
   expect(columns.map(({ label }) => label)).toEqual([
     'Boarding passengers a year', 'Growth a year', 'Seats filled', 'Last 12 months', 'Gates (estimate)', 'Passengers per gate (estimate)', 'Score (estimate)',
@@ -40,7 +40,7 @@ test('the result says why each airport has its score', async () => {
 });
 
 test('with other weights both scores are shown', async () => {
-  const { summary, columns, rows } = candidatesTable(await rankCandidates('New England', chooseWeights({ growth: 50 })));
+  const { summary, columns, rows } = candidatesTable(await rankCandidates({ region: 'New England', weights: chooseWeights({ growth: 50 }) }));
   expect(summary).toContain('This uses your weights: passengers per gate 26.7%, growth a year 50%, seats filled 13.3%, and last 12 months 10%. With our weights the highest is New Haven, CT (HVN), with 90.');
   expect(columns.at(-1)?.label).toBe('With our weights (estimate)');
   expect([rows[1].cells[6], rows[1].cells.at(-1)]).toEqual(['61', '75']);

@@ -126,6 +126,7 @@
     "AIRPORT_DATA_MISSING": "The airport data is not available right now. Try again later.",
     "NEWEST_MONTH_MISSING": "Nothing was saved, because some airports do not have the newest month yet.",
     "TRAFFIC_API_FAILED": "Nothing was saved, because the government traffic data did not answer. Try again later.",
+    "INVALID_RESULT": "The app got a result it cannot show. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
     "ANSWER_FAILED": "The answer could not be completed. Try again."
   },

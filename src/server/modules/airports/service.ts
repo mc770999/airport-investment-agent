@@ -1,24 +1,31 @@
 import { AirportDataMissingError, NewestMonthMissingError } from '@/common/errors/errors';
-import type { Region } from '@/common/schemas/region-schema';
-import type { Weights } from '@/common/schemas/weights-schema';
+import type { Ranking } from '@/common/schemas/ranking-schema';
 import { airportSettings } from './config';
-import { fetchTraffic, findAirports, findTraffic, saveTraffic } from './repository';
-import { isOurWeights, ourWeights, scoreCandidate, scoringRules, withoutNewestMonth, yearTotals } from './utils';
+import { fetchTraffic, findAirports, findNewestMonth, findTraffic, saveTraffic } from './repository';
+import type { LoadedTraffic, RankCandidatesInput } from './schemas';
+import { isOurWeights, monthsBefore, ourWeights, scoreCandidate, scoringRules, withoutNewestMonth, yearTotals } from './utils';
 
-export async function loadTraffic() {
-  const { loadedYears, minWithNewestMonthPercent } = airportSettings.traffic;
+async function loadTrafficFrom(firstMonth: string): Promise<LoadedTraffic> {
+  const { minWithNewestMonthPercent } = airportSettings.traffic;
   const codes = (await findAirports()).map(({ code }) => code);
   if (codes.length === 0) throw new AirportDataMissingError();
 
-  const rows = await fetchTraffic(codes, new Date().getFullYear() - loadedYears);
+  const rows = await fetchTraffic(codes, firstMonth);
   const { newestMonth, late, latePercent } = withoutNewestMonth(codes, rows);
-  if (latePercent > 100 - minWithNewestMonthPercent) throw new NewestMonthMissingError({ cause: late });
+  if (!newestMonth || latePercent > 100 - minWithNewestMonthPercent) throw new NewestMonthMissingError({ cause: late });
 
   await saveTraffic(rows);
-  return { months: rows.length, airports: codes.length, newestMonth, withoutNewestMonth: late };
+  return { months: rows.length, airports: codes.length, firstMonth, newestMonth, withoutNewestMonth: late };
 }
 
-export async function rankCandidates(region: Region, weights: Weights = ourWeights()) {
+export const loadTraffic = () => loadTrafficFrom(`${new Date().getFullYear() - airportSettings.traffic.loadedYears}-01-01`);
+
+export async function updateTraffic() {
+  const newestSaved = await findNewestMonth();
+  return newestSaved ? loadTrafficFrom(monthsBefore(newestSaved, airportSettings.traffic.rereadMonths)) : loadTraffic();
+}
+
+export async function rankCandidates({ region, weights = ourWeights() }: RankCandidatesInput): Promise<Ranking> {
   const { comparedYears } = airportSettings.traffic;
   const { closeBelowPoints } = airportSettings.score;
   const airports = await findAirports(region);

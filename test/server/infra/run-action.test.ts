@@ -7,7 +7,7 @@ import { runAction } from '@/server/infra/run-action';
 const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 beforeEach(() => log.mockClear());
 
-const action = (work: (input: string) => Promise<string>) => runAction('test', z.string().max(5), work);
+const action = (work: (input: string) => Promise<string>) => runAction('test', { input: z.string().max(5), output: z.string().min(1) }, work);
 const failWith = (error: Error) =>
   action(async () => {
     throw error;
@@ -22,6 +22,17 @@ test('invalid input never reaches the work', async () => {
   expect(await action(work)('too long')).toEqual({ ok: false, code: 'INVALID_INPUT', canRetry: false });
   expect(work).not.toHaveBeenCalled();
   expect(log).not.toHaveBeenCalled();
+});
+
+test('a wrong result never reaches the caller, and is logged', async () => {
+  expect(await action(async () => '')('a')).toEqual({ ok: false, code: 'INVALID_RESULT', canRetry: true });
+  expect(log).toHaveBeenCalledWith('[test] INVALID_RESULT', expect.objectContaining({ cause: expect.any(z.ZodError) }));
+});
+
+test('a result has only the fields of its schema', async () => {
+  const withSecret = { name: 'Boston', secret: 'x' };
+  const read = runAction('test', { input: z.void(), output: z.object({ name: z.string() }) }, async () => withSecret);
+  expect(await read()).toEqual({ ok: true, data: { name: 'Boston' } });
 });
 
 test('a known error gives its code and is not logged', async () => {

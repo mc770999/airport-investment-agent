@@ -1,10 +1,11 @@
 import 'server-only';
-import { and, eq, gt, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, max, sql } from 'drizzle-orm';
 import { TrafficApiFailedError } from '@/common/errors/errors';
+import type { Airport } from '@/common/schemas/ranking-schema';
 import { db, withLoader } from '@/server/db';
 import { airportSettings } from './config';
 import { airportGates, airports, airportTraffic, states } from './tables';
-import type { Airport, TrafficMonth } from './types';
+import type { TrafficMonth } from './types';
 
 const TRAFFIC_API = 'https://data.bts.gov/resource/r495-tyji.json';
 
@@ -18,11 +19,16 @@ export const findAirports = (region?: string): Promise<Airport[]> =>
 export const findTraffic = (codes: string[], years: number): Promise<TrafficMonth[]> =>
   db.select().from(airportTraffic).where(and(inArray(airportTraffic.airportCode, codes), gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`)));
 
-export async function fetchTraffic(codes: string[], firstYear: number): Promise<TrafficMonth[]> {
+export async function findNewestMonth(): Promise<string | null> {
+  const [{ newestMonth }] = await db.select({ newestMonth: max(airportTraffic.month) }).from(airportTraffic);
+  return newestMonth;
+}
+
+export async function fetchTraffic(codes: string[], firstMonth: string): Promise<TrafficMonth[]> {
   const { maxRows, maxAttempts, waitMs, requestTimeoutMs } = airportSettings.trafficApi;
   const query = new URLSearchParams({
     $select: 'origin_airport_code,reporting_month,total_passengers,total_seats',
-    $where: `origin_airport_code in (${codes.map((code) => `'${code}'`)}) and reporting_month >= '${firstYear}-01-01T00:00:00'`,
+    $where: `origin_airport_code in (${codes.map((code) => `'${code}'`)}) and reporting_month >= '${firstMonth}T00:00:00'`,
     $limit: String(maxRows),
   });
   for (let attempt = 1; ; attempt++) {

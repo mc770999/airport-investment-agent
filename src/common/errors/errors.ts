@@ -71,3 +71,9 @@ export class TrafficApiFailedError extends AppError {
     super('TRAFFIC_API_FAILED', options);
   }
 }
+
+export class InvalidResultError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('INVALID_RESULT', options);
+  }
+}

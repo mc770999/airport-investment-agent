@@ -1,4 +1,4 @@
-import type { ScoringRule } from '@/common/types/scoring-rule';
+import type { ScoringRule } from '@/common/schemas/scoring-rule-schema';
 
 export const agentInstructions = (ourRules: ScoringRule[]) => `# Role
 You are Airport Advisor. You help analysts at a firm that invests in US airport modernization find where added flight and passenger capacity is most likely to pay off.
