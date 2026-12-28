@@ -53,7 +53,20 @@ test('the AI knows our weights, and refused weights go back to it with the reaso
   expect(afterResult).toContain('growth a year 60%');
 });
 
-test('the AI cannot keep calling the tool forever', async () => {
+test('an AI that always wants a tool still ends with a text in the last step', async () => {
+  const conclusion = {
+    stream: convertArrayToReadableStream([
+      { type: 'text-start' as const, id: 'text' }, { type: 'text-delta' as const, id: 'text', delta: 'New Haven leads.' }, { type: 'text-end' as const, id: 'text' },
+      { type: 'finish' as const, usage, finishReason: { unified: 'stop' as const, raw: undefined } },
+    ]),
+  };
+  const model = new MockLanguageModelV4({ doStream: async ({ toolChoice }) => (toolChoice?.type === 'none' ? conclusion : call(crypto.randomUUID(), {})) });
+  const result = await (await createAirportAgent(model)).stream({ prompt: 'Loop' });
+  expect(await result.text).toBe('New Haven leads.');
+  expect(model.doStreamCalls.map(({ toolChoice }) => toolChoice?.type)).toEqual(['auto', 'auto', 'auto', 'auto', 'none']);
+});
+
+test('the AI cannot continue after the last step', async () => {
   const model = new MockLanguageModelV4({ doStream: async () => call(crypto.randomUUID(), {}) });
   await (await (await createAirportAgent(model)).stream({ prompt: 'Loop' })).consumeStream();
   expect(model.doStreamCalls).toHaveLength(5);

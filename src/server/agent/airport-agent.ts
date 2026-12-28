@@ -7,7 +7,10 @@ type AirportTools = Awaited<ReturnType<typeof airportTools>>;
 
 const waitsForChoice = ({ steps }: { steps: StepResult<AirportTools>[] }) => steps[steps.length - 1].toolResults.some(({ toolName }) => toolName === 'offerChoices');
 
+const lastStepWritesText = ({ stepNumber }: { stepNumber: number }) => (stepNumber === agentSettings.answer.maxSteps - 1 ? { toolChoice: 'none' as const } : {});
+
 export const createAirportAgent = async (model: LanguageModel) =>
   new ToolLoopAgent({
-    model, instructions: AGENT_INSTRUCTIONS, tools: await airportTools(), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice], providerOptions: { openai: { store: false } },
+    model, instructions: AGENT_INSTRUCTIONS, tools: await airportTools(), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
+    prepareStep: lastStepWritesText, providerOptions: { openai: { store: false } },
   });
