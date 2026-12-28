@@ -1,8 +1,18 @@
 import { airportSettings } from './config';
 import { AIRPORTS, SCORED_REGION } from './constants';
-import { findTraffic } from './repository';
+import { fetchTraffic, findTraffic, saveTraffic } from './repository';
 import type { RankCandidatesInput } from './schemas';
 import { scoreCandidate, weightsFrom, yearTotals } from './utils';
+
+export async function loadTraffic() {
+  const rows = await fetchTraffic(AIRPORTS.map(({ code }) => code), new Date().getFullYear() - airportSettings.traffic.loadedYears);
+  const newestMonth = rows.map(({ month }) => month).sort().at(-1);
+  const late = AIRPORTS.filter(({ code }) => !rows.some(({ airportCode, month }) => airportCode === code && month === newestMonth)).map(({ code }) => code);
+  if (late.length > 0) throw new Error(`Nothing was saved. The newest month is missing for ${late.join(', ')}`);
+
+  await saveTraffic(rows);
+  return { months: rows.length, airports: AIRPORTS.length, newestMonth };
+}
 
 export async function rankCandidates({ weights: asked }: RankCandidatesInput) {
   const { comparedYears } = airportSettings.traffic;

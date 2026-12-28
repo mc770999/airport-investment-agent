@@ -98,10 +98,11 @@ All three read the same settings as the calculation, so they cannot say somethin
 
 | Data | Source | How we get it |
 |---|---|---|
-| Passengers and seats by month | US Department of Transportation, [T-100 by airport](https://data.bts.gov/d/r495-tyji) | One API request, saved in one table: `npm run load:traffic` |
+| Passengers and seats by month | US Department of Transportation, [T-100 by airport](https://data.bts.gov/d/r495-tyji) | One API request, saved in one table: every Monday on Vercel, or `npm run load:traffic` |
 | Gates | OpenStreetMap, and Wikipedia for Worcester, counted in December 2026 | A list in `src/server/modules/airports/constants.ts` |
 
 We save the traffic because the API often answers "unavailable", and new months come only once a month.
+If the request fails, or an airport does not have the newest month yet, nothing is saved and the old data stays.
 
 **The next way to load it.** `npm run load:routes` saves the traffic of each route in `route_traffic`, from the
 T-100 route file, and compares it with the API above. The view `q1_expansion` then has the four years of each
