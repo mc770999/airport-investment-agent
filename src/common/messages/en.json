@@ -1,0 +1,304 @@
+{
+  "common": {
+    "appName": "Airport Advisor",
+    "appDescription": "Find US airports where added flight and passenger capacity is most likely to pay off.",
+    "mainNavigation": "Main",
+    "menu": "Menu",
+    "home": "Home",
+    "tabs": {
+      "home": "Home",
+      "chat": "Chat",
+      "howItWorks": "How it works"
+    }
+  },
+  "hero": {
+    "slides": {
+      "expansion": {
+        "title": "Find the next expansion",
+        "description": "Rank the airports in a region by demand, gates and growth.",
+        "question": "Which New England airports should expand?"
+      },
+      "congestion": {
+        "title": "Compare congestion",
+        "description": "Put two airports side by side and see which is under more strain.",
+        "question": "Is LA more congested than Santa Ana?"
+      },
+      "longHaul": {
+        "title": "Measure long haul",
+        "description": "See what share of an airport’s flights go the distance.",
+        "question": "How many Anchorage flights are long haul?"
+      },
+      "unmetDemand": {
+        "title": "Spot unmet demand",
+        "description": "Estimate how many passengers an airport turns away, and why.",
+        "question": "What is the unmet demand at SFO?"
+      },
+      "everyAnswer": {
+        "title": "Question every answer",
+        "description": "Ask why, change an assumption and see what moves.",
+        "question": "Which airport is growing fastest, and why?"
+      }
+    }
+  },
+  "chat": {
+    "conversations": "Conversations",
+    "newConversation": "New conversation",
+    "noConversations": "Your questions will appear here.",
+    "conversationOptions": "Options for {title}",
+    "yourQuestion": "Your question",
+    "questionPlaceholder": "Ask about an airport or region",
+    "ask": "Ask",
+    "stop": "Stop",
+    "scrollToEnd": "Scroll to end",
+    "today": "{time} today",
+    "empty": "What would you like to know?",
+    "thinking": "Thinking…",
+    "keyNotSent": "That looks like a key, so it was not sent. To save it, open the side panel and choose “API key”.",
+    "apiKey": {
+      "name": "API keys",
+      "add": "Add your API key",
+      "intro": "Choose your AI provider and paste a key. Your question will be sent as soon as the key is saved.",
+      "provider": "AI provider",
+      "label": "{provider} API key",
+      "placeholder": "Paste your {provider} key",
+      "getKey": "Get a key from {provider}",
+      "save": "Save key",
+      "checking": "Checking…",
+      "remove": "Remove",
+      "saved": "{provider} key added. The AI cannot see it.",
+      "privacy": "Keys stay in protected cookies in this browser for 30 days. They are never added to the conversation, so the AI does not see them.",
+      "removeOf": "Remove the {provider} key",
+      "status": {
+        "set": "Set",
+        "notSet": "Not set",
+        "site": "Provided by this site"
+      },
+      "current": "{provider} key: {status}",
+      "replacePlaceholder": "Paste a new {provider} key to replace it"
+    },
+    "model": {
+      "choose": "Model: {model}",
+      "cost": {
+        "lower": "Lower cost",
+        "higher": "Higher cost"
+      },
+      "addKey": "Add API key",
+      "manageKeys": "API keys"
+    },
+    "examples": {
+      "expansion": {
+        "question": "Which airports in New England are strong candidates for terminal expansion?",
+        "measure": "Looks at demand, gates and finances."
+      },
+      "congestion": {
+        "question": "How does congestion at LA compare with Santa Ana?",
+        "measure": "Looks at delays, takeoff queues and runway use."
+      },
+      "longHaul": {
+        "question": "What percentage of flights out of Anchorage are long haul?",
+        "measure": "Counts flights of 3,000 miles or more."
+      },
+      "unmetDemand": {
+        "question": "What is the unmet flight demand at SFO, and why?",
+        "measure": "Estimates it from how full each route is."
+      }
+    },
+    "readOnly": "This is a shared conversation. You can read it, but not write in it.",
+    "actions": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "edit": "Edit",
+      "retry": "Answer again",
+      "tryAgain": "Try again",
+      "editQuestion": "Edit your question",
+      "cancel": "Cancel",
+      "send": "Send"
+    },
+    "share": {
+      "action": "Share",
+      "title": "Share conversation",
+      "isPrivate": "Only you can see this conversation. If you create a link, anyone who has it can read the conversation, including messages you add later.",
+      "isShared": "Anyone with this link can read this conversation, including messages you add later. They cannot write in it.",
+      "create": "Create link",
+      "link": "Link to this conversation",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "stop": "Stop sharing"
+    },
+    "delete": {
+      "action": "Delete",
+      "title": "Delete conversation?",
+      "warning": "“{title}” will be deleted for good.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "code": "Code"
+  },
+  "method": {
+    "title": "How it works",
+    "intro": "Each type of question has its own fixed calculation, run by code on public data. AI explains the result.",
+    "status": "This is the planned method. The airport data is not connected yet, so the advisor cannot give figures today.",
+    "sections": {
+      "questions": "What you can ask",
+      "checks": "Three checks for an expansion",
+      "sources": "Where the data comes from",
+      "assumptions": "What it assumes",
+      "limits": "What it cannot tell you"
+    },
+    "passesIf": "Passes if:",
+    "checks": {
+      "demand": {
+        "name": "Demand",
+        "question": "Will more passengers come?",
+        "passes": "Expected growth and the share of seats filled are both above the middle of similar US airports."
+      },
+      "gates": {
+        "name": "Gates",
+        "question": "Are the gates the problem?",
+        "passes": "Gates are heavily used in the daytime, and the runways still have room for more flights."
+      },
+      "finances": {
+        "name": "Finances",
+        "question": "Can the airport support a project?",
+        "passes": "Revenue covers its costs and debt."
+      }
+    },
+    "results": {
+      "strong": {
+        "name": "Strong",
+        "meaning": "Passes all three checks."
+      },
+      "possible": {
+        "name": "Possible",
+        "meaning": "Has demand, but fails another check or has no data for it."
+      },
+      "weak": {
+        "name": "Weak",
+        "meaning": "No clear demand."
+      }
+    },
+    "sources": {
+      "traffic": "Passengers, seats and flights, by airport and by route",
+      "onTime": "Delays, takeoff queues and time at the gate",
+      "forecast": "Expected passengers in future years",
+      "runways": "Number and length of runways",
+      "gates": "Number of gates, mapped by volunteers",
+      "finances": "Airport revenue, costs and debt"
+    },
+    "assumptions": [
+      "Only airports with at least 250,000 boarding passengers a year are ranked.",
+      "Airports are compared with US airports of similar size.",
+      "A terminal expansion means the passenger building and its gates, not runways.",
+      "Long haul means 3,000 miles or more.",
+      "The pass marks are our own choice, not an industry standard."
+    ],
+    "limits": [
+      "It is a first screening. It does not predict profit, because project costs are not public.",
+      "It cannot see whether security, check-in or baggage areas are full.",
+      "Delay figures cover only the airlines that report them.",
+      "Missing data is shown as missing. It never counts as a pass or a fail."
+    ]
+  },
+  "errors": {
+    "API_KEY_NEEDED": "Add an API key to continue.",
+    "CONVERSATION_NOT_FOUND": "This conversation is not available. It may be private or deleted.",
+    "INVALID_INPUT": "This request is not valid. Refresh the page and try again.",
+    "API_KEY_NOT_VALID": "This key does not work. Check the provider and that you copied all of the key.",
+    "API_KEY_LIMIT": "Your AI provider says this key has no credit left or has reached its limit.",
+    "API_KEY_NOT_CHECKED": "The key could not be checked. Try again.",
+    "UNEXPECTED": "Something went wrong. Check your connection and try again.",
+    "ANSWER_FAILED": "The answer could not be completed. Try again."
+  },
+  "tools": {
+    "working": "Checking the airports…",
+    "airport": "Airport",
+    "result": "Result",
+    "rankCandidates": {
+      "description": "Judges and ranks US airports as candidates for terminal expansion, using demand, gate use and finances. Works for every US region and for named US airports.",
+      "title": "Terminal expansion candidates",
+      "summary": {
+        "none": "No airport in our data matches this question.",
+        "strong": "Strong: {airports}.",
+        "noStrong": "No airport is a strong candidate yet, because none passes all three checks.",
+        "possible": "Possible: {airports}.",
+        "noPossible": "None of them shows clear demand.",
+        "first": "The first {shown} of {total} airports are shown.",
+        "unclear": "\"{name}\" can mean {options}."
+      },
+      "verdicts": {
+        "strong": "Strong",
+        "possible": "Possible",
+        "weak": "Weak"
+      },
+      "statuses": {
+        "pass": "Pass",
+        "fail": "Fail",
+        "noData": "No data"
+      },
+      "above": "above",
+      "below": "not above",
+      "columns": {
+        "passengers": "Boarding passengers a year",
+        "added": "Added by 2035",
+        "growth": "Growth a year",
+        "recent": "Last 12 months",
+        "seats": "Seats filled",
+        "demand": "Demand",
+        "gates": "Gates",
+        "finances": "Finances"
+      },
+      "reasons": {
+        "demand": "Growth of {growth} a year is {growthCompared} the {normalGrowth} normal for its size, and {seats} of seats filled is {seatsCompared} the normal {normalSeats}.",
+        "gates": "In the daytime, planes on short stops fill up to {planes} of {gates} gates.",
+        "noGates": "Gate use has not been measured.",
+        "noFinances": "Finances have not been checked.",
+        "closeCall": "This is close to the cutoff, so a small data update could change it."
+      },
+      "missingTitle": "What is missing",
+      "assumptionsTitle": "Assumptions",
+      "sourcesTitle": "Sources",
+      "missing": {
+        "airport": "{airport}: no US airport with airline flights found under this name.",
+        "gates": "Gate use is measured only for Boston and Providence, for one month, and some airlines are missing from the plane times.",
+        "finances": "Airport revenue, costs and debt are not connected yet, so no airport can be rated Strong.",
+        "profit": "Project cost and profit are not part of this check. It is a first screening.",
+        "tooSmall": "{airport}: fewer than {passengers} boarding passengers a year, so it was not judged."
+      },
+      "assumptions": {
+        "size": "Only airports with at least {passengers} boarding passengers a year are included.",
+        "compared": "Demand passes when growth and seats filled are both above the middle of US airports of similar size.",
+        "gates": "Gates count as heavily used from {share} in the daytime. This cutoff is our own choice.",
+        "close": "A result is marked as close when it is within {points} percentage points of the cutoff.",
+        "order": {
+          "addedPassengers": "Airports with the same result are ordered by added passengers.",
+          "growth": "Airports with the same result are ordered by growth."
+        }
+      },
+      "sources": {
+        "traffic": "Passengers, seats and last 12 months: BTS T-100, data until {dataUntil}.",
+        "forecast": "Growth and added passengers: FAA Terminal Area Forecast, 2025 to 2035.",
+        "gates": "Gates: OpenStreetMap. Plane times: BTS On-Time Performance, July 2026."
+      }
+    },
+    "notes": "About this list",
+    "findAirports": {
+      "description": "Lists open airports in a US region, a US state, a city area or a country, or looks up one airport by name or code. Returns names and places only, no traffic figures.",
+      "title": "Airports",
+      "summary": {
+        "none": "No open airport found for {place}.",
+        "one": "One airport found for {place}.",
+        "all": "{total} airports found for {place}.",
+        "first": "{total} airports found for {place}. The first {shown} are shown, ordered by city."
+      },
+      "columns": {
+        "city": "City",
+        "cityArea": "City area"
+      },
+      "notes": {
+        "included": "Open airports for public use. Private airstrips and closed airports are left out.",
+        "traffic": "Many of these airports have no airline flights. Passenger figures are not connected to this list yet.",
+        "source": "Source: US Department of Transportation, Master Coordinate list, and the FAA airport list."
+      }
+    }
+  }
+}
