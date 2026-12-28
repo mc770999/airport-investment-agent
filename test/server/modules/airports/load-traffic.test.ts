@@ -48,6 +48,21 @@ test('nothing is saved when an airport does not have the newest month', async ()
   expect(await saved()).toEqual([{ airportCode: 'BOS', month: '2026-08-01', passengers: 5, seats: 10 }]);
 });
 
+test.each([['refuses', () => Promise.resolve(new Response('', { status: 503 })), 503], ['cannot be reached', () => Promise.reject(new TypeError('fetch failed')), expect.any(TypeError)]])('an API that %s has its own error, and nothing is saved', async (_, answerWith, cause) => {
+  vi.useFakeTimers({ toFake: ['setTimeout'] });
+  api.mockImplementation(answerWith);
+  const waiting = callWith('Bearer a-secret-for-tests');
+  await vi.waitFor(async () => {
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(api).toHaveBeenCalledTimes(10);
+  }, { interval: 1, timeout: 4000 });
+  const answer = await waiting;
+  vi.useRealTimers();
+  expect(await answer.json()).toMatchObject({ code: 'TRAFFIC_API_FAILED' });
+  expect(console.error).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ cause }));
+  expect(await saved()).toHaveLength(1);
+});
+
 test('new months are added and changed months are corrected', async () => {
   api.mockResolvedValue(Response.json(months));
   const answer = await callWith('Bearer a-secret-for-tests');

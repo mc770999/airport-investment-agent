@@ -1,5 +1,6 @@
 import 'server-only';
 import { and, eq, gt, sql } from 'drizzle-orm';
+import { TrafficApiFailedError } from '@/common/errors/errors';
 import { db, withLoader } from '@/server/db';
 import { airportSettings } from './config';
 import { airportGates, airports, airportTraffic, states } from './tables';
@@ -27,11 +28,11 @@ export async function fetchTraffic(codes: string[], firstYear: number): Promise<
   for (let attempt = 1; ; attempt++) {
     try {
       const response = await fetch(`${TRAFFIC_API}?${query}`, { cache: 'no-store', signal: AbortSignal.timeout(requestTimeoutMs) });
-      if (!response.ok) throw new Error(`The traffic API answered ${response.status}`);
+      if (!response.ok) throw new TrafficApiFailedError({ cause: response.status });
       const rows: ApiRow[] = await response.json();
       return rows.map((row) => ({ airportCode: row.origin_airport_code, month: row.reporting_month.slice(0, 10), passengers: Number(row.total_passengers), seats: Number(row.total_seats) }));
-    } catch (error) {
-      if (attempt === maxAttempts) throw error;
+    } catch (cause) {
+      if (attempt === maxAttempts) throw cause instanceof TrafficApiFailedError ? cause : new TrafficApiFailedError({ cause });
       await new Promise((resolve) => setTimeout(resolve, waitMs));
     }
   }

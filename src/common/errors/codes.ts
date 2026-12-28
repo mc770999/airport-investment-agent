@@ -9,6 +9,7 @@ export const ERROR_CODES = {
   ANSWER_FAILED: 'internal',
   AIRPORT_DATA_MISSING: 'internal',
   NEWEST_MONTH_MISSING: 'internal',
+  TRAFFIC_API_FAILED: 'internal',
   UNEXPECTED: 'internal',
 } as const;
 

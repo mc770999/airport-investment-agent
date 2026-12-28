@@ -65,3 +65,9 @@ export class NewestMonthMissingError extends AppError {
     super('NEWEST_MONTH_MISSING', options);
   }
 }
+
+export class TrafficApiFailedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('TRAFFIC_API_FAILED', options);
+  }
+}
