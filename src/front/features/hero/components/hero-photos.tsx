@@ -29,6 +29,7 @@ export function HeroPhotos() {
           placeholder="blur"
           preload={i === 0}
           loading={i === 0 ? undefined : 'eager'}
+          fetchPriority={i === 0 ? 'high' : 'low'}
           sizes="max(100vw, 150vh)"
           className={cn('object-cover will-change-[opacity,scale]', placeOf(i))}
         />
