@@ -4,7 +4,7 @@ import type { ApiKey } from '@/common/schemas/api-key-schema';
 import { readApiKeyCookie } from '@/server/infra/ai/api-key-cookie';
 import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
 import { createModel } from '@/server/infra/ai/models';
-import { createAirportAgent } from '@/server/modules/agent/public';
+import { createAirportAgent, describeHiddenParts } from '@/server/modules/agent/public';
 
 export const maxDuration = 60;
 
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const { messages } = JSON.parse(hideApiKeys(await request.text()));
   return createAgentUIStreamResponse({
     agent: createAirportAgent(createModel(apiKey)),
-    uiMessages: messages,
+    uiMessages: describeHiddenParts(messages),
     abortSignal: request.signal,
     onError: errorForUser,
   });

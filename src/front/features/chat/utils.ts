@@ -14,3 +14,13 @@ export function withConversation(conversations: Conversation[], saved: Conversat
 }
 
 export const conversationPath = (id: string) => `${CHAT_PATH}?${new URLSearchParams({ c: id })}`;
+
+const asksForKey = ({ parts }: AirportMessage) => parts.some((part) => part.type === 'data-apiKey' && part.data.status === 'needed');
+
+export const withKeyRequest = (messages: AirportMessage[], id: string): AirportMessage[] => [
+  ...messages.filter((message) => !asksForKey(message)),
+  { id, role: 'assistant', parts: [{ type: 'data-apiKey', data: { status: 'needed' } }] },
+];
+
+export const withSavedKey = (messages: AirportMessage[], providerName: string): AirportMessage[] =>
+  messages.map((message) => (asksForKey(message) ? { ...message, parts: [{ type: 'data-apiKey', data: { status: 'saved', providerName } }] } : message));
