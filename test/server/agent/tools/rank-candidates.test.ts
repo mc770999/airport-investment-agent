@@ -1,7 +1,7 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
 import { rankCandidates } from '@/server/modules/airports/public';
-import { createAirportAgent } from '../airport-agent';
+import { createAirportAgent } from '@/server/agent/airport-agent';
 
 const { airport, year, forecast } = vi.hoisted(() => ({
   airport: (id: number, code: string, name: string, city: string, state: string) => `(${id}, '${code}', '${name}', '${city}', 1, '${state}', 'US', true, false)`,
@@ -11,7 +11,7 @@ const { airport, year, forecast } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/server/db', async () => ({
-  db: await (await import('../../../../test/database')).createTestDatabase(`
+  db: await (await import('../../../database')).createTestDatabase(`
     insert into countries values ('US', 'United States');
     insert into regions values ('New England'), ('Pacific');
     insert into states values ('MA', 'Massachusetts', 'New England'), ('ME', 'Maine', 'New England'), ('OR', 'Oregon', 'Pacific');

@@ -2,18 +2,18 @@ import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { db } from '@/server/db';
 import { conversations, messages, users } from '@/server/db/tables';
-import { callError } from '../../../test/call-error';
-import { jar } from '../../../test/cookies';
-import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../../test/fake-keys';
-import { answerQuestion } from './answer-question';
+import { callError } from '../../call-error';
+import { jar } from '../../cookies';
+import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../fake-keys';
+import { answerQuestion } from '@/server/agent/answer-question';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown, saves: [] as Promise<unknown>[] }));
 
-vi.mock('@/server/db', async () => ({ db: await (await import('../../../test/database')).createTestDatabase() }));
-vi.mock('next/headers', async () => await import('../../../test/cookies'));
+vi.mock('@/server/db', async () => ({ db: await (await import('../../database')).createTestDatabase() }));
+vi.mock('next/headers', async () => await import('../../cookies'));
 vi.mock('next/server', () => ({ after: (work: () => Promise<unknown>) => provider.saves.push(work()) }));
-vi.mock('../infra/ai/server-key', () => ({ serverKey: undefined }));
-vi.mock('../infra/ai/models', () => ({ createModel: () => provider.model }));
+vi.mock('@/server/infra/ai/server-key', () => ({ serverKey: undefined }));
+vi.mock('@/server/infra/ai/models', () => ({ createModel: () => provider.model }));
 
 const usage = { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } };
 

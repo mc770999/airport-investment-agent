@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
-import { describeHiddenParts } from './hidden-parts';
+import { describeHiddenParts } from '@/server/agent/hidden-parts';
 
 const question: AirportMessage = { id: 'q1', role: 'user', parts: [{ type: 'text', text: 'Which airports?' }] };
 const saved: AirportMessage['parts'][number] = { type: 'data-apiKey', data: { status: 'saved', providerName: 'OpenAI' } };
