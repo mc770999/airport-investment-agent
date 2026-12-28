@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { HERO_SLIDES, HERO_TIMING_MS } from '../constants';
+import { heroSettings } from '../config';
+import { HERO_SLIDES } from '../constants';
 
 export function useHeroSlides(still: boolean) {
   const [photoSlide, setPhotoSlide] = useState(0);
@@ -17,9 +18,9 @@ export function useHeroSlides(still: boolean) {
     };
 
     const startNextStep = () => {
-      if (textLeaving) return setTimeout(writeNextText, HERO_TIMING_MS.fadeText);
-      if (photoSlide !== textSlide) return setTimeout(fadeOutText, HERO_TIMING_MS.fadePhoto);
-      return setTimeout(fadeInNextPhoto, HERO_TIMING_MS.read);
+      if (textLeaving) return setTimeout(writeNextText, heroSettings.text.fadeDurationMs);
+      if (photoSlide !== textSlide) return setTimeout(fadeOutText, heroSettings.photo.fadeDurationMs);
+      return setTimeout(fadeInNextPhoto, heroSettings.text.readingTimeMs);
     };
 
     const timer = startNextStep();

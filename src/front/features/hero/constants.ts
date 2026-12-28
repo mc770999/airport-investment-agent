@@ -14,5 +14,3 @@ export const HERO_SLIDES = [
   { photo: takeoff, ...unmetDemand },
   { photo: aboveClouds, ...everyAnswer },
 ];
-
-export const HERO_TIMING_MS = { read: 5200, fadePhoto: 1800, fadeText: 900 };
