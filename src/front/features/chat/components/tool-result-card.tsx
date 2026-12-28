@@ -1,8 +1,7 @@
 import messages from '@/common/messages/en.json';
 import type { ToolResult } from '@/common/schemas/tool-result-schema';
 import { cn } from '@/front/lib/utils';
-
-const TAG_STYLES = { good: 'bg-primary text-primary-foreground', neutral: 'bg-foreground/10', weak: 'text-muted-foreground ring-1 ring-border ring-inset' };
+import { ToolResultRow } from './tool-result-row';
 
 export function ToolResultCard({ title, summary, rowLabel = messages.tools.airport, columns, rows, notes }: ToolResult) {
   const hasTags = rows.some(({ tag }) => tag);
@@ -14,7 +13,7 @@ export function ToolResultCard({ title, summary, rowLabel = messages.tools.airpo
         <p className="mt-2">{summary}</p>
       </header>
       {rows.length > 0 && (
-        <div className="max-h-120 overflow-auto">
+        <div className="@container max-h-120 overflow-auto">
           <table className="w-full text-sm whitespace-nowrap tabular-nums">
             <thead className="text-muted-foreground">
               <tr>
@@ -24,13 +23,7 @@ export function ToolResultCard({ title, summary, rowLabel = messages.tools.airpo
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ name, tag, cells }) => (
-                <tr key={name} className="border-t">
-                  <th scope="row" className="py-2.5 pe-4 text-start font-medium">{name}</th>
-                  {tag && <td className="py-2.5 pe-4"><span className={cn('rounded-full px-2.5 py-1', TAG_STYLES[tag.tone])}>{tag.label}</span></td>}
-                  {cells.map((cell, i) => <td key={columns[i].label} className={cn('py-2.5 pe-4', columns[i].numeric && 'text-end')}>{cell}</td>)}
-                </tr>
-              ))}
+              {rows.map((row) => <ToolResultRow key={row.name} row={row} columns={columns} />)}
             </tbody>
           </table>
         </div>

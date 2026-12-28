@@ -1,5 +1,8 @@
+import { and, eq } from 'drizzle-orm';
 import { expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
+import { db } from '@/server/db';
+import { messages as rows } from '@/server/db/tables';
 import { shortTime } from '@/server/modules/conversations/present';
 import { changeVisibility, deleteConversation, listConversations, openConversation, prepareQuestion, saveAnswer } from '@/server/modules/conversations/service';
 
@@ -106,6 +109,24 @@ test('a key box becomes the "key added" line, and stays when the answer is repea
   const again = await prepareQuestion({ id, userId: owner, question, providerName: 'OpenAI' });
   await saveAnswer(again, { ...again.messages[1], parts: [...again.messages[1].parts, { type: 'text', text: 'Two' }] }, { failed: false });
   expect(await contents(id, owner)).toEqual(['Hi', 'key saved + Two']);
+});
+
+const unfinishedTool = { type: 'tool-findAirports', toolCallId: 'c1', state: 'input-available', input: { region: 'Pacific' } } as AirportMessage['parts'][number];
+
+test('a tool that was stopped is not saved, and the question can be answered again', async () => {
+  const id = crypto.randomUUID();
+  const owner = crypto.randomUUID();
+  await askAndAnswer(id, owner, { id: 'q1', text: 'Hi' }, { id: 'a1', role: 'assistant', parts: [{ type: 'step-start' }, unfinishedTool] }, { failed: true });
+  const { messages } = await open(id, owner);
+  expect(messages.map(({ metadata }) => metadata?.actions)).toEqual([['copy', 'edit', 'retry']]);
+});
+
+test('a conversation that was saved with a stopped tool works again', async () => {
+  const { id, owner } = await startConversation();
+  await db.update(rows).set({ parts: [{ type: 'step-start' }, unfinishedTool] }).where(and(eq(rows.conversationId, id), eq(rows.id, 'a1')));
+  expect(await contents(id, owner)).toEqual(['Which airports?']);
+  const { messages } = await prepareQuestion({ id, userId: owner, question: { id: 'q2', text: 'Why?' } });
+  expect(messages.map((message) => message.id)).toEqual(['q1', 'q2']);
 });
 
 test('an answer that ends after the conversation was deleted is not saved', async () => {

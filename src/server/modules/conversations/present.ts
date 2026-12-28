@@ -1,4 +1,5 @@
 import { fillText } from '@/common/lib/fill-text';
+import { asksForKey } from '@/common/lib/key-box';
 import texts from '@/common/messages/en.json';
 import type { AirportMessage, MessageAction, MessageView } from '@/common/types/airport-message';
 
@@ -19,10 +20,10 @@ export function presentMessages(messages: SavedMessage[], { isOwner, timeZone }:
   const lastMessage = messages.at(-1);
 
   const actionsOf = (message: SavedMessage): MessageAction[] => {
-    if (!message.parts.some(({ type }) => type === 'text')) return [];
-    if (isOwner && message === lastQuestion) return ['copy', 'edit'];
-    if (isOwner && message === lastMessage) return ['copy', 'retry'];
-    return ['copy'];
+    const actions: MessageAction[] = message.parts.some(({ type }) => type === 'text') ? ['copy'] : [];
+    if (isOwner && message === lastQuestion) actions.push('edit');
+    if (isOwner && message === lastMessage && !message.parts.some(asksForKey)) actions.push('retry');
+    return actions;
   };
 
   return messages.map((message) => {
