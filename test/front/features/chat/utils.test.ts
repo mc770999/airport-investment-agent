@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { shortTime } from '@/front/features/chat/utils';
+import type { AirportMessage } from '@/common/types/airport-message';
+import { hasShownPart, shortTime } from '@/front/features/chat/utils';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -18,4 +19,11 @@ test.each([
 test('the day the clocks change still counts as one day', () => {
   vi.stubEnv('TZ', 'America/New_York');
   expect(shortTime(new Date('2026-03-08T16:00:00Z'), new Date('2026-03-09T16:00:00Z'))).toBe('yesterday');
+});
+
+test('an answer counts as started only when there is something to show', () => {
+  const started = (...parts: AirportMessage['parts']) => hasShownPart({ id: 'a', role: 'assistant', parts });
+  expect(started()).toBe(false);
+  expect(started({ type: 'step-start' }, { type: 'text', text: '' })).toBe(false);
+  expect(started({ type: 'step-start' }, { type: 'text', text: 'Boston' })).toBe(true);
 });
