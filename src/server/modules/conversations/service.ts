@@ -3,6 +3,7 @@ import { ConversationNotFoundError, InvalidInputError } from '@/common/errors/er
 import { asksForKey, onlyKeyBox, withoutKeyBox, withoutKeyRequest, withSavedKey } from '@/common/lib/key-box';
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { OpenedConversation, Visibility } from '@/common/types/conversation';
+import { conversationSettings } from './config';
 import { presentMessages } from './present';
 import * as repository from './repository';
 import { conversationId } from './schemas';
@@ -10,10 +11,8 @@ import { conversationId } from './schemas';
 type Question = { id: string; text: string };
 type PreparedQuestion = { id: string; history: AirportMessage[]; messages: AirportMessage[]; title: string; replacesAnswer: boolean };
 
-const MAX_TITLE_LENGTH = 200;
-
 const isAnswerPart = ({ type }: AirportMessage['parts'][number]) => type === 'text' || type.startsWith('tool-');
-const titleOf = (text: string) => text.slice(0, MAX_TITLE_LENGTH);
+const titleOf = (text: string) => text.slice(0, conversationSettings.title.maxCharacters);
 
 export const listConversations = repository.findUserConversations;
 

@@ -1,15 +1,16 @@
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, lte, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { db } from '@/server/db';
-import { airportMonths, airports, dataSources, forecasts } from '@/server/db/tables';
+import { airportMonths, airports, dataSources, forecasts, states } from '@/server/db/tables';
+import { airportSettings } from './config';
 import type { AirportTraffic } from './types';
 
-export const FORECAST_YEARS = { from: 2025, to: 2035 };
+type DataSource = 'airport_traffic' | 'route_traffic' | 'on_time';
 
-export async function findTrafficEnd() {
-  const [source] = await db.select({ coversUntil: dataSources.coversUntil }).from(dataSources).where(eq(dataSources.name, 'airport_traffic'));
-  if (!source) throw new Error('The airport traffic has not been loaded');
-  return source.coversUntil;
+export async function findDataEnd(names: DataSource[]) {
+  const sources = await db.select({ coversUntil: dataSources.coversUntil }).from(dataSources).where(inArray(dataSources.name, names)).orderBy(asc(dataSources.coversUntil));
+  if (sources.length < names.length) throw new Error(`Not all of this data has been loaded: ${names}`);
+  return sources[0].coversUntil;
 }
 
 export async function findAirportTraffic(trafficEnd: string): Promise<AirportTraffic[]> {
@@ -18,18 +19,20 @@ export async function findAirportTraffic(trafficEnd: string): Promise<AirportTra
   const yearStart = sql`(${trafficEnd}::date - interval '1 year')::date`;
   const twoYearsStart = sql`(${trafficEnd}::date - interval '2 years')::date`;
   const thisYear = gt(airportMonths.month, yearStart);
-  const total = (column: typeof airportMonths.passengers | typeof airportMonths.seats, when: ReturnType<typeof gt>) => sql<number>`coalesce(sum(${column}) filter (where ${when}), 0)`.mapWith(Number);
+  const total = (column: typeof airportMonths.passengers | typeof airportMonths.seats | typeof airportMonths.departures, when: ReturnType<typeof gt>) => sql<number>`coalesce(sum(${column}) filter (where ${when}), 0)`.mapWith(Number);
 
   return db
     .select({
-      code: airports.code, name: airports.name, city: airports.city, state: airports.stateCode,
+      id: airports.id, cityAreaId: airports.cityAreaId, flights: total(airportMonths.departures, thisYear),
+      code: airports.code, name: airports.name, city: airports.city, region: states.region,
       passengers: total(airportMonths.passengers, thisYear), seats: total(airportMonths.seats, thisYear), previousPassengers: total(airportMonths.passengers, sql`not ${thisYear}`),
       forecastStart: sql<number>`coalesce(max(${start.passengers}), 0)`.mapWith(Number), forecastEnd: sql<number>`coalesce(max(${end.passengers}), 0)`.mapWith(Number),
     })
     .from(airportMonths)
     .innerJoin(airports, eq(airportMonths.airportId, airports.id))
-    .leftJoin(start, and(eq(start.airportId, airports.id), eq(start.year, FORECAST_YEARS.from)))
-    .leftJoin(end, and(eq(end.airportId, airports.id), eq(end.year, FORECAST_YEARS.to)))
-    .where(and(eq(airports.countryCode, 'US'), gt(airportMonths.month, twoYearsStart)))
-    .groupBy(airports.id);
+    .leftJoin(states, eq(airports.stateCode, states.code))
+    .leftJoin(start, and(eq(start.airportId, airports.id), eq(start.year, airportSettings.forecast.fromYear)))
+    .leftJoin(end, and(eq(end.airportId, airports.id), eq(end.year, airportSettings.forecast.toYear)))
+    .where(and(eq(airports.countryCode, 'US'), gt(airportMonths.month, twoYearsStart), lte(airportMonths.month, trafficEnd)))
+    .groupBy(airports.id, states.region);
 }

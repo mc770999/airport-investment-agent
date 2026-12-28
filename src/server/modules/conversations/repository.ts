@@ -3,8 +3,7 @@ import type { AirportMessage } from '@/common/types/airport-message';
 import type { Visibility } from '@/common/types/conversation';
 import { db } from '@/server/db';
 import { conversations, messages, users } from '@/server/db/tables';
-
-const MAX_LISTED = 50;
+import { conversationSettings } from './config';
 
 const ownedBy = (userId: string, id: string) => and(eq(conversations.id, id), eq(conversations.userId, userId));
 
@@ -14,7 +13,7 @@ export const findUserConversations = (userId: string) =>
     .from(conversations)
     .where(eq(conversations.userId, userId))
     .orderBy(desc(conversations.updatedAt))
-    .limit(MAX_LISTED);
+    .limit(conversationSettings.list.maxConversations);
 
 export async function findConversation(id: string) {
   const [conversation] = await db.select().from(conversations).where(eq(conversations.id, id));
