@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-sans: var(--font-geist-sans);
+    --font-mono: var(--font-geist-mono);
+    --font-heading: var(--font-instrument-serif);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+  --color-success: var(--success);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(0 0% 9%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(0 0% 9%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(0 0% 9%);
+  --primary: hsl(0 0% 9%);
+  --primary-foreground: hsl(0 0% 98%);
+  --secondary: hsl(0 0% 96%);
+  --secondary-foreground: hsl(0 0% 9%);
+  --muted: hsl(0 0% 96%);
+  --muted-foreground: hsl(0 0% 35%);
+  --accent: hsl(0 0% 96%);
+  --accent-foreground: hsl(0 0% 9%);
+  --destructive: hsl(0 72% 45%);
+  --success: oklch(0.6 0.16 150);
+  --border: hsl(0 0% 90%);
+  --input: hsl(0 0% 90%);
+  --ring: hsl(0 0% 45%);
+  --chart-1: hsl(0 0% 15%);
+  --chart-2: hsl(0 0% 35%);
+  --chart-3: hsl(0 0% 50%);
+  --chart-4: hsl(0 0% 65%);
+  --chart-5: hsl(0 0% 80%);
+  --sidebar: hsl(0 0% 98%);
+  --sidebar-foreground: hsl(0 0% 25%);
+  --sidebar-accent: hsl(0 0% 94%);
+  --sidebar-accent-foreground: hsl(0 0% 9%);
+  --sidebar-border: hsl(0 0% 91%);
+  --sidebar-ring: hsl(0 0% 45%);
+}
+
+@theme {
+  --animate-write: write 2800ms cubic-bezier(0.37, 0, 0.63, 1) both;
+}
+
+@keyframes write {
+  from { mask-position: 100% 0; filter: blur(6px); }
+  to { mask-position: 0 0; filter: blur(0); }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply w-screen bg-background text-foreground;
+    }
+  html {
+    @apply overflow-x-clip font-sans;
+    }
+  :is(button, [role='button'], [role='tab'], summary):not(:disabled, [aria-disabled='true']) {
+    @apply cursor-pointer;
+  }
+  :is(h1, h2, h3) {
+    @apply font-heading;
+    font-synthesis: none;
+  }
+}
+@utility animate-write {
+  mask-image: linear-gradient(to right, black 33.3%, transparent 66.6%);
+  mask-size: 300% 100%;
+}
+
+@utility slim-scroll {
+  scrollbar-gutter: stable;
+  &::-webkit-scrollbar { width: 4px; height: 4px; }
+  &::-webkit-scrollbar-track { margin-block: 1.75rem var(--scroll-end, 1.75rem); background: transparent; }
+  &::-webkit-scrollbar-thumb { border-radius: 9999px; background: color-mix(in oklch, var(--foreground) 18%, transparent); }
+}
+
+@layer components {
+  .ask-bar {
+    @apply sticky bottom-6 isolate z-2 col-start-1 row-span-2 row-start-1 w-full max-w-2xl self-end;
+    --scroll-end: 4rem;
+    main:not([data-still]) > & { @apply h-16; }
+  }
+  .markdown {
+    @apply flex flex-col gap-3;
+    & :is(h1, h2) { @apply mt-2 text-3xl leading-tight; }
+    & :is(h3, h4) { @apply mt-1 font-sans text-base font-semibold; }
+    & ul { @apply flex list-disc flex-col gap-1 ps-5; }
+    & ol { @apply flex list-decimal flex-col gap-1 ps-5; }
+    & :not(pre) > code { @apply rounded-md bg-foreground/7 px-1.5 py-0.5 text-[0.9em]; }
+    & blockquote { @apply border-s-2 ps-4 text-muted-foreground; }
+    & hr { @apply my-1; }
+    & a { @apply underline underline-offset-4; }
+    & table { @apply block overflow-x-auto overflow-y-hidden; }
+    & :is(th, td) { @apply border px-3 py-1.5 text-start; }
+  }
+}
