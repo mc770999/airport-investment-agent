@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["scripts/check-boundaries.ts!"],
+  "project": ["src/**/*.{ts,tsx,css}!", "scripts/**/*.ts!", "!test/**!"],
+  "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    "src/front/components/ui/**": ["exports", "types"]
+  }
+}
