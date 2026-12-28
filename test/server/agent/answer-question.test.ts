@@ -5,7 +5,7 @@ import { conversations, messages, users } from '@/server/modules/conversations/t
 import { callError } from '../../call-error';
 import { jar } from '../../cookies';
 import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../fake-keys';
-import { answerQuestion } from '@/server/agent/answer-question';
+import { POST } from '@/app/api/chat/route';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown, saves: [] as Promise<unknown>[] }));
 
@@ -42,10 +42,13 @@ const failing = (statusCode: number) =>
     },
   });
 
+const send = (id: string, question: { id: string; text: string }, signal?: AbortSignal) =>
+  POST(new Request('http://localhost/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, question }), signal }));
+
 async function ask(id: string, text: string, questionId = 'q1') {
-  const result = await answerQuestion({ id, question: { id: questionId, text }, signal: new AbortController().signal });
-  if (!result.ok) throw new Error(result.code);
-  const body = await result.data.text();
+  const result = await send(id, { id: questionId, text });
+  if (!result.ok) throw new Error(await result.text());
+  const body = await result.text();
   await Promise.all(provider.saves);
   return body;
 }
@@ -111,7 +114,9 @@ test.each([[402, 'API_KEY_LIMIT'], [429, 'API_KEY_LIMIT'], [500, 'ANSWER_FAILED'
 
 test.each(FAKE_KEYS)('a %s key sent as the id of a question is refused', async (_, key) => {
   const id = crypto.randomUUID();
-  expect(await answerQuestion({ id, question: { id: key, text: 'Which airports?' }, signal: new AbortController().signal })).toMatchObject({ ok: false });
+  const refused = await send(id, { id: key, text: 'Which airports?' });
+  expect(refused.status).toBe(400);
+  expect(await refused.json()).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
   expect(await everyRow()).not.toContain(id);
 });
 
@@ -132,8 +137,8 @@ test('a question works after the answer before it was stopped during a tool', as
   const stop = new AbortController();
   slowTool.waitMs = 400;
   provider.model = stoppedDuringTool(stop);
-  const stopped = await answerQuestion({ id, question: { id: 'q1', text: 'Which airports?' }, signal: stop.signal });
-  const body = stopped.ok ? await stopped.data.text() : '';
+  const stopped = await send(id, { id: 'q1', text: 'Which airports?' }, stop.signal);
+  const body = await stopped.text();
   await Promise.all(provider.saves);
   slowTool.waitMs = 0;
   expect(body).toContain('tool-input-available');
@@ -149,8 +154,8 @@ test('a good answer stays when answering again is stopped', async () => {
   await ask(id, 'Which airports?');
   const stop = new AbortController();
   provider.model = stoppedDuringTool(stop);
-  const again = await answerQuestion({ id, question: { id: 'q1', text: 'Which airports?' }, signal: stop.signal });
-  if (again.ok) await again.data.text();
+  const again = await send(id, { id: 'q1', text: 'Which airports?' }, stop.signal);
+  await again.text();
   await Promise.all(provider.saves);
   expect(await everyRow()).toContain('Boston');
 });
