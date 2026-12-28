@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { CHAT_PATH } from '@/common/data/site-constants';
 import {
-  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuAction, SidebarMenuButton,
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuAction, SidebarMenuButton,
   SidebarMenuItem, useSidebar,
 } from '@/front/components/ui/sidebar';
 import { conversationPath } from '../utils';
 import { useConversations } from './chat';
+import { KeySettings } from './key-settings';
 
 export function ConversationsSidebar() {
   const { conversations, conversationId, startNew, removeConversation } = useConversations();
@@ -48,6 +49,9 @@ export function ConversationsSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter>
+        <SidebarMenu><SidebarMenuItem><KeySettings /></SidebarMenuItem></SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }

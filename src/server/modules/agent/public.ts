@@ -1,1 +1,1 @@
-export { airportAgent } from './service';
+export { createAirportAgent } from './service';
