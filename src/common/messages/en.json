@@ -123,6 +123,8 @@
     "API_KEY_NOT_VALID": "This key does not work. Check the provider and that you copied all of the key.",
     "API_KEY_LIMIT": "Your AI provider says this key has no credit left or has reached its limit.",
     "API_KEY_NOT_CHECKED": "The key could not be checked. Try again.",
+    "AIRPORT_DATA_MISSING": "The airport data is not available right now. Try again later.",
+    "NEWEST_MONTH_MISSING": "Nothing was saved, because some airports do not have the newest month yet.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
     "ANSWER_FAILED": "The answer could not be completed. Try again."
   },

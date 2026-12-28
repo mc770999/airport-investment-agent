@@ -41,7 +41,10 @@ test('only a request with the secret can start the load', async () => {
 
 test('nothing is saved when an airport does not have the newest month', async () => {
   api.mockResolvedValue(Response.json(months.slice(0, -1)));
-  expect((await callWith('Bearer a-secret-for-tests')).status).toBe(500);
+  const answer = await callWith('Bearer a-secret-for-tests');
+  expect(answer.status).toBe(500);
+  expect(await answer.json()).toMatchObject({ code: 'NEWEST_MONTH_MISSING' });
+  expect(console.error).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ cause: ['AUG'] }));
   expect(await saved()).toEqual([{ airportCode: 'BOS', month: '2026-08-01', passengers: 5, seats: 10 }]);
 });
 
