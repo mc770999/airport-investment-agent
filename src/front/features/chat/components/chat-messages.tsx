@@ -15,7 +15,7 @@ export function ChatMessages() {
   return (
     <>
       <div role="log" className="flex flex-col gap-6 py-4">
-        {conversation.map((message) => <ChatMessage key={message.id} message={message} />)}
+        {conversation.map((message, i) => <ChatMessage key={message.id} message={message} isLast={i === conversation.length - 1} />)}
         {status === 'submitted' && <p role="status" className="text-muted-foreground">{messages.chat.thinking}</p>}
         {failure && (
           <div role="alert" className="flex flex-wrap items-center gap-3">

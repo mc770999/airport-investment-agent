@@ -59,7 +59,8 @@ Our weights are the default. In the chat a user can ask, for example, "make grow
 - Weights that the user does not name share the rest in the same proportion as ours. With growth at 50%,
   passengers per gate gets 26.7%, seats filled 13.3% and the last 12 months 10%.
 - Four weights must add up to 100. Other totals are refused, and the AI asks again.
-- The AI never chooses a weight. If the user gives no number, it shows ours and asks.
+- The AI never chooses a weight. If the user gives no number, it shows a few percentages as buttons, with a
+  field for another one.
 - The result shows the weights it used, and our score in its own column.
 
 The scales are fixed. Changing both at once would make it hard to see why a score moved.

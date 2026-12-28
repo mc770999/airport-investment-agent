@@ -207,6 +207,15 @@
         "traffic": "Passengers and seats: US Department of Transportation, T-100, data until {until}.",
         "gates": "Gates: © OpenStreetMap contributors, with Worcester from Wikipedia. Counted in December 2026."
       }
+    },
+    "offerChoices": {
+      "description": "Shows the user a title and buttons to choose from, and waits for the answer. Use it when you need a decision from the user and there are a few likely answers.",
+      "input": {
+        "title": "The question for the user, in one short sentence.",
+        "choices": "Two to six short answers. Each one is sent as the user’s own message, so it must make sense by itself.",
+        "openChoice": "Adds a field where the user can write another answer. This is its short label, such as “Another percentage”. Leave out only when no other answer is possible.",
+        "different": "All choices must be different."
+      }
     }
   },
   "method": {
@@ -231,7 +240,7 @@
       "why": "Why it counts"
     },
     "weights": [
-      "The weights are our own judgment. You can choose others in the chat, for example: “Make growth 50%”.",
+      "The weights are our own judgment. You can choose others in the chat, for example: “Make growth 50%”. Without a number, you get a few percentages to choose from.",
       "Weights that you do not name share the rest in the same proportion as ours.",
       "The result always shows the weights it used, and the score with our weights next to it."
     ],

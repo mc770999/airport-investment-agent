@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-const toolResultSchema = z.object({
+const tableResultSchema = z.object({
+  kind: z.literal('table'),
   title: z.string(),
   summary: z.string(),
   rowLabel: z.string().optional(),
@@ -9,4 +10,8 @@ const toolResultSchema = z.object({
   notes: z.array(z.object({ title: z.string(), items: z.array(z.string()) })),
 });
 
-export type ToolResult = z.infer<typeof toolResultSchema>;
+const choicesResultSchema = z.object({ kind: z.literal('choices'), title: z.string(), choices: z.array(z.string()), openChoice: z.string().optional() });
+
+export type TableResult = z.infer<typeof tableResultSchema>;
+export type ChoicesResult = z.infer<typeof choicesResultSchema>;
+export type ToolResult = TableResult | ChoicesResult;

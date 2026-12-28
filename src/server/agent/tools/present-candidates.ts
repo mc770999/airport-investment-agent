@@ -1,7 +1,7 @@
 import { fillText } from '@/common/lib/fill-text';
 import { count, decimal, percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
-import type { ToolResult } from '@/common/schemas/tool-result-schema';
+import type { TableResult } from '@/common/schemas/tool-result-schema';
 import { airportSettings, type Candidate, FACTS, figureText, type rankCandidates, scoringRules, type Weights } from '@/server/modules/airports/public';
 import { labelOf, listOf, monthOf } from './words';
 
@@ -34,11 +34,12 @@ function summaryOf({ region, candidates, leaders, weights, usesOurWeights, bestW
   ].join(' ');
 }
 
-export function presentCandidates(ranking: Ranking): ToolResult {
+export function presentCandidates(ranking: Ranking): TableResult {
   const { candidates, weights, usesOurWeights, firstMonth, newestMonth, incomplete } = ranking;
   const { columns, assumptions, missing, sources } = text;
 
   return {
+    kind: 'table',
     title: text.title,
     summary: summaryOf(ranking),
     columns: [columns.score, ...(usesOurWeights ? [] : [columns.ourScore]), ...FACTS.map((fact) => facts[fact].name), columns.gates, columns.passengers].map((label) => ({ label, numeric: true })),

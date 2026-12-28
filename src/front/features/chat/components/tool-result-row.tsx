@@ -2,12 +2,12 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import messages from '@/common/messages/en.json';
-import type { ToolResult } from '@/common/schemas/tool-result-schema';
+import type { TableResult } from '@/common/schemas/tool-result-schema';
 import { cn } from '@/front/lib/utils';
 
 const TAG_STYLES = { good: 'bg-primary text-primary-foreground', neutral: 'bg-foreground/10', weak: 'text-muted-foreground ring-1 ring-border ring-inset' };
 
-export function ToolResultRow({ row: { name, tag, cells, reasons }, columns }: { row: ToolResult['rows'][number]; columns: ToolResult['columns'] }) {
+export function ToolResultRow({ row: { name, tag, cells, reasons }, columns }: { row: TableResult['rows'][number]; columns: TableResult['columns'] }) {
   const [open, setOpen] = useState(false);
   const reasonsId = useId();
 
