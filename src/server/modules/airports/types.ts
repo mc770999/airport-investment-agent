@@ -1,10 +1,9 @@
-import type { FACTS } from './constants';
+import type { FACTS } from '@/common/data/scoring-facts';
 import type { airportTraffic } from './tables';
 
 export type Airport = { code: string; city: string; gates: number };
 export type Fact = (typeof FACTS)[number];
 export type Figures = Record<Fact, number>;
-export type Weights = Figures;
 export type TrafficMonth = typeof airportTraffic.$inferSelect;
 export type YearTotal = { passengers: number; seats: number };
 export type MeasuredTraffic = { firstYear: YearTotal; yearBefore: YearTotal; thisYear: YearTotal };

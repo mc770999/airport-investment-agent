@@ -16,7 +16,9 @@ const SERVER_ACTION = /^src\/server\/(modules\/[^/]+\/action|infra\/.+-actions)\
 const REPOSITORY = /^src\/server\/modules\/[^/]+\/repository\.ts$/;
 const SERVICE = /^src\/server\/modules\/[^/]+\/service\.ts$/;
 const MODULE_FILE = /^src\/server\/modules\/[^/]+\/(action|service|repository|schemas|types|tables|utils|constants|config|public)\.ts$/;
+const MODULE_PRIVATE = /^src\/server\/modules\/[^/]+\/(constants|config)\.ts$/;
 const AGENT = /^src\/server\/agent\//;
+const TOOLS = /^src\/server\/agent\/tools\//;
 const TEST = /^test\//;
 const TEST_FILE = /\.(test|spec)\.[^/]+$/;
 const SOURCE = /^src\//;
@@ -35,6 +37,7 @@ const LAYERS: Layer[] = [
   { files: DB, may: [COMMON, DB], reason: 'the database code may not know the rest of the server' },
   { files: INFRA, may: [COMMON, INFRA], reason: 'infra may not know modules, the agent or the database' },
   { files: MODULE, may: [COMMON, INFRA, DB, MODULE_ENTRY], reason: 'a module may use another module only through public.ts' },
+  { files: TOOLS, may: [COMMON, AGENT, MODULE_ACTION], reason: 'a tool may use a module only through action.ts' },
   { files: AGENT, may: [COMMON, INFRA, MODULE_ENTRY], reason: 'the agent may use a module only through public.ts, and never the database' },
 ];
 
@@ -51,6 +54,8 @@ function reasonAgainst({ from, to, typeOnly }: Import, files: Map<string, string
   if (SERVICE.test(to) && !MODULE_ENTRY.test(from) && !MODULE_ACTION.test(from)) return 'only action.ts and public.ts may use a service';
   if (SERVER_ACTION.test(to) && (FEATURE.test(from) || runsInBrowser(files.get(from) ?? '')) && !isServerAction(files.get(to) ?? '')) return "the browser may only use server files that start with 'use server'";
   if (APP.test(from) && runsInBrowser(files.get(from) ?? '') && to.startsWith('src/server/') && !SERVER_ACTION.test(to)) return 'a browser file may use only server actions';
+
+  if (MODULE_ENTRY.test(from) && MODULE_PRIVATE.test(to)) return 'public.ts may not share constants or settings, so put shared values in common';
 
   const group = OWN_GROUP.exec(from)?.[0];
   if (group && to.startsWith(group)) return undefined;

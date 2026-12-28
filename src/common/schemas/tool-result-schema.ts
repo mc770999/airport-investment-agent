@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { weightsSchema } from './weights-schema';
 
 const tableResultSchema = z.object({
   kind: z.literal('table'),
@@ -14,7 +15,7 @@ const choicesResultSchema = z.object({ kind: z.literal('choices'), title: z.stri
 
 const weightsResultSchema = z.object({
   kind: z.literal('weights'),
-  weights: z.object({ passengersPerGate: z.number(), growth: z.number(), seatsFilled: z.number(), lastYear: z.number() }),
+  weights: weightsSchema,
   text: z.string(),
 });
 

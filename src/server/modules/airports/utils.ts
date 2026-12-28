@@ -1,9 +1,11 @@
-import { change, count, percent } from '@/common/lib/number-text';
+import { FACTS } from '@/common/data/scoring-facts';
+import { figureText } from '@/common/lib/figure-text';
+import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
+import type { Weights } from '@/common/schemas/weights-schema';
 import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
-import { FACTS } from './constants';
-import type { Airport, Candidate, Fact, Figures, TrafficMonth, Weights, YearTotal } from './types';
+import type { Airport, Candidate, Fact, Figures, TrafficMonth, YearTotal } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
 const MONTHS_IN_YEAR = 12;
@@ -64,10 +66,6 @@ export function scoreCandidate(airport: Airport, years: YearTotal[], weights: We
     scoreWithMoreGates: airport.gates <= fewGates ? scoreOf(pointsFor(measure(years, airport.gates + extraGates), weights)) : undefined,
   };
 }
-
-const FIGURE_TEXT: Record<Fact, (value: number) => string> = { passengersPerGate: count, growth: change, seatsFilled: percent, lastYear: change };
-
-export const figureText = (fact: Fact, value: number) => FIGURE_TEXT[fact](value);
 
 export const scoringRules = (weights: Weights = weightsPercent): ScoringRule[] =>
   FACTS.map((fact) => ({ ...messages.tools.facts[fact], weight: percent(weights[fact]), noPoints: figureText(fact, scales[fact].from), allPoints: figureText(fact, scales[fact].to) }));

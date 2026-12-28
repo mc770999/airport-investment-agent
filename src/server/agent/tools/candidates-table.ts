@@ -1,11 +1,14 @@
+import { FACTS, MEASURED_FACTS } from '@/common/data/scoring-facts';
+import { figureText } from '@/common/lib/figure-text';
 import { fillText } from '@/common/lib/fill-text';
 import { count, decimal } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { TableResult } from '@/common/schemas/tool-result-schema';
-import { airportSettings, type Candidate, FACTS, figureText, MEASURED_FACTS, type rankCandidates, scoringRules } from '@/server/modules/airports/public';
+import type { rankCandidates } from '@/server/modules/airports/action';
 import { labelOf, listOf, monthOf, weightsText } from './words';
 
-type Ranking = Awaited<ReturnType<typeof rankCandidates>>;
+type Ranking = Extract<Awaited<ReturnType<typeof rankCandidates>>, { ok: true }>['data'];
+type Candidate = Ranking['candidates'][number];
 type Column = { label: string; cell: (candidate: Candidate) => string };
 
 const NAMED_AFTER_LEADERS = 2;
@@ -45,8 +48,7 @@ const tableColumns = ({ usesOurWeights }: Ranking): Column[] => [
   ...(usesOurWeights ? [] : [{ label: estimate(text.columns.ourScore), cell: ({ scoreWithOurWeights }: Candidate) => String(scoreWithOurWeights) }]),
 ];
 
-function whyThisScore({ score, points, figures, traffic, gates, scoreWithMoreGates }: Candidate, { weights, comparedYears }: Ranking) {
-  const rules = scoringRules(weights);
+function whyThisScore({ score, points, figures, traffic, gates, scoreWithMoreGates }: Candidate, { weights, rules, comparedYears, extraGates }: Ranking) {
   const { firstYear, yearBefore, thisYear } = traffic;
   const measured = { gates, years: comparedYears - 1, first: count(firstYear.passengers), before: count(yearBefore.passengers), now: count(thisYear.passengers), seats: count(thisYear.seats) };
   const whyThesePoints = (fact: (typeof FACTS)[number]) => {
@@ -55,15 +57,15 @@ function whyThisScore({ score, points, figures, traffic, gates, scoreWithMoreGat
   };
   return [
     ...MEASURED_FACTS.map(whyThesePoints), whyThesePoints('passengersPerGate'), fillText(text.reasons.score, { score, parts: FACTS.map((fact) => decimal(points[fact])).join(' + ') }),
-    ...(scoreWithMoreGates === undefined ? [] : [fillText(text.reasons.fewGates, { gates, more: airportSettings.gateCheck.extraGates, score: scoreWithMoreGates })]),
+    ...(scoreWithMoreGates === undefined ? [] : [fillText(text.reasons.fewGates, { gates, more: extraGates, score: scoreWithMoreGates })]),
   ];
 }
 
-function notesUnderTable({ weights, usesOurWeights, firstMonth, newestMonth, incomplete }: Ranking): TableResult['notes'] {
+function notesUnderTable({ rules, ourWeights, usesOurWeights, firstMonth, newestMonth, closeBelowPoints, incomplete }: Ranking): TableResult['notes'] {
   const { assumptions, missing, sources } = text;
   const howTheScoreWorks = [
-    assumptions.estimates, ...scoringRules(weights).map((rule) => fillText(text.rule, rule)), usesOurWeights ? assumptions.ourWeights : fillText(assumptions.yourWeights, { weights: weightsText(airportSettings.score.weightsPercent) }),
-    fillText(assumptions.period, { from: monthOf(firstMonth), until: monthOf(newestMonth) }), fillText(assumptions.equal, { points: airportSettings.score.closeBelowPoints }),
+    assumptions.estimates, ...rules.map((rule) => fillText(text.rule, rule)), usesOurWeights ? assumptions.ourWeights : fillText(assumptions.yourWeights, { weights: weightsText(ourWeights) }),
+    fillText(assumptions.period, { from: monthOf(firstMonth), until: monthOf(newestMonth) }), fillText(assumptions.equal, { points: closeBelowPoints }),
   ];
   const whatIsMissing = [...incomplete.map((airport) => fillText(missing.incomplete, { airport: labelOf(airport) })), missing.gates, missing.terminal, missing.runways, missing.profit];
   return [

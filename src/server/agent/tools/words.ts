@@ -1,6 +1,7 @@
+import { FACTS } from '@/common/data/scoring-facts';
 import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
-import { FACTS, type Weights } from '@/server/modules/airports/public';
+import type { Weights } from '@/common/schemas/weights-schema';
 
 export const labelOf = ({ city, code }: { city: string; code: string }) => `${city} (${code})`;
 export const listOf = (items: string[]) => new Intl.ListFormat('en-US').format(items);
