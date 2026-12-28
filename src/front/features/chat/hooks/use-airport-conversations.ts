@@ -14,7 +14,7 @@ import { useAiSetup } from './use-ai-setup';
 type Current = { id: string; messages: AirportMessage[]; isOwner: boolean; failure?: ErrorCode };
 
 const newConversation = (): Current => ({ id: crypto.randomUUID(), messages: [], isOwner: true });
-const loadConversation = (id: string) => openSaved({ id, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }).catch(() => UNEXPECTED_FAILURE);
+const loadConversation = (id: string) => openSaved({ id }).catch(() => UNEXPECTED_FAILURE);
 
 const transport = new DefaultChatTransport<AirportMessage>({
   prepareSendMessagesRequest: ({ id, messages }) => {

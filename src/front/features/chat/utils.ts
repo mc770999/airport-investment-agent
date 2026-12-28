@@ -1,6 +1,18 @@
 import { siteSettings } from '@/common/data/config';
+import { fillText } from '@/common/lib/fill-text';
+import messages from '@/common/messages/en.json';
 import type { AirportMessage } from '@/common/types/airport-message';
 
 export const textOf = ({ parts }: AirportMessage) => parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
 
 export const conversationPath = (id: string) => `${siteSettings.chat.path}?${new URLSearchParams({ c: id })}`;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+
+export function shortTime(sentAt: Date, now = new Date()) {
+  const daysAgo = Math.round((startOfDay(now) - startOfDay(sentAt)) / DAY_MS);
+  if (daysAgo > 0) return new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' }).format(-daysAgo, 'day');
+  return fillText(messages.chat.today, { time: sentAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) });
+}
