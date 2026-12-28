@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { findAirports } from '@/server/modules/airports/public';
+import { findAirports, placeNames } from '@/server/modules/airports/public';
 import { findAirportsInput } from '@/server/modules/airports/schemas';
 
 vi.mock('@/server/db', async () => ({
@@ -35,7 +35,10 @@ test('a name that fits two cities returns both, and an unknown one returns nothi
   expect(await findAirports({ place: 'Atlantis' })).toMatchObject({ total: 0, searchedFor: 'Atlantis' });
 });
 
-test('the input accepts one place from our lists only', () => {
-  expect(findAirportsInput.safeParse({ region: 'New England' }).success).toBe(true);
-  for (const input of [{}, { region: 'The North' }, { state: 'ZZ' }, { region: 'Pacific', state: 'CA' }]) expect(findAirportsInput.safeParse(input).success).toBe(false);
+test('the AI may choose only regions and states that are in the database', async () => {
+  const names = await placeNames();
+  expect(names).toEqual({ regions: ['New England', 'Pacific'], states: ['CA', 'ME', 'OR'] });
+  const input = findAirportsInput(names);
+  expect(input.safeParse({ region: 'New England' }).success).toBe(true);
+  for (const wrong of [{}, { region: 'The North' }, { state: 'ZZ' }, { region: 'Pacific', state: 'CA' }]) expect(input.safeParse(wrong).success).toBe(false);
 });

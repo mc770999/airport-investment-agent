@@ -37,7 +37,7 @@ async function givenToTheAi(toolName: string, input: object) {
       reply([{ type: 'text-start', id: 't' }, { type: 'text-delta', id: 't', delta: 'Done.' }, { type: 'text-end', id: 't' }], 'stop'),
     ],
   });
-  await (await createAirportAgent(model).stream({ prompt: 'Question' })).consumeStream();
+  await (await createAirportAgent(model, { regions: ['Pacific'], states: ['CA'] }).stream({ prompt: 'Question' })).consumeStream();
   return JSON.stringify(model.doStreamCalls[1].prompt);
 }
 
