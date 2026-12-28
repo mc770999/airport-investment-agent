@@ -1,5 +1,5 @@
 'use client';
-import { ArrowUpIcon, SquareIcon } from 'lucide-react';
+import { PlaneIcon, SquareIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { containsApiKey } from '@/common/data/ai-providers';
 import messages from '@/common/messages/en.json';
@@ -39,7 +39,7 @@ export function ChatInput() {
           {answering ? (
             <InputGroupButton key="stop" variant="default" className="size-11 rounded-full" aria-label={messages.chat.stop} onClick={() => void stop()}><SquareIcon /></InputGroupButton>
           ) : (
-            <InputGroupButton key="ask" type="submit" variant="default" className="size-11 rounded-full" aria-label={messages.chat.ask}><ArrowUpIcon className="size-5" /></InputGroupButton>
+            <InputGroupButton key="ask" type="submit" variant="default" className="size-11 rounded-full" aria-label={messages.chat.ask}><PlaneIcon className="size-5 -rotate-45" /></InputGroupButton>
           )}
         </InputGroupAddon>
       </InputGroup>
