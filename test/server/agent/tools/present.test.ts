@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import type { Candidate } from '@/server/modules/airports/public';
-import { presentAirports } from './present-airports';
-import { presentCandidates } from './present-candidates';
-import { presentCongestion } from './present-congestion';
-import { presentLongHaul } from './present-long-haul';
-import { presentUnmetDemand } from './present-unmet-demand';
+import { presentAirports } from '@/server/agent/tools/present-airports';
+import { presentCandidates } from '@/server/agent/tools/present-candidates';
+import { presentCongestion } from '@/server/agent/tools/present-congestion';
+import { presentLongHaul } from '@/server/agent/tools/present-long-haul';
+import { presentUnmetDemand } from '@/server/agent/tools/present-unmet-demand';
 
 vi.mock('@/server/db', () => ({ db: {} }));
 

@@ -1,18 +1,18 @@
 import { RetryError } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { callError } from '../../../../test/call-error';
-import { jar, setCookies } from '../../../../test/cookies';
-import { ANTHROPIC_KEY, OPENAI_KEY } from '../../../../test/fake-keys';
-import { ensureVisitorId } from '../visitor-cookie';
-import { removeApiKey, saveApiKey } from './api-key-actions';
-import { isKeyRefused, isLimitReached } from './api-key-errors';
+import { callError } from '../../../call-error';
+import { jar, setCookies } from '../../../cookies';
+import { ANTHROPIC_KEY, OPENAI_KEY } from '../../../fake-keys';
+import { ensureVisitorId } from '@/server/infra/visitor-cookie';
+import { removeApiKey, saveApiKey } from '@/server/infra/ai/api-key-actions';
+import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown }));
 
-vi.mock('next/headers', async () => await import('../../../../test/cookies'));
-vi.mock('./server-key', () => ({ serverKey: undefined }));
-vi.mock('./models', () => ({ createModel: () => provider.model }));
+vi.mock('next/headers', async () => await import('../../../cookies'));
+vi.mock('@/server/infra/ai/server-key', () => ({ serverKey: undefined }));
+vi.mock('@/server/infra/ai/models', () => ({ createModel: () => provider.model }));
 
 const failing = (error: Error) =>
   new MockLanguageModelV4({

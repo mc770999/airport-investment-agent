@@ -1,11 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { jar } from '../../../../test/cookies';
-import { changeVisibility, deleteConversation, listConversations, openConversation } from './action';
-import { createConversation, findConversation } from './repository';
-import { prepareQuestion } from './service';
+import { jar } from '../../../cookies';
+import { changeVisibility, deleteConversation, listConversations, openConversation } from '@/server/modules/conversations/action';
+import { createConversation, findConversation } from '@/server/modules/conversations/repository';
+import { prepareQuestion } from '@/server/modules/conversations/service';
 
-vi.mock('@/server/db', async () => ({ db: await (await import('../../../../test/database')).createTestDatabase() }));
-vi.mock('next/headers', async () => await import('../../../../test/cookies'));
+vi.mock('@/server/db', async () => ({ db: await (await import('../../../database')).createTestDatabase() }));
+vi.mock('next/headers', async () => await import('../../../cookies'));
 
 const NOT_FOUND = { ok: false, code: 'CONVERSATION_NOT_FOUND' };
 const timeZone = 'UTC';

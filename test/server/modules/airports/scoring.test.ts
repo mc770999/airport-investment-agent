@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
-import { measureCongestion } from './congestion';
-import { figuresOf, hasFigures, normalFor } from './figures';
-import { judgeAirport, verdictOf } from './scoring';
-import type { AirportFigures, AirportTraffic, DelayFigures } from './types';
+import { measureCongestion } from '@/server/modules/airports/congestion';
+import { figuresOf, hasFigures, normalFor } from '@/server/modules/airports/figures';
+import { judgeAirport, verdictOf } from '@/server/modules/airports/scoring';
+import type { AirportFigures, AirportTraffic, DelayFigures } from '@/server/modules/airports/types';
 
 vi.mock('@/server/db', () => ({ db: {} }));
 
