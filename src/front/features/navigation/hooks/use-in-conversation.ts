@@ -1,7 +1,7 @@
 import { usePathname, useSearchParams } from 'next/navigation';
-import { CHAT_PATH } from '@/common/data/site-constants';
+import { siteSettings } from '@/common/data/config';
 
 export function useInConversation() {
   const hasConversation = useSearchParams().has('c');
-  return usePathname() === CHAT_PATH && hasConversation;
+  return usePathname() === siteSettings.chat.path && hasConversation;
 }

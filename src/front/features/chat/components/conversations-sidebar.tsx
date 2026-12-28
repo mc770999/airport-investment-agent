@@ -1,7 +1,7 @@
 'use client';
 import { SquarePenIcon } from 'lucide-react';
 import Link from 'next/link';
-import { CHAT_PATH } from '@/common/data/site-constants';
+import { siteSettings } from '@/common/data/config';
 import messages from '@/common/messages/en.json';
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton,
@@ -25,7 +25,7 @@ export function ConversationsSidebar() {
         <SiteName />
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href={CHAT_PATH} />} onClick={() => { startNew(); closeOnPhone(); }}><SquarePenIcon />{messages.chat.newConversation}</SidebarMenuButton>
+            <SidebarMenuButton size="lg" render={<Link href={siteSettings.chat.path} />} onClick={() => { startNew(); closeOnPhone(); }}><SquarePenIcon />{messages.chat.newConversation}</SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>

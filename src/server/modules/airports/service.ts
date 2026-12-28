@@ -4,7 +4,7 @@ import { measureCongestion } from './congestion';
 import { findDelays } from './delays-repository';
 import { figuresOf, hasFigures, normalFor } from './figures';
 import { matchNames } from './names';
-import { findOpenAirports } from './places-repository';
+import { findOpenAirports, findPlaceNames } from './places-repository';
 import { countLongHaul, findLongHaulRoutes, findRouteMonths } from './routes-repository';
 import { type CompareCongestionInput, type EstimateUnmetDemandInput, type FindAirportsInput, type LongHaulShareInput, type RankCandidatesInput } from './schemas';
 import { judgeAirport } from './scoring';
@@ -39,6 +39,12 @@ export async function rankCandidates({ region, airports: names = [], minPassenge
     candidates: ranked.slice(0, airportSettings.ranking.maxShownAirports), total: ranked.length, dataUntil, minPassengers, rankBy, unclear, notFound, unjudged,
     tooSmall: clear.filter(({ found }) => !found.some(large)).map(({ text }) => text),
   };
+}
+
+export async function placeNames() {
+  const names = await findPlaceNames();
+  if (names.regions.length === 0 || names.states.length === 0) throw new Error('No regions or states in the database: run npm run db:seed and npm run load:airports');
+  return names;
 }
 
 export async function findAirports({ region, state, place = '' }: FindAirportsInput) {
