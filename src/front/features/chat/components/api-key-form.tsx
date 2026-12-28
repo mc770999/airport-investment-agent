@@ -56,7 +56,7 @@ export function ApiKeyForm({ onSaved }: { onSaved?: (providerName: string) => vo
       {status && (
         <div className="flex h-9 items-center justify-between gap-3 text-sm">
           <span className={cn(!status.ready && 'text-muted-foreground')}>{text.current.replace('{provider}', provider.name).replace('{status}', status.label)}</span>
-          {status.canRemove && <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={removing} aria-label={text.removeOf.replace('{provider}', provider.name)} onClick={() => void removeKey(provider.id)}>{text.remove}</Button>}
+          {status.ready && <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={removing} aria-label={text.removeOf.replace('{provider}', provider.name)} onClick={() => void removeKey(provider.id)}>{text.remove}</Button>}
         </div>
       )}
       <div className="flex gap-2">
