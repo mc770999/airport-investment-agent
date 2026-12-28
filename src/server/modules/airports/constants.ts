@@ -14,4 +14,5 @@ export const AIRPORTS = [
   { code: 'AUG', city: 'Augusta, ME', gates: 1 },
 ];
 
-export const FACTS = ['passengersPerGate', 'growth', 'seatsFilled', 'lastYear'] as const;
+export const MEASURED_FACTS = ['growth', 'seatsFilled', 'lastYear'] as const;
+export const FACTS = ['passengersPerGate', ...MEASURED_FACTS] as const;

@@ -170,22 +170,27 @@
         "first": "Highest score of the {total} airports scored in {region}, out of 100: {airports}.",
         "equal": "Highest scores of the {total} airports scored in {region}, out of 100, and about equal: {airports}.",
         "next": "Next: {airports}.",
+        "withoutGates": "Without the gate counts, which are estimates, the highest is {airports}.",
         "yourWeights": "This uses your weights: {weights}. With our weights the highest is {airport}, with {score}."
       },
       "columns": {
+        "estimate": "{label} (estimate)",
         "score": "Score",
+        "withoutGates": "Score without gates",
         "ourScore": "With our weights",
         "gates": "Gates",
         "passengers": "Boarding passengers a year"
       },
       "reasons": {
-        "score": "Score {score} = {parts}, one part for each fact below, rounded.",
-        "passengersPerGate": "Passengers per gate: {figure} a year, on {gates} gates. {points} of {weight} points, because {noPoints} gives none and {allPoints} or more gives all.",
-        "growth": "Growth: {figure} a year. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
-        "seatsFilled": "Seats filled: {figure}. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
-        "lastYear": "Last 12 months: {figure}. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
+        "score": "Estimate. Score {score} = {parts}, for passengers per gate, growth, seats filled and the last 12 months, rounded.",
+        "withoutGates": "Estimate. Without the gate count the score would be {score}. The other three facts then share the 100 points.",
+        "passengersPerGate": "Estimate. Passengers per gate: {now} passengers on about {gates} gates, {figure} each. {points} of {weight} points, because {noPoints} gives none and {allPoints} or more gives all.",
+        "growth": "Real number. Growth: from {first} to {now} passengers a year in {years} years, {figure} a year. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
+        "seatsFilled": "Real number. Seats filled: {now} passengers on {seats} seats, {figure}. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
+        "lastYear": "Real number. Last 12 months: from {before} to {now} passengers, {figure}. {points} of {weight} points, because {noPoints} or less gives none and {allPoints} or more gives all.",
         "fewGates": "Check first: the gate count is only {gates}. With {more} more gates the score would be {score}."
       },
+      "noScore": "None",
       "scoringTitle": "How the score works",
       "rule": "{name}, {weight} of the score: from {noPoints} (no points) to {allPoints} (all points).",
       "missingTitle": "What is missing",
@@ -198,6 +203,7 @@
         "profit": "This is a first screening. Project cost and profit are not part of it."
       },
       "assumptions": {
+        "estimates": "Passengers and seats are real numbers from official data, and growth and seats filled are calculated only from them. Gate counts come mostly from volunteers, so passengers per gate and the score are estimates.",
         "ourWeights": "The weights and the scales are our own judgment, not an industry standard. You can ask for other weights.",
         "yourWeights": "You chose these weights. Ours are {weights}. The scales are our own judgment.",
         "period": "Growth compares 12-month years from {from} to {until}. Earlier years are left out because of COVID.",
@@ -230,7 +236,8 @@
     "score": [
       "Each fact gives points on a fixed scale. Halfway along the scale gives half of the points.",
       "The four parts add up to a score from 0 to 100. A higher score means a stronger candidate for terminal expansion.",
-      "In the chat, open “Why?” next to an airport to see its points for each fact."
+      "Growth, seats filled and the last 12 months are calculated only from official data. Passengers per gate is an estimate, because volunteers count most of the gates. So the result also shows the score without gates.",
+      "In the chat, open “Why?” next to an airport to see the real numbers, the estimates and its points for each fact."
     ],
     "table": {
       "fact": "Fact",

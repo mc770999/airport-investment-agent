@@ -2,7 +2,7 @@ import { change, count, percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
-import { FACTS } from './constants';
+import { FACTS, MEASURED_FACTS } from './constants';
 import type { Airport, Candidate, Fact, Figures, TrafficMonth, Weights, YearTotal } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
@@ -49,12 +49,19 @@ const pointsFor = (figures: Figures, weights: Weights) =>
 
 const scoreOf = (points: Figures) => Math.round(sum(Object.values(points)));
 
+function scoreWithoutGates(points: Figures, weights: Weights) {
+  const weight = sum(MEASURED_FACTS.map((fact) => weights[fact]));
+  return weight > 0 ? Math.round((sum(MEASURED_FACTS.map((fact) => points[fact])) / weight) * 100) : undefined;
+}
+
 export function scoreCandidate(airport: Airport, years: YearTotal[], weights: Weights): Candidate {
   const { fewGates, extraGates } = airportSettings.gateCheck;
   const figures = measure(years, airport.gates);
   const points = pointsFor(figures, weights);
+  const [yearBefore, thisYear] = years.slice(-2);
   return {
-    ...airport, figures, points, passengers: years[years.length - 1].passengers, score: scoreOf(points), scoreWithOurWeights: scoreOf(pointsFor(figures, weightsPercent)),
+    ...airport, figures, points, traffic: { firstYear: years[0], yearBefore, thisYear }, score: scoreOf(points),
+    scoreWithOurWeights: scoreOf(pointsFor(figures, weightsPercent)), scoreWithoutGates: scoreWithoutGates(points, weights),
     scoreWithMoreGates: airport.gates <= fewGates ? scoreOf(pointsFor(measure(years, airport.gates + extraGates), weights)) : undefined,
   };
 }

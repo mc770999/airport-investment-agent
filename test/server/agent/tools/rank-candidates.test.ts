@@ -21,15 +21,18 @@ const call = (id: string, input: object) => ({
 
 test('the result says why each airport has its score', async () => {
   const { summary, columns, rows, notes } = presentCandidates(await rankCandidates({}));
-  expect(summary).toBe('Highest score of the 2 airports scored in New England, out of 100: New Haven, CT (HVN) 90. Next: Boston, MA (BOS) 75.');
-  expect(columns.map(({ label }) => label)).toEqual(['Score', 'Passengers per gate', 'Growth a year', 'Seats filled', 'Last 12 months', 'Gates', 'Boarding passengers a year']);
-  expect(rows[1].cells).toEqual(['75', '180,000', '+3.2%', '80%', '+10%', '110', '19,800,000']);
+  expect(summary).toBe('Highest score of the 2 airports scored in New England, out of 100: New Haven, CT (HVN) 90. Next: Boston, MA (BOS) 75. Without the gate counts, which are estimates, the highest is New Haven, CT (HVN) 83.');
+  expect(columns.map(({ label }) => label)).toEqual([
+    'Boarding passengers a year', 'Growth a year', 'Seats filled', 'Last 12 months', 'Gates (estimate)', 'Passengers per gate (estimate)', 'Score (estimate)', 'Score without gates (estimate)',
+  ]);
+  expect(rows[1].cells).toEqual(['19,800,000', '+3.2%', '80%', '+10%', '110', '180,000', '75', '65']);
   expect(rows[1].reasons).toEqual([
-    'Score 75 = 36 + 8.1 + 16 + 15, one part for each fact below, rounded.',
-    'Passengers per gate: 180,000 a year, on 110 gates. 36 of 40 points, because 0 gives none and 200,000 or more gives all.',
-    'Growth: +3.2% a year. 8.1 of 25 points, because 0% or less gives none and +10% or more gives all.',
-    'Seats filled: 80%. 16 of 20 points, because 60% or less gives none and 85% or more gives all.',
-    'Last 12 months: +10%. 15 of 15 points, because -5% or less gives none and +10% or more gives all.',
+    'Real number. Growth: from 18,000,000 to 19,800,000 passengers a year in 3 years, +3.2% a year. 8.1 of 25 points, because 0% or less gives none and +10% or more gives all.',
+    'Real number. Seats filled: 19,800,000 passengers on 24,750,000 seats, 80%. 16 of 20 points, because 60% or less gives none and 85% or more gives all.',
+    'Real number. Last 12 months: from 18,000,000 to 19,800,000 passengers, +10%. 15 of 15 points, because -5% or less gives none and +10% or more gives all.',
+    'Estimate. Passengers per gate: 19,800,000 passengers on about 110 gates, 180,000 each. 36 of 40 points, because 0 gives none and 200,000 or more gives all.',
+    'Estimate. Score 75 = 36 + 8.1 + 16 + 15, for passengers per gate, growth, seats filled and the last 12 months, rounded.',
+    'Estimate. Without the gate count the score would be 65. The other three facts then share the 100 points.',
   ]);
   expect(rows[0].reasons.at(-1)).toBe('Check first: the gate count is only 3. With 2 more gates the score would be 79.');
   expect(JSON.stringify(notes)).toContain('Passengers per gate, 40% of the score: from 0 (no points) to 200,000 (all points).');
@@ -38,8 +41,8 @@ test('the result says why each airport has its score', async () => {
 test('with other weights both scores are shown', async () => {
   const { summary, columns, rows } = presentCandidates(await rankCandidates({ weights: { growth: 50 } }));
   expect(summary).toContain('This uses your weights: passengers per gate 26.7%, growth a year 50%, seats filled 13.3%, and last 12 months 10%. With our weights the highest is New Haven, CT (HVN), with 90.');
-  expect(columns[1].label).toBe('With our weights');
-  expect(rows[1].cells.slice(0, 2)).toEqual(['61', '75']);
+  expect(columns.at(-1)?.label).toBe('With our weights (estimate)');
+  expect([rows[1].cells[6], rows[1].cells.at(-1)]).toEqual(['61', '75']);
 });
 
 test('the AI knows our weights, and refused weights go back to it with the reason', async () => {

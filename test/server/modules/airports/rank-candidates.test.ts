@@ -41,6 +41,18 @@ test('an airport with missing months is named and not scored', async () => {
   expect(candidates.map(({ code }) => code)).not.toContain('PWM');
 });
 
+test('the real passengers and seats come with the score, and a score without the gate count', async () => {
+  const { candidates, leadersWithoutGates } = await rankCandidates({});
+  const boston = candidates.find(({ code }) => code === 'BOS');
+  expect(boston?.traffic).toEqual({ firstYear: { passengers: 18_000_000, seats: 22_500_000 }, yearBefore: { passengers: 18_000_000, seats: 22_500_000 }, thisYear: { passengers: 19_800_000, seats: 24_750_000 } });
+  expect(boston?.scoreWithoutGates).toBe(65);
+  expect(leadersWithoutGates.map(({ code }) => code)).toEqual(['HVN']);
+
+  const onlyGates = await rankCandidates({ weights: { passengersPerGate: 100 } });
+  expect(onlyGates.candidates.every(({ scoreWithoutGates }) => scoreWithoutGates === undefined)).toBe(true);
+  expect(onlyGates.leadersWithoutGates).toEqual([]);
+});
+
 test('a small gate count also gives the score with more gates', async () => {
   const [first, second] = (await rankCandidates({})).candidates;
   expect(first.scoreWithMoreGates).toBe(79);

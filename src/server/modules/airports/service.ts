@@ -14,12 +14,15 @@ export async function rankCandidates({ weights: asked }: RankCandidatesInput) {
   const weights = weightsFrom(asked);
   const byAirport = Map.groupBy(traffic, ({ airportCode }) => airportCode);
   const measured = AIRPORTS.map((airport) => ({ airport, years: yearTotals(byAirport.get(airport.code) ?? [], newestMonth, comparedYears) }));
-  const candidates = measured.flatMap(({ airport, years }) => (years ? scoreCandidate(airport, years, weights) : [])).sort((a, b) => b.score - a.score || b.passengers - a.passengers);
+  const candidates = measured.flatMap(({ airport, years }) => (years ? scoreCandidate(airport, years, weights) : [])).sort((a, b) => b.score - a.score || b.traffic.thisYear.passengers - a.traffic.thisYear.passengers);
+
+  const bestWithoutGates = Math.max(...candidates.map(({ scoreWithoutGates }) => scoreWithoutGates ?? -1));
 
   return {
     region: SCORED_REGION, candidates, weights, usesOurWeights: Object.values(asked ?? {}).every((weight) => weight === undefined), firstMonth, newestMonth,
     leaders: candidates.filter(({ score }) => candidates[0].score - score < airportSettings.score.closeBelowPoints),
     bestWithOurWeights: candidates.toSorted((a, b) => b.scoreWithOurWeights - a.scoreWithOurWeights).at(0),
-    incomplete: measured.filter(({ years }) => !years).map(({ airport }) => airport),
+    leadersWithoutGates: candidates.filter(({ scoreWithoutGates }) => scoreWithoutGates !== undefined && bestWithoutGates - scoreWithoutGates < airportSettings.score.closeBelowPoints),
+    comparedYears, incomplete: measured.filter(({ years }) => !years).map(({ airport }) => airport),
   };
 }
