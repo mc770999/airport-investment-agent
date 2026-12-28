@@ -70,8 +70,7 @@
       "removeOf": "Remove the {provider} key",
       "status": {
         "set": "Set",
-        "notSet": "Not set",
-        "site": "Provided by this site"
+        "notSet": "Not set"
       },
       "current": "{provider} key: {status}",
       "replacePlaceholder": "Paste a new {provider} key to replace it"

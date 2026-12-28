@@ -11,7 +11,6 @@ import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
 const provider = vi.hoisted(() => ({ model: undefined as unknown }));
 
 vi.mock('next/headers', async () => await import('../../../cookies'));
-vi.mock('@/server/infra/ai/server-key', () => ({ serverKey: undefined }));
 vi.mock('@/server/infra/ai/models', () => ({ createModel: () => provider.model }));
 
 const failing = (error: Error) =>
