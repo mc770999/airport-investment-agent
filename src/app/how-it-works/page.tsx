@@ -13,7 +13,10 @@ export default async function HowItWorksPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-5">
       <MethodIntro />
-      <MethodSection title={sections.score}>{rules.ok && <ScoringTable rules={rules.data} />}<MethodList items={score} /></MethodSection>
+      <MethodSection title={sections.score}>
+        {rules.ok ? <ScoringTable rules={rules.data} /> : <p role="alert" className="mb-8 text-destructive">{messages.errors[rules.code]}</p>}
+        <MethodList items={score} />
+      </MethodSection>
       <MethodSection title={sections.weights}><MethodList items={weights} /></MethodSection>
       <MethodSection title={sections.sources}><MethodSources /></MethodSection>
       <MethodSection title={sections.limits}><MethodList items={limits} /></MethodSection>
