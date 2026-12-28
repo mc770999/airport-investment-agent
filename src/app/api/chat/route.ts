@@ -1,5 +1,5 @@
 import { createAgentUIStreamResponse } from 'ai';
-import { airportAgent } from '@/lib/agent';
+import { airportAgent } from '@/server/modules/agent/public';
 
 export const maxDuration = 60;
 
