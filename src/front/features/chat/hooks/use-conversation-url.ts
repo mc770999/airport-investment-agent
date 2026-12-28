@@ -4,13 +4,14 @@ import { useConversations } from '../components/chat';
 import { conversationPath } from '../utils';
 
 export function useConversationUrl() {
-  const { chat, conversationId, openConversation, startNew } = useConversations();
+  const { chat, loaded, conversationId, openConversation, startNew } = useConversations();
   const router = useRouter();
   const urlId = useSearchParams().get('c');
   const lastUrlId = useRef<string | null>(null);
   const hasMessages = chat.messages.length > 0;
 
   useEffect(() => {
+    if (!loaded) return;
     const previousUrlId = lastUrlId.current;
     lastUrlId.current = urlId;
 
@@ -23,5 +24,7 @@ export function useConversationUrl() {
     const wentBackToEmptyChat = previousUrlId === conversationId;
     if (wentBackToEmptyChat) startNew();
     else router.replace(conversationPath(conversationId));
-  }, [urlId, conversationId, hasMessages, openConversation, startNew, router]);
+  }, [loaded, urlId, conversationId, hasMessages, openConversation, startNew, router]);
+
+  return { opening: urlId !== null && (!loaded || urlId !== conversationId) };
 }

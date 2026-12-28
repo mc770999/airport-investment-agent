@@ -3,7 +3,9 @@ import { createContext, type ReactNode, useContext } from 'react';
 import { cn } from '@/front/lib/utils';
 import { useHeroSlides } from '../hooks/use-hero-slides';
 
-const HeroContext = createContext<ReturnType<typeof useHeroSlides> | null>(null);
+type HeroState = ReturnType<typeof useHeroSlides> & { still: boolean; animated: boolean };
+
+const HeroContext = createContext<HeroState | null>(null);
 
 export function useHero() {
   const hero = useContext(HeroContext);
@@ -11,15 +13,16 @@ export function useHero() {
   return hero;
 }
 
-export function Hero({ children }: { children: ReactNode }) {
-  const hero = useHeroSlides();
+export function Hero({ still, animated, children }: { still: boolean; animated: boolean; children: ReactNode }) {
+  const slides = useHeroSlides(still);
 
   return (
-    <HeroContext.Provider value={hero}>
+    <HeroContext.Provider value={{ ...slides, still, animated }}>
       <main
         className={cn(
-          'relative isolate grid min-h-dvh grid-cols-1 transition-[grid-template-rows] duration-900 ease-[cubic-bezier(0.65,0,0.35,1)] w-full shrink-0 justify-items-center overflow-hidden bg-background px-5 py-6 text-center text-foreground',
-          hero.still ? 'h-dvh grid-rows-[1fr_auto_0fr]' : 'grid-rows-[1.5fr_auto_1fr]',
+          'relative isolate grid min-h-dvh w-full min-w-0 shrink-0 grid-cols-1 justify-items-center overflow-hidden bg-background px-5 py-6 text-center text-foreground',
+          still ? 'h-dvh grid-rows-[1fr_auto_0fr]' : 'grid-rows-[1.5fr_auto_1fr]',
+          animated && 'transition-[grid-template-rows] duration-900 ease-[cubic-bezier(0.65,0,0.35,1)]',
         )}
       >
         {children}

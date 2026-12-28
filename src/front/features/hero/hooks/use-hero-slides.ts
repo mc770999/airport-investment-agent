@@ -1,14 +1,10 @@
 import { useEffect, useState } from 'react';
 import { HERO_SLIDES, HERO_TIMING_MS } from '../constants';
 
-export function useHeroSlides() {
+export function useHeroSlides(still: boolean) {
   const [photoSlide, setPhotoSlide] = useState(0);
   const [textSlide, setTextSlide] = useState(0);
   const [textLeaving, setTextLeaving] = useState(false);
-  const [still, setStill] = useState(false);
-  const [opened, setOpened] = useState(false);
-
-  useEffect(() => setOpened(true), []);
 
   useEffect(() => {
     if (still) return;
@@ -30,5 +26,5 @@ export function useHeroSlides() {
     return () => clearTimeout(timer);
   }, [still, textLeaving, photoSlide, textSlide]);
 
-  return { photoSlide, textSlide, textLeaving, still, setStill, opened };
+  return { photoSlide, textSlide, textLeaving };
 }
