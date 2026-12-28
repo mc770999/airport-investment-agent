@@ -8,6 +8,6 @@ export type AirportDataParts = {
 };
 
 export type MessageAction = 'copy' | 'edit' | 'retry';
-export type MessageView = { time: string; actions: MessageAction[] };
+export type MessageView = { sentAt: string; actions: MessageAction[] };
 
 export type AirportMessage = AgentMessage extends UIMessage<unknown, never, infer Tools> ? UIMessage<MessageView, AirportDataParts, Tools> : never;
