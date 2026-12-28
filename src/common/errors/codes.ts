@@ -7,6 +7,7 @@ export const ERROR_CODES = {
   API_KEY_NOT_CHECKED: 'internal',
   ANSWER_FAILED: 'internal',
   NO_SPEECH_HEARD: 'validation',
+  VOICE_LIMIT: 'validation',
   TRANSCRIPTION_FAILED: 'internal',
   UNEXPECTED: 'internal',
 } as const;

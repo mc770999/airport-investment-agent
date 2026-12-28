@@ -59,3 +59,9 @@ export class TranscriptionFailedError extends AppError {
     super('TRANSCRIPTION_FAILED', options);
   }
 }
+
+export class VoiceLimitError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VOICE_LIMIT', options);
+  }
+}

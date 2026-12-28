@@ -131,6 +131,7 @@
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
     "ANSWER_FAILED": "The answer could not be completed. Try again.",
     "NO_SPEECH_HEARD": "No words were heard. Check your microphone and try again.",
+    "VOICE_LIMIT": "Too many people are using voice right now. Type your question, or try again later.",
     "TRANSCRIPTION_FAILED": "The recording could not be turned into text. Try again, or type your question."
   },
   "tools": {

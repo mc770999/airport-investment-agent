@@ -3,7 +3,7 @@ export const AI_PROVIDERS = [
     id: 'google',
     name: 'Gemini',
     models: [{ id: 'google:gemini-3.8-flash', name: 'Gemini 3.8 Flash', cost: 'lower' }, { id: 'google:gemini-4-neon', name: 'Gemini 4 Neon', cost: 'higher' }],
-    transcriptionModel: 'google:gemini-3.5-transcribe',
+    transcriptionModel: 'google:gemini-transcribe-1',
     keyPageUrl: 'https://aistudio.google.com/apikey',
     keyPattern: /AIza[\w-]{35}|AQ\.[\w.-]{20,}/,
   },

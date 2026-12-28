@@ -5,6 +5,7 @@ import type { ApiKey } from '@/common/schemas/api-key-schema';
 import type { AiSetup } from '@/common/types/ai-setup';
 import { readApiKeys } from './api-key-cookie';
 import { readModelCookie } from './model-cookie';
+import { voiceKey } from './voice-key';
 
 const text = messages.chat.apiKey.status;
 
@@ -17,7 +18,7 @@ export async function chooseKeyAndModel(ownKeys: ApiKey[]) {
 
 export async function chooseTranscription(ownKeys: ApiKey[]) {
   const chosen = await chooseKeyAndModel(ownKeys);
-  const usable = ownKeys.flatMap((key) => {
+  const usable = [...ownKeys, ...(voiceKey ? [voiceKey] : [])].flatMap((key) => {
     const modelId = AI_PROVIDERS.find(({ id }) => id === key.provider)?.transcriptionModel;
     return modelId ? [{ key, modelId }] : [];
   });
