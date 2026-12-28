@@ -16,6 +16,11 @@ test('airlines on one route are added up, and cargo planes stay apart', () => {
   ]);
 });
 
+test('an airport with a new code gets it in both directions', () => {
+  const renamed = readRoutes(fileWith('"PBI","JFK","US",2026,8,1,1028.00,10.00,900.00,1000.00', '"JFK","PBI","US",2026,8,1,1028.00,10.00,900.00,1000.00'), new Set(['DJT', 'JFK']));
+  expect(renamed.map(({ airportCode, destinationCode }) => `${airportCode} ${destinationCode}`)).toEqual(['DJT JFK', 'JFK DJT']);
+});
+
 test('every difference with the airport API is listed, and newer months are left out', () => {
   const { kept, newestApiMonth, missing, differences } = compareTraffic(routes, [{ airportCode: 'BOS', month: '2026-08-01', flights: 28, passengers: 2500, seats: 3803 }]);
   expect(newestApiMonth).toBe('2026-08-01');

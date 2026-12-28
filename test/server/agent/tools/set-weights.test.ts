@@ -1,6 +1,7 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
+import { createAgentUIStream } from 'ai';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { stateFrom } from '@/server/agent/state';
 
@@ -13,7 +14,7 @@ vi.mock('@/server/db', async () => {
 type Call = [toolName: 'setWeights' | 'rankCandidates', input: object];
 
 const usage = { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } };
-const RANK: Call = ['rankCandidates', {}];
+const RANK: Call = ['rankCandidates', { region: 'New England' }];
 
 async function answer(messages: AirportMessage[], ...steps: Call[][]) {
   let step = 0;
@@ -75,4 +76,13 @@ test('refused weights change nothing, and the AI gets the reason', async () => {
   const { bostonScores, prompts } = await answer([], [['setWeights', { growth: 60, seatsFilled: 60 }]], [RANK]);
   expect(prompts[1]).toContain('they cannot add up to more than 100');
   expect(bostonScores).toEqual(['75']);
+});
+
+test('a conversation saved before the tool had a region can still continue', async () => {
+  const { outputs } = await answer([], [RANK]);
+  const question = { id: 'q', role: 'user', parts: [{ type: 'text', text: 'And now?' }] } as AirportMessage;
+  const old = { id: 'a', role: 'assistant', parts: [{ type: 'tool-rankCandidates', toolCallId: 'r', state: 'output-available', input: {}, output: outputs[0] }] } as unknown as AirportMessage;
+  const model = new MockLanguageModelV4({ doStream: { stream: convertArrayToReadableStream([]) } });
+  for await (const _ of await createAgentUIStream({ agent: await createAirportAgent(model, stateFrom([])), uiMessages: [question, old, question] })) continue;
+  expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain('Boston, MA (BOS) 75');
 });

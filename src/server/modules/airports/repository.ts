@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, sql } from 'drizzle-orm';
 import { TrafficApiFailedError } from '@/common/errors/errors';
 import { db, withLoader } from '@/server/db';
 import { airportSettings } from './config';
@@ -10,13 +10,13 @@ const TRAFFIC_API = 'https://data.bts.gov/resource/r495-tyji.json';
 
 type ApiRow = { origin_airport_code: string; reporting_month: string; total_passengers: string; total_seats: string };
 
-export const findAirports = (region: string): Promise<Airport[]> =>
+export const findAirports = (region?: string): Promise<Airport[]> =>
   db.select({ code: airports.code, city: airports.city, gates: airportGates.gates }).from(airports)
     .innerJoin(states, eq(states.code, airports.stateCode)).innerJoin(airportGates, eq(airportGates.airportId, airports.id))
-    .where(and(eq(states.region, region), eq(airports.closed, false))).orderBy(airports.code);
+    .where(and(region ? eq(states.region, region) : isNotNull(states.region), eq(airports.closed, false))).orderBy(airports.code);
 
-export const findTraffic = (years: number): Promise<TrafficMonth[]> =>
-  db.select().from(airportTraffic).where(gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`));
+export const findTraffic = (codes: string[], years: number): Promise<TrafficMonth[]> =>
+  db.select().from(airportTraffic).where(and(inArray(airportTraffic.airportCode, codes), gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`)));
 
 export async function fetchTraffic(codes: string[], firstYear: number): Promise<TrafficMonth[]> {
   const { maxRows, maxAttempts, waitMs, requestTimeoutMs } = airportSettings.trafficApi;
@@ -40,5 +40,10 @@ export async function fetchTraffic(codes: string[], firstYear: number): Promise<
 
 export const saveTraffic = (rows: TrafficMonth[]) =>
   withLoader((loader) =>
-    loader.insert(airportTraffic).values(rows).onConflictDoUpdate({ target: [airportTraffic.airportCode, airportTraffic.month], set: { passengers: sql`excluded.passengers`, seats: sql`excluded.seats` } }),
+    loader.transaction(async (save) => {
+      for (let start = 0; start < rows.length; start += airportSettings.traffic.rowsPerInsert) {
+        await save.insert(airportTraffic).values(rows.slice(start, start + airportSettings.traffic.rowsPerInsert))
+          .onConflictDoUpdate({ target: [airportTraffic.airportCode, airportTraffic.month], set: { passengers: sql`excluded.passengers`, seats: sql`excluded.seats` } });
+      }
+    }),
   );

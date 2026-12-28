@@ -6,6 +6,7 @@ const ROUTES = {
   columns: ['ORIGIN', 'DEST', 'DEST_COUNTRY', 'YEAR', 'MONTH', 'AIRCRAFT_CONFIG', 'DISTANCE', 'DEPARTURES_PERFORMED', 'PASSENGERS', 'SEATS'],
 };
 const CARGO_PLANE = '2';
+const NEW_CODES: Record<string, string> = { PBI: 'DJT' };
 
 export type RouteMonth = { airportCode: string; destinationCode: string; month: string; cargo: boolean; miles: number; international: boolean; flights: number; passengers: number; seats: number };
 
@@ -18,14 +19,16 @@ export function readRoutes(csv: string, airports: Set<string>): RouteMonth[] {
 
   for (const line of lines) {
     const text = (column: string) => line[place[column]];
+    const airport = (column: string) => NEW_CODES[text(column)] ?? text(column);
+    const [airportCode, destinationCode] = [airport('ORIGIN'), airport('DEST')];
     const flights = Number(text('DEPARTURES_PERFORMED'));
-    if (!airports.has(text('ORIGIN')) || flights === 0) continue;
+    if (!airports.has(airportCode) || flights === 0) continue;
 
     const month = `${text('YEAR')}-${text('MONTH').padStart(2, '0')}-01`;
     const cargo = text('AIRCRAFT_CONFIG') === CARGO_PLANE;
-    const key = [text('ORIGIN'), text('DEST'), month, cargo].join();
+    const key = [airportCode, destinationCode, month, cargo].join();
     const route = routes.get(key) ?? {
-      airportCode: text('ORIGIN'), destinationCode: text('DEST'), month, cargo, miles: 0, international: text('DEST_COUNTRY') !== 'US', flights: 0, passengers: 0, seats: 0,
+      airportCode, destinationCode, month, cargo, miles: 0, international: text('DEST_COUNTRY') !== 'US', flights: 0, passengers: 0, seats: 0,
     };
     route.miles = Math.max(route.miles, Number(text('DISTANCE')));
     route.flights += flights;

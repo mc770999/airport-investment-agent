@@ -2,18 +2,18 @@ import { q1Expansion, flightRoutes } from '../src/server/modules/airports/tables
 import { fetchAirportMonths } from './lib/airport-api.ts';
 import { compareTraffic } from './lib/compare-traffic.ts';
 import { loadSettings } from './lib/config.ts';
-import { connectLoader, findScoredCodes, inParts } from './lib/database.ts';
+import { connectLoader, findCodesWithGates, inParts } from './lib/database.ts';
 import { downloadRouteFile, readRoutes, type RouteMonth } from './lib/route-file.ts';
 
-const { loadedYears, otherAirports } = loadSettings.traffic;
+const { loadedYears } = loadSettings.traffic;
 const db = connectLoader();
-const airports = new Set<string>([...(await findScoredCodes(db)), ...otherAirports]);
+const airports = new Set(await findCodesWithGates(db));
 const firstYear = new Date().getFullYear() - loadedYears + 1;
 
 const airportMonths = await fetchAirportMonths(airports, firstYear);
-const routes: RouteMonth[] = [];
+let routes: RouteMonth[] = [];
 for (let year = firstYear; year < firstYear + loadedYears; year++) {
-  routes.push(...readRoutes(await downloadRouteFile(year), airports));
+  routes = routes.concat(readRoutes(await downloadRouteFile(year), airports));
   console.log(`${year}: route file received`);
 }
 

@@ -16,7 +16,7 @@ vi.mock('@/server/db', async () => {
 });
 
 const apiRow = (code: string, month: string) => ({ origin_airport_code: code, reporting_month: `${month}T00:00:00.000`, total_passengers: '70', total_seats: '100' });
-const months = ['BOS', 'BDL', 'PVD', 'PWM', 'HVN', 'BTV', 'MHT', 'BGR', 'ORH', 'PQI', 'AUG'].flatMap((code) => [apiRow(code, '2026-08-01'), apiRow(code, '2026-09-01')]);
+const months = ['BOS', 'BDL', 'PVD', 'PWM', 'HVN', 'BTV', 'MHT', 'BGR', 'ORH', 'PQI', 'AUG', 'JFK'].flatMap((code) => [apiRow(code, '2026-08-01'), apiRow(code, '2026-09-01')]);
 const callWith = (authorization?: string) => GET(new Request('https://example.com/api/cron/load-traffic', { headers: authorization ? { authorization } : {} }));
 const saved = () => db.select().from(airportTraffic).where(eq(airportTraffic.airportCode, 'BOS')).orderBy(airportTraffic.month);
 const api = vi.fn();
@@ -39,12 +39,12 @@ test('only a request with the secret can start the load', async () => {
   expect(api).not.toHaveBeenCalled();
 });
 
-test('nothing is saved when an airport does not have the newest month', async () => {
-  api.mockResolvedValue(Response.json(months.slice(0, -1)));
+test('nothing is saved when too many airports do not have the newest month', async () => {
+  api.mockResolvedValue(Response.json(months.filter(({ origin_airport_code: code, reporting_month: month }) => !(['PQI', 'AUG'].includes(code) && month.startsWith('2026-09')))));
   const answer = await callWith('Bearer a-secret-for-tests');
   expect(answer.status).toBe(500);
   expect(await answer.json()).toMatchObject({ code: 'NEWEST_MONTH_MISSING' });
-  expect(console.error).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ cause: ['AUG'] }));
+  expect(console.error).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ cause: ['AUG', 'PQI'] }));
   expect(await saved()).toEqual([{ airportCode: 'BOS', month: '2026-08-01', passengers: 5, seats: 10 }]);
 });
 
@@ -66,8 +66,13 @@ test.each([['refuses', () => Promise.resolve(new Response('', { status: 503 })),
 test('new months are added and changed months are corrected', async () => {
   api.mockResolvedValue(Response.json(months));
   const answer = await callWith('Bearer a-secret-for-tests');
-  expect(await answer.json()).toEqual({ ok: true, data: { months: 22, airports: 11, newestMonth: '2026-09-01' } });
+  expect(await answer.json()).toEqual({ ok: true, data: { months: 24, airports: 12, newestMonth: '2026-09-01', withoutNewestMonth: [] } });
   expect(await saved()).toEqual([{ airportCode: 'BOS', month: '2026-08-01', passengers: 70, seats: 100 }, { airportCode: 'BOS', month: '2026-09-01', passengers: 70, seats: 100 }]);
+});
+
+test('one airport without the newest month is named, and the others are saved', async () => {
+  api.mockResolvedValue(Response.json(months.filter(({ origin_airport_code: code, reporting_month: month }) => !(code === 'AUG' && month.startsWith('2026-09')))));
+  expect(await (await callWith('Bearer a-secret-for-tests')).json()).toMatchObject({ ok: true, data: { months: 23, withoutNewestMonth: ['AUG'] } });
 });
 
 test('the schedule points to an address that exists', () => {

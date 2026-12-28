@@ -10,7 +10,7 @@ vi.mock('@/server/db', async () => {
 });
 
 const failure = { ok: false, code: 'AIRPORT_DATA_MISSING', canRetry: true };
-const rank = () => rankCandidates(undefined);
+const rank = () => rankCandidates({ region: 'New England' });
 
 test('missing airports or traffic have their own error, with a text for the user', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});

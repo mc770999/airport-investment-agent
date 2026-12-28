@@ -4,7 +4,7 @@ A chat that helps analysts find US airports where modernization is most likely t
 added flight and passenger capacity. In the app it is called Airport Advisor.
 
 **Status:** it answers question 1, "Which airports in New England are strong candidates for terminal
-expansion?". Code calculates the score, and the AI explains it. Users can choose their own weights. How it
+expansion?", and the same question for any other US region. Code calculates the score, and the AI explains it. Users can choose their own weights. How it
 works: [docs/question-1.md](docs/question-1.md). The other questions are not connected yet.
 
 Built with Next.js, TypeScript, the Vercel AI SDK, Postgres and Drizzle.
