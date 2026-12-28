@@ -1,3 +1,4 @@
+import messages from '@/common/messages/en.json';
 import { CHECKS, RESULTS } from '../constants';
 
 export function MethodChecks() {
@@ -8,7 +9,7 @@ export function MethodChecks() {
           <li key={name}>
             <h3 className="text-3xl leading-tight">{name}</h3>
             <p className="mt-1">{question}</p>
-            <p className="mt-3 text-muted-foreground">Passes if: {passes}</p>
+            <p className="mt-3 text-muted-foreground">{messages.method.passesIf} {passes}</p>
           </li>
         ))}
       </ul>

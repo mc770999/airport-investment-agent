@@ -1,18 +1,21 @@
 import type { Metadata } from 'next';
+import messages from '@/common/messages/en.json';
 import { ExampleQuestions } from '@/front/features/chat/public';
-import { ASSUMPTIONS, LIMITS, MethodChecks, MethodIntro, MethodList, MethodSection, MethodSources } from '@/front/features/method/public';
+import { MethodChecks, MethodIntro, MethodList, MethodSection, MethodSources } from '@/front/features/method/public';
 
-export const metadata: Metadata = { title: 'How it works' };
+const { title, sections, assumptions, limits } = messages.method;
+
+export const metadata: Metadata = { title };
 
 export default function HowItWorksPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-5">
       <MethodIntro />
-      <MethodSection title="What you can ask"><ExampleQuestions /></MethodSection>
-      <MethodSection title="Three checks for an expansion"><MethodChecks /></MethodSection>
-      <MethodSection title="Where the data comes from"><MethodSources /></MethodSection>
-      <MethodSection title="What it assumes"><MethodList items={ASSUMPTIONS} /></MethodSection>
-      <MethodSection title="What it cannot tell you"><MethodList items={LIMITS} /></MethodSection>
+      <MethodSection title={sections.questions}><ExampleQuestions /></MethodSection>
+      <MethodSection title={sections.checks}><MethodChecks /></MethodSection>
+      <MethodSection title={sections.sources}><MethodSources /></MethodSection>
+      <MethodSection title={sections.assumptions}><MethodList items={assumptions} /></MethodSection>
+      <MethodSection title={sections.limits}><MethodList items={limits} /></MethodSection>
     </main>
   );
 }
