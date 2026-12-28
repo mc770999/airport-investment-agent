@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { weightsSchema } from './weights-schema';
 
-const toolResultSchema = z.object({
+export const tableResultSchema = z.object({
+  kind: z.literal('table'),
   title: z.string(),
   summary: z.string(),
   rowLabel: z.string().optional(),
@@ -9,4 +11,10 @@ const toolResultSchema = z.object({
   notes: z.array(z.object({ title: z.string(), items: z.array(z.string()) })),
 });
 
-export type ToolResult = z.infer<typeof toolResultSchema>;
+export const choicesResultSchema = z.object({ kind: z.literal('choices'), title: z.string(), choices: z.array(z.string()), openChoice: z.string().optional() });
+
+export const weightsResultSchema = z.object({
+  kind: z.literal('weights'),
+  weights: weightsSchema,
+  text: z.string(),
+});

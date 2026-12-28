@@ -3,9 +3,9 @@
 A chat that helps analysts find US airports where modernization is most likely to pay off through
 added flight and passenger capacity. In the app it is called Airport Advisor.
 
-**Status:** the base is ready: chat, API keys, saved and shared conversations, pages and checks. The
-agent has no calculations yet, so it says it cannot give airport figures. The airport data and the
-questions come next, in `src/server/agent/tools` and a new `airports` module.
+**Status:** it answers question 1, "Which airports in New England are strong candidates for terminal
+expansion?", and the same question for any other US region. Code calculates the score, and the AI explains it. Users can choose their own weights. How it
+works: [docs/question-1.md](docs/question-1.md). The other questions are not connected yet.
 
 Built with Next.js, TypeScript, the Vercel AI SDK, Postgres and Drizzle.
 
@@ -20,16 +20,29 @@ cp .env.example .env.local
 
 | Variable | Needed | Used for |
 |---|---|---|
-| `DATABASE_URL` | Yes | Saved conversations, as the `airport_app` user |
+| `DATABASE_URL` | Yes | Saved conversations and airport traffic, as the `airport_app` user |
+| `DATABASE_LOADER_URL` | To load data | Writing the airport data, as the `airport_loader` user |
 
 The site has no AI key of its own. The chat asks each person for a Gemini, OpenAI or Anthropic key.
 
 With a database admin user, run the files in `src/server/db/migrations` in number order, once each.
-They create the `airport_app` role without a login, so give it one and put its address in `.env.local`:
+They create two roles without a login, so give each one a login and put their addresses in `.env.local`:
 
 ```sql
 alter role airport_app login password '<password>';
+alter role airport_loader login password '<another password>';
 ```
+
+Then load the airports, their gates and the traffic, in this order. Run the last one again each month for new data:
+
+```bash
+npm run load:airports
+npm run load:gates
+npm run load:traffic
+```
+
+`npm run load:routes` loads the traffic of each route, for the next questions. The app does not use it yet. See
+[Flight routes](docs/flight-routes.md).
 
 ```bash
 npm run dev     # development, http://localhost:3000
@@ -53,12 +66,12 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/app` | Pages and API routes |
 | `src/front` | Components and features of the pages |
 | `src/server/agent` | The agent, its instructions and the list of its tools |
-| `src/server/modules` | Business modules. Now only `conversations` |
+| `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
 | `src/server/infra` | AI providers, API keys, cookies |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
-| `scripts` | The boundary check |
+| `scripts` | Loading the traffic, and the boundary check |
 | `test` | All tests, in the same folders as the code they test |
-| `docs` | Research notes from before the build |
+| `docs` | [Question 1](docs/question-1.md), and research notes from before the build |
 
 Photo credits: [src/front/photos/CREDITS.md](src/front/photos/CREDITS.md).

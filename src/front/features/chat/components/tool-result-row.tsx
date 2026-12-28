@@ -2,7 +2,7 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import messages from '@/common/messages/en.json';
-import type { ToolResult } from '@/common/schemas/tool-result-schema';
+import type { TableResult } from '@/common/types/tool-result';
 import { Badge } from '@/front/components/ui/badge';
 import { Button } from '@/front/components/ui/button';
 import { TableCell, TableHead, TableRow } from '@/front/components/ui/table';
@@ -10,7 +10,7 @@ import { cn } from '@/front/lib/utils';
 
 const TAG_VARIANTS = { good: 'default', neutral: 'secondary', weak: 'outline' } as const;
 
-export function ToolResultRow({ row: { name, tag, cells, reasons }, columns }: { row: ToolResult['rows'][number]; columns: ToolResult['columns'] }) {
+export function ToolResultRow({ row: { name, tag, cells, reasons }, columns }: { row: TableResult['rows'][number]; columns: TableResult['columns'] }) {
   const [open, setOpen] = useState(false);
   const reasonsId = useId();
 

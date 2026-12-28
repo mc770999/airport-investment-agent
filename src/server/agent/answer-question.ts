@@ -4,7 +4,7 @@ import { after } from 'next/server';
 import { AI_PROVIDERS } from '@/common/data/ai-providers';
 import { failureOf, readFailure } from '@/common/errors/action-result';
 import { AnswerFailedError, ApiKeyLimitError, ApiKeyNeededError } from '@/common/errors/errors';
-import type { AskedQuestion } from '@/common/schemas/question-schema';
+import type { AskedQuestion } from '@/common/types/question';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { chooseKeyAndModel } from '../infra/ai/ai-setup';
 import { readApiKeys } from '../infra/ai/api-key-cookie';
@@ -14,6 +14,7 @@ import { ensureVisitorId } from '../infra/visitor-cookie';
 import { prepareQuestion, saveAnswer } from '../modules/conversations/public';
 import { createAirportAgent } from './airport-agent';
 import { describeHiddenParts } from './hidden-parts';
+import { stateFrom } from './state';
 
 function toAppError(cause: unknown) {
   if (isKeyRefused(cause)) return new ApiKeyNeededError({ cause });
@@ -23,7 +24,7 @@ function toAppError(cause: unknown) {
 
 const askAgent = async (model: LanguageModel, messages: AirportMessage[], signal: AbortSignal) =>
   createAgentUIStream({
-    agent: await createAirportAgent(model),
+    agent: await createAirportAgent(model, stateFrom(messages)),
     uiMessages: describeHiddenParts(messages),
     abortSignal: signal,
     onError: (error) => JSON.stringify(failureOf(toAppError(error))),

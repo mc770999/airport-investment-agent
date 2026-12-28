@@ -2,7 +2,7 @@ import 'server-only';
 import { generateText } from 'ai';
 import { defaultModel, providerOfKey } from '@/common/data/ai-providers';
 import { ApiKeyLimitError, ApiKeyNotCheckedError, ApiKeyNotValidError } from '@/common/errors/errors';
-import type { ApiKey } from '@/common/schemas/api-key-schema';
+import type { ApiKey } from '@/common/types/api-key';
 import { aiSettings } from './config';
 import { isKeyRefused, isLimitReached } from './api-key-errors';
 import { createModel } from './models';

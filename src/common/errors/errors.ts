@@ -47,3 +47,15 @@ export class AnswerFailedError extends AppError {
     super('ANSWER_FAILED', options);
   }
 }
+
+export class AirportDataMissingError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('AIRPORT_DATA_MISSING', options);
+  }
+}
+
+export class InvalidResultError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('INVALID_RESULT', options);
+  }
+}

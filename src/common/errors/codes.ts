@@ -6,6 +6,8 @@ export const ERROR_CODES = {
   API_KEY_LIMIT: 'validation',
   API_KEY_NOT_CHECKED: 'internal',
   ANSWER_FAILED: 'internal',
+  AIRPORT_DATA_MISSING: 'internal',
+  INVALID_RESULT: 'internal',
   UNEXPECTED: 'internal',
 } as const;
 
