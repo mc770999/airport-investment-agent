@@ -4,7 +4,9 @@ import { presentAirports } from '@/server/agent/tools/present-airports';
 import { presentCandidates } from '@/server/agent/tools/present-candidates';
 import { presentCongestion } from '@/server/agent/tools/present-congestion';
 import { presentLongHaul } from '@/server/agent/tools/present-long-haul';
+import { presentTraffic } from '@/server/agent/tools/present-traffic';
 import { presentUnmetDemand } from '@/server/agent/tools/present-unmet-demand';
+import { extraFlightsPerDay, leadersOf, rangeShares, withShares } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', () => ({ db: {} }));
 
@@ -19,45 +21,72 @@ test('airports found are counted in words', () => {
   expect(presentAirports(found(60, 2)).summary).toBe('60 airports found for CA. The first 2 are shown, ordered by city.');
 });
 
-const candidate = (code: string, verdict: Candidate['verdict'], given: Partial<Candidate> = {}): Candidate => ({
-  code, name: code, city: `${code} City, MA`, region: 'New England', sizeGroup: 'small', passengers: 1_234_567, addedPassengers: 100_000, growth: 3, recentChange: 1.25, seatsFilled: 70,
-  normal: { growth: 2, recentChange: 0, seatsFilled: 75 }, verdict, closeCall: false, checks: { demand: 'fail', gates: 'noData', finances: 'noData' }, ...given,
+const candidate = (code: string, score: number, given: Partial<Candidate> = {}): Candidate => ({
+  code, city: `${code} City, MA`, region: 'New England', passengers: 1_234_567, gates: 12, growth: 3, yearlyChanges: [4, -2, 1.25], seatsFilled: 70, passengersPerGate: 102_880.6,
+  places: { growth: 100, seatsFilled: 50, passengersPerGate: 0 }, score, scoreWithoutGates: 75, comparedWith: 10, ...given,
 });
-const ranking = (candidates: Candidate[], given: Partial<Parameters<typeof presentCandidates>[0]> = {}): Parameters<typeof presentCandidates>[0] => ({
-  candidates, total: candidates.length, dataUntil: '2026-08-31', minPassengers: 250_000, rankBy: 'addedPassengers', unclear: [], notFound: [], unjudged: [], tooSmall: [], ...given,
-});
-
-test('the candidates summary says who is strong and who is possible', () => {
-  const summary = (candidates: Candidate[]) => presentCandidates(ranking(candidates)).summary;
-  expect(summary([candidate('AAA', 'strong'), candidate('BBB', 'weak')])).toBe('Strong: AAA City, MA (AAA).');
-  expect(summary([candidate('AAA', 'strong'), candidate('BBB', 'possible')])).toBe('Strong: AAA City, MA (AAA). Possible: BBB City, MA (BBB).');
-  expect(summary([candidate('AAA', 'possible')])).toBe('No airport is a strong candidate yet, because none passes all three checks. Possible: AAA City, MA (AAA).');
-  expect(summary([candidate('AAA', 'weak')])).toBe('No airport is a strong candidate yet, because none passes all three checks. None of them shows clear demand.');
-  expect(presentCandidates(ranking([candidate('AAA', 'strong')], { total: 20 })).summary).toBe('Strong: AAA City, MA (AAA). The first 1 of 20 airports are shown.');
+type Ranking = Parameters<typeof presentCandidates>[0];
+const ranking = (candidates: Candidate[], leading: number, given: Partial<Ranking> = {}): Ranking => ({
+  candidates, total: candidates.length, dataUntil: '2026-08-31', growth: { years: 3, yearEnds: ['2023-08-31'] }, minPassengers: 0, rankBy: 'score', region: 'New England',
+  leaders: candidates.slice(0, leading), next: candidates.slice(leading).filter(({ score }, _, [first]) => score === first.score), leadersWithoutGates: candidates.slice(0, 1), unclear: [], notFound: [], unscored: [], moreUnscored: 0, tooSmall: [], ...given,
 });
 
-test('airports that were not judged are named', () => {
-  const given = { unjudged: [{ code: 'NOF', city: 'Nofore, CA', reason: 'noForecast' as const }, { code: 'NEW', city: 'Newtown, CA', reason: 'noHistory' as const }], tooSmall: ['Tiny'], notFound: ['Atlantis'] };
-  const sentences = [
-    'Nofore, CA (NOF): no FAA forecast for 2025 to 2035, so it was not judged.',
-    'Newtown, CA (NEW): passenger or seat data for the last two years is missing, so it was not judged.',
-  ];
-  const tooSmall = 'Tiny: fewer than 250,000 boarding passengers a year, so it was not judged.';
+test('the candidates summary names the best score, or all that are about equal', () => {
+  const three = [candidate('AAA', 80), candidate('BBB', 77), candidate('CCC', 60)];
+  expect(presentCandidates(ranking(three, 1)).summary).toBe('AAA City, MA (AAA) has the highest score of the 3 airports scored in New England: 80 out of 100. Next is BBB City, MA (BBB), with 77.');
+  expect(presentCandidates(ranking(three, 2)).summary).toBe('AAA City, MA (AAA) and BBB City, MA (BBB) have the highest scores of the 3 airports scored in New England, and are about equal: 80 and 77 out of 100. Next is CCC City, MA (CCC), with 60.');
+  expect(presentCandidates(ranking([...three, candidate('DDD', 60)], 2)).summary).toMatch(/Next are CCC City, MA \(CCC\) and DDD City, MA \(DDD\), with 60 each\.$/);
+  expect(presentCandidates(ranking(three, 3, { total: 20 })).summary).toContain('The first 3 of 20 airports are shown.');
+  expect(presentCandidates(ranking([three[0], candidate('DDD', 50, { region: 'Pacific' })], 1, { region: undefined })).summary).toBe('AAA City, MA (AAA) scores 80 out of 100 in New England. DDD City, MA (DDD) scores 50 out of 100 in Pacific.');
+  expect(presentCandidates(ranking([], 0)).summary).toBe('No airport in our data matches this question.');
+});
+
+test('airports without a score are named, and missing gate data is never called no gates', () => {
+  const given: Partial<Ranking> = { unscored: [{ code: 'PSM', city: 'Portsmouth, NH', reason: 'noGates' }], moreUnscored: 70, tooSmall: ['Tiny'], notFound: ['Atlantis'], minPassengers: 100_000 };
+  const noGates = 'Portsmouth, NH (PSM): we have no gate data for it, so it has no score. It may still have gates.';
+  const tooSmall = 'Tiny: fewer than 100,000 boarding passengers a year, so it is not shown.';
   const notFound = 'Atlantis: no US airport with airline flights found under this name.';
-  expect(presentCandidates(ranking([], given)).summary).toBe([...sentences, tooSmall, notFound].join(' '));
-  expect(presentCandidates(ranking([candidate('AAA', 'weak')], given)).notes[0].items.slice(0, 4)).toEqual([notFound, ...sentences, tooSmall]);
-  expect(presentCandidates(ranking([])).summary).toBe('No airport in our data matches this question.');
+  expect(presentCandidates(ranking([], 0, given)).summary).toBe([noGates, tooSmall, notFound].join(' '));
+  const items = presentCandidates(ranking([candidate('AAA', 80), candidate('BBB', 60)], 1, given)).notes[0].items;
+  expect(items.slice(0, 2)).toEqual([notFound, noGates]);
+  expect(items[2]).toMatch(/^70 more airports/);
+  expect(items[4]).toContain('Without them, the highest scores would be: AAA City, MA (AAA).');
 });
 
-test('a candidate row says above or not above, and keeps finances as missing', () => {
-  const [row] = presentCandidates(ranking([candidate('AAA', 'weak', { closeCall: true, gateUse: { gates: 24, daytimePlanes: 5 } })])).rows;
-  expect(row.cells).toEqual(['1,234,567', '100,000', '3.00%', '+1.3%', '70.0%', 'Fail', 'No data', 'No data']);
+test('a candidate row gives its figures and the reasons for its score', () => {
+  const [row] = presentCandidates(ranking([candidate('AAA', 50)], 1)).rows;
+  expect(row.cells).toEqual(['50', '3.0%', '70.0%', '102,881', '12', '1,234,567', '+1.3%']);
   expect(row.reasons).toEqual([
-    'Growth of 3.00% a year is above the 2.00% normal for its size, and 70.0% of seats filled is not above the normal 75.0%.',
-    'In the daytime, planes on short stops fill up to 5 of 24 gates.',
-    'Finances have not been checked.',
-    'This is close to the cutoff, so a small data update could change it.',
+    'Score 50: the average of its three places among the 10 other airports scored in New England.',
+    'Boarding passengers grew by 3.0% a year over the last 3 years, with recent years counting more, faster than at 100% of them. Year by year, oldest first: +4.0%, -2.0%, and +1.3%.',
+    '70.0% of seats are filled, more than at 50% of them.',
+    '102,881 passengers a year board per gate, on 12 gates, more than at 0% of them.',
   ]);
+});
+
+test('few gates and a fall last year are said as things to check', () => {
+  const reasons = (given: Partial<Candidate>) => presentCandidates(ranking([candidate('AAA', 50, given)], 1)).rows[0].reasons.slice(4);
+  expect(reasons({ gates: 5, yearlyChanges: [3, -1.9] })).toEqual(['Check first: with a gate count of only 5, one gate more or less changes this result a lot.', 'Check first: passengers fell 1.9% in the last 12 months.']);
+  expect(reasons({ gates: 6 })).toEqual([]);
+});
+
+type Traffic = Parameters<typeof presentTraffic>[0];
+const inYear = (year: number, lastMonth: number) => ({ year, firstMonth: `${year}-01-01`, lastMonth: `${year}-${String(lastMonth).padStart(2, '0')}-01`, departures: 1000, passengers: 80_000, seats: 100_000, internationalPassengers: 5000, filled: 80 });
+const lookedUp = (given: Partial<Traffic> = {}): Traffic => ({ airports: [{ code: 'BOS', city: 'Boston, MA', years: [inYear(2025, 12), inYear(2026, 8)] }], savedUntil: '2026-08-31', live: 'nothingNew', unclear: [], notFound: [], ...given });
+
+test('traffic is shown by year, and a part year says which months it covers', () => {
+  const result = presentTraffic(lookedUp());
+  expect(result.summary).toBe('Boston, MA (BOS): 80,000 boarding passengers in January 2026 to August 2026.');
+  expect(result.rows.map(({ name }) => name)).toEqual(['2025', 'January 2026 to August 2026']);
+  expect(result.rows[0].cells).toEqual(['80,000', '5,000', '100,000', '80.0%', '1,000']);
+});
+
+test('the traffic answer says whether the public API was asked and what it gave', () => {
+  const note = (live: Traffic['live']) => presentTraffic(lookedUp({ live })).notes[0].items[1];
+  expect(note('added')).toBe('Saved data goes up to August 2026. Newer months were read from the public API within the last hour.');
+  expect(note('nothingNew')).toBe('We checked the public API within the last hour, and it has no newer months than August 2026.');
+  expect(note('noAnswer')).toBe('The public API did not answer, so this shows saved data up to August 2026.');
+  expect(note('notNeeded')).toBe('These years are complete in our saved data.');
 });
 
 type Comparison = Parameters<typeof presentCongestion>[0];
@@ -65,7 +94,17 @@ const congested = (code: string, score: number) => ({
   code, city: code, score, level: 'medium' as const, extraTaxi: 4, lateShare: 20, airTrafficDelay: 2.5, coverage: 60, places: { extraTaxi: 50, lateShare: 60, airTrafficDelay: 70 },
 });
 const comparison = (scores: number[], given: Partial<Comparison> = {}): Comparison => ({
-  airports: scores.map((score, i) => congested(['AAA', 'BBB', 'CCC', 'DDD'][i], score)), comparedWith: 300, dataUntil: '2026-08-31', unclear: [], notFound: [], noDelayData: [], notCompared: [], ...given,
+  airports: scores.map((score, i) => congested(['AAA', 'BBB', 'CCC', 'DDD'][i], score)), leaders: leadersOf(scores.map((score, i) => congested(['AAA', 'BBB', 'CCC', 'DDD'][i], score)), ({ score }) => score), comparedWith: 300, dataUntil: '2026-08-31', unclear: [], notFound: [], noDelayData: [], notCompared: [], ...given,
+});
+
+test('a runway closure is said next to the congestion score and in the unmet demand reasons', () => {
+  const limit = { from: '2026-03-30', until: '2026-09-29' };
+  const closed = 'A runway at AAA (AAA) was closed for repaving from March 30, 2026 to September 29, 2026, and the FAA limited arrivals.';
+  const airport = { ...congested('AAA', 60), limit };
+  expect(presentCongestion(comparison([], { airports: [airport] })).rows[0].reasons[1]).toContain(closed);
+  const { estimate, ...given } = unmet(85, 73_000, 219_000);
+  if (!estimate) throw new Error('no estimate');
+  expect(JSON.stringify(presentUnmetDemand({ ...given, cannotEstimate: undefined, estimate: { ...estimate, congestion: airport } }).notes[0])).toContain(closed);
 });
 
 test('the congestion summary never ranks tied airports', () => {
@@ -85,12 +124,12 @@ test('airports without a score are explained', () => {
   expect(result.summary).toBe('TIN: not enough delay data to measure it. Alpha, CA (AAA): no other airport has enough delay data to compare it with, so it has no score.');
   expect(result.rows).toEqual([]);
   expect(presentCongestion(comparison([60])).rows[0].reasons).toEqual([
-    'Score 60. Planes queue 4.0 min before takeoff, more than at 50% of the other airports. 20.0% of flights leave 15 or more minutes late, more than at 60%. Air traffic control delays an arriving flight by 2.5 min on average, more than at 70%. The figures cover 60% of flights.',
+    'Score 60. Planes queue 4.0 min before takeoff, more than at 50% of the other airports. 20.0% of flights leave 15 or more minutes late, more than at 60%. System delays, meaning ordinary bad weather, airport operations, heavy traffic and air traffic control, hold up an arriving flight by 2.5 min on average, more than at 70%. The figures cover 60% of flights.',
   ]);
 });
 
 type LongHaul = Parameters<typeof presentLongHaul>[0];
-const flights = (all: number, longHaul: number) => ({ flights: all, longHaul, ifShorter: longHaul, ifLonger: 0 });
+const flights = (all: number, longHaul: number) => withShares({ flights: all, longHaul, ifShorter: longHaul, ifLonger: 0 });
 const longHaul = (passenger: ReturnType<typeof flights>, cargo: ReturnType<typeof flights>): LongHaul => ({
   airports: [{ code: 'ANC', city: 'Anchorage, AK', passenger, cargo, all: flights(passenger.flights + cargo.flights, passenger.longHaul + cargo.longHaul), routes: [] }],
   miles: 3000, otherMiles: { shorter: 2500, longer: 3500 }, dataUntil: '2026-08-31', unclear: [], notFound: [],
@@ -113,7 +152,7 @@ type Unmet = Parameters<typeof presentUnmetDemand>[0];
 const unmet = (filled: number, low: number, high: number): Unmet => ({
   unclear: [], notFound: [],
   estimate: {
-    code: 'SFO', city: 'San Francisco, CA', dataUntil: '2026-08-31', filled, passengers: 1_000_000, departures: 100_000, turnedAway: { low, high },
+    code: 'SFO', city: 'San Francisco, CA', dataUntil: '2026-08-31', filled, passengers: 1_000_000, departures: 100_000, turnedAway: { low, high }, shares: rangeShares({ low, high }, 1_000_000), extraFlights: extraFlightsPerDay({ low, high }, 1_000_000, 100_000), shownRoutesShare: 50,
     routes: [{ code: 'LAX', city: 'Los Angeles, CA', passengers: 9000, seats: 10_000, departures: 60, filled: 90, turnedAway: { low: low / 2, high: high / 2 } }], routeCount: 4,
     nearby: [], congestion: undefined, future: undefined,
   },
@@ -121,9 +160,9 @@ const unmet = (filled: number, low: number, high: number): Unmet => ({
 
 test('unmet demand gives its shares of passengers and its flights per day', () => {
   expect(presentUnmetDemand(unmet(85, 73_000, 219_000)).summary).toBe(
-    'San Francisco, CA (SFO) turns away an estimated 73,000 to 220,000 passengers a year, between 7.3% and 21.9% of the passengers who fly today. That is about 20 to 60 more flights a day.',
+    'At San Francisco, CA (SFO), an estimated 73,000 to 220,000 passengers a year may not get a seat on their first-choice flight, between 7.3% and 21.9% of the passengers who fly today. This is an upper limit for unmet demand, because many of them take another flight. Seats for all of them would take about 20 to 60 more flights a day.',
   );
-  expect(presentUnmetDemand(unmet(85, 73_000, 219_000)).notes[0].items[1]).toBe('The 1 tightest of 4 routes hold 50.0% of the estimate.');
+  expect(presentUnmetDemand(unmet(85, 73_000, 219_000)).notes[0].items[1]).toBe('The 1 routes with the largest estimates, of 4, hold 50.0% of the total.');
 });
 
 test('many flights are called full only from 80% of seats filled', () => {
@@ -135,10 +174,10 @@ test('many flights are called full only from 80% of seats filled', () => {
 
 test('almost nobody turned away is said in words', () => {
   const result = presentUnmetDemand(unmet(20, 0, 0.5));
-  expect(result.summary).toBe('San Francisco, CA (SFO) turns away almost no passengers by this estimate, less than one a day, because the routes counted have many empty seats.');
-  expect(JSON.stringify(result)).not.toMatch(/NaN|None|tightest/);
+  expect(result.summary).toBe('At San Francisco, CA (SFO), almost everyone gets a seat on their first-choice flight by this estimate, with less than one a day left out, because the routes counted have many empty seats.');
+  expect(JSON.stringify(result)).not.toMatch(/NaN|None|largest estimates/);
   expect(presentUnmetDemand(unmet(20, 0, 364)).summary).toBe(result.summary);
-  expect(presentUnmetDemand(unmet(20, 0, 365)).summary).toContain('turns away an estimated 0 to 370 passengers');
+  expect(presentUnmetDemand(unmet(20, 0, 365)).summary).toContain('an estimated 0 to 370 passengers');
 });
 
 test('no usable data gives the reason and no figures', () => {
@@ -148,6 +187,6 @@ test('no usable data gives the reason and no figures', () => {
   expect(presentUnmetDemand({ unclear: [], notFound: ['Atlantis'] }).summary).toBe('Atlantis: no US airport with airline flights found under this name.');
 });
 
-test.each([[1_000, 5_000, 'That is at most about one more flight a day.'], [1_000, 73_000, 'That is at most about 20 more flights a day.']])('few extra flights are never written as 0 to 1', (low, high, expected) => {
+test.each([[1_000, 5_000, 'Seats for all of them would take at most about one more flight a day.'], [1_000, 73_000, 'Seats for all of them would take at most about 20 more flights a day.']])('few extra flights are never written as 0 to 1', (low, high, expected) => {
   expect(presentUnmetDemand(unmet(85, low, high)).summary).toContain(expected);
 });

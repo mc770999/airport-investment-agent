@@ -20,12 +20,12 @@ test.each([
   ['src/app/api/route.ts', 'src/server/modules/conversations/service.ts', 'only action.ts and public.ts'],
   ['src/app/api/route.ts', DB_FILE, 'only a repository'],
   ['src/server/agent/a.ts', `${AIRPORTS}/service.ts`, 'only action.ts and public.ts'],
-  ['src/server/agent/a.ts', `${AIRPORTS}/names.ts`, 'the agent may use a module only'],
+  ['src/server/agent/a.ts', `${AIRPORTS}/utils.ts`, 'the agent may use a module only'],
   ['src/server/agent/a.ts', DB_FILE, 'only a repository'],
   [`${AIRPORTS}/service.ts`, DB_FILE, 'only a repository'],
-  [`${AIRPORTS}/service.ts`, 'src/server/modules/conversations/present.ts', 'another module only through public.ts'],
-  [`${AIRPORTS}/figures.ts`, `${AIRPORTS}/traffic-repository.ts`, 'only a service'],
-  [`${AIRPORTS}/traffic-repository.ts`, `${AIRPORTS}/service.ts`, 'only action.ts and public.ts'],
+  [`${AIRPORTS}/service.ts`, 'src/server/modules/conversations/utils.ts', 'another module only through public.ts'],
+  [`${AIRPORTS}/utils.ts`, `${AIRPORTS}/repository.ts`, 'only a service'],
+  [`${AIRPORTS}/repository.ts`, `${AIRPORTS}/service.ts`, 'only action.ts and public.ts'],
   [`${AIRPORTS}/service.ts`, 'src/server/agent/airport-agent.ts', 'another module only through public.ts'],
   ['src/server/infra/a.ts', `${AIRPORTS}/public.ts`, 'infra may not know'],
   ['src/common/a.ts', 'src/server/infra/a.ts', 'common may only use common'],
@@ -35,8 +35,8 @@ test.each([
   ['src/front/features/chat/a.tsx', 'src/server/modules/conversations/action.ts', ACTION],
   [PAGE, 'src/front/features/chat/public.ts', ''],
   ['src/server/agent/a.ts', `${AIRPORTS}/public.ts`, ''],
-  [`${AIRPORTS}/service.ts`, `${AIRPORTS}/traffic-repository.ts`, ''],
-  [`${AIRPORTS}/traffic-repository.ts`, DB_FILE, ''],
+  [`${AIRPORTS}/service.ts`, `${AIRPORTS}/repository.ts`, ''],
+  [`${AIRPORTS}/repository.ts`, DB_FILE, ''],
   ['test/server/agent/a.test.ts', DB_FILE, ''],
 ])('%s may use %s', (from, to, code) => expect(using(from, to, code)).toEqual([]));
 
@@ -70,6 +70,12 @@ test('files outside the known folders and plain JavaScript are problems', () => 
   expect(problemsOf({ 'src/server/jobs/a.ts': '' })).toEqual([expect.stringContaining('not in a known folder')]);
   expect(problemsOf({ 'src/common/a.js': '' })).toEqual([expect.stringContaining('use a .ts or .tsx file')]);
   expect(problemsOf({ 'src/common/a.ts': "import '../../scripts/b';", 'scripts/b.ts': '' })).toEqual([expect.stringContaining('outside src')]);
+});
+
+test('a module holds only the fixed files', () => {
+  for (const file of ['traffic-repository.ts', 'scoring.ts', 'lib/utils.ts']) expect(problemsOf({ [`${AIRPORTS}/${file}`]: '' })).toEqual([expect.stringContaining('a module holds only')]);
+  expect(problemsOf({ 'src/server/modules/names.ts': '' })).toContainEqual(expect.stringContaining('a module holds only'));
+  for (const file of ['utils.ts', 'tables.ts', 'constants.ts']) expect(problemsOf({ [`${AIRPORTS}/${file}`]: '' })).toEqual([]);
 });
 
 test('tests outside the test folder are problems', () => {

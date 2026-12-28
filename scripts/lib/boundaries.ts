@@ -13,8 +13,9 @@ const MODULE = /^src\/server\/modules\/[^/]+\//;
 const MODULE_ENTRY = /^src\/server\/modules\/[^/]+\/public\.ts$/;
 const MODULE_ACTION = /^src\/server\/modules\/[^/]+\/action\.ts$/;
 const SERVER_ACTION = /^src\/server\/(modules\/[^/]+\/action|infra\/.+-actions)\.ts$/;
-const REPOSITORY = /^src\/server\/modules\/[^/]+\/([^/]+-)?repository\.ts$/;
-const SERVICE = /^src\/server\/modules\/[^/]+\/([^/]+-)?service\.ts$/;
+const REPOSITORY = /^src\/server\/modules\/[^/]+\/repository\.ts$/;
+const SERVICE = /^src\/server\/modules\/[^/]+\/service\.ts$/;
+const MODULE_FILE = /^src\/server\/modules\/[^/]+\/(action|service|repository|schemas|types|tables|utils|constants|config|public)\.ts$/;
 const AGENT = /^src\/server\/agent\//;
 const TEST = /^test\//;
 const TEST_FILE = /\.(test|spec)\.[^/]+$/;
@@ -76,6 +77,7 @@ export function findProblems(files: Map<string, string>) {
   return [
     ...problems,
     ...names.filter((file) => TEST_FILE.test(file) && !TEST.test(file)).map((file) => `${file}: tests belong in the test folder`),
+    ...names.filter((file) => file.startsWith('src/server/modules/') && !MODULE_FILE.test(file)).map((file) => `${file}: a module holds only action, service, repository, schemas, types, tables, utils, constants, config and public`),
     ...names.filter((file) => PLAIN_SCRIPT.test(file)).map((file) => `${file}: use a .ts or .tsx file, so every check can read it`),
     ...names.filter((file) => SOURCE.test(file) && !LAYERS.some(({ files: own }) => own.test(file))).map((file) => `${file} is not in a known folder, so no rule covers it`),
     ...imports.flatMap((found) => {

@@ -5,7 +5,7 @@ import { asksForKey, onlyKeyBox, withoutKeyBox, withoutKeyRequest, withSavedKey 
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { OpenedConversation, Visibility } from '@/common/types/conversation';
 import { conversationSettings } from './config';
-import { presentMessages } from './present';
+import { presentMessages } from './utils';
 import * as repository from './repository';
 import { conversationId } from './schemas';
 

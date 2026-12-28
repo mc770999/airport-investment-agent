@@ -1,4 +1,4 @@
 export { airportSettings } from './config';
-export { compareCongestionInput, estimateUnmetDemandInput, findAirportsInput, longHaulShareInput, rankCandidatesInput } from './schemas';
-export { compareCongestion, estimateUnmetDemand, findAirports, longHaulShare, placeNames, rankCandidates } from './service';
-export type { Candidate, FlightCounts, PlaceNames } from './types';
+export { compareCongestionInput, estimateUnmetDemandInput, findAirportsInput, longHaulShareInput, lookUpTrafficInput, rankCandidatesInput } from './schemas';
+export { compareCongestion, estimateUnmetDemand, findAirports, longHaulShare, lookUpTraffic, placeNames, rankCandidates } from './service';
+export type { Candidate, Congestion, LongHaulShares, PlaceNames } from './types';

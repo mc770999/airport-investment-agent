@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { airportSettings } from '@/server/modules/airports/config';
-import { estimateRoutes, turnedAwayPerSeat } from '@/server/modules/airports/unmet-demand';
+import { estimateRoutes, turnedAwayPerSeat } from '@/server/modules/airports/utils';
 
 const AT_AVERAGE_DEMAND = 1 / Math.sqrt(2 * Math.PI);
 const { lowShare: low, highShare: high } = airportSettings.demandSwing;
