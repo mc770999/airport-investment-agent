@@ -136,6 +136,8 @@
     "LONG_FLIGHT_DISTANCE_NOT_ALLOWED": "That distance for a long flight is too short or too long. Choose another distance.",
     "CONGESTION_DATA_MISSING": "The congestion data for these airports is not available right now. Try again later.",
     "SAME_AIRPORT": "Those are the same airport. Choose two different airports.",
+    "VERY_FULL_LIMIT_NOT_ALLOWED": "That limit for a very full route is too low or too high. Choose another percentage.",
+    "UNMET_DEMAND_NOT_ESTIMATED": "Unmet demand cannot be estimated for this airport. It has no route with enough passenger flights in one month.",
     "INVALID_RESULT": "The app got a result it cannot show. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
     "ANSWER_FAILED": "The answer could not be completed. Try again.",
@@ -276,6 +278,116 @@
       "sources": {
         "traffic": "Passengers and seats: US Department of Transportation, T-100, data until {until}.",
         "gates": "Gates: © OpenStreetMap contributors, with Worcester from Wikipedia. Counted in December 2026."
+      }
+    },
+    "setVeryFullLimit": {
+      "description": "Sets how full a route must be in a month, in percent of seats, to count as very full. The app remembers it for the rest of the conversation. Send nothing to go back to our limit. It does not change the unmet demand estimate. Call it alone, before unmetDemand.",
+      "input": {
+        "percent": "The limit as a whole percent of seats filled, such as 90."
+      },
+      "result": "Very full means {percent} of the seats or more."
+    },
+    "unmetDemand": {
+      "description": "Estimates the unmet demand at one US airport over the last 12 months: how many passengers did not get a seat on their first-choice flight, with real numbers first and then clues why. It uses the limit from setVeryFullLimit, or our own limit.",
+      "title": "Unmet demand",
+      "rowLabel": "Measure",
+      "compareColumn": "To compare",
+      "none": "—",
+      "range": "{low} to {high}",
+      "tags": {
+        "real": "Real number",
+        "estimate": "Estimate"
+      },
+      "rows": {
+        "seatsFilled": "Seats filled",
+        "fullestMonth": "Fullest month",
+        "veryFull": "Passengers in very full months of a route ({limit} or more)",
+        "estimate": "Passengers without a seat on their first choice, a year (upper limit)",
+        "share": "The same, as a share of passengers"
+      },
+      "fullestMonth": "{percent} in {month}",
+      "withOurLimit": "With our {limit}: {percent}",
+      "typical": "Typical large airport: {range}",
+      "reasons": {
+        "seatsFilled": "Real number. {passengers} passengers on {seats} seats.",
+        "veryFull": "Real number, with our choice of limit. A route is very full in a month when {limit} or more of its seats are filled. Our limit is {ours}.",
+        "estimate": "Estimate. From how full each route is in each month, if demand on one flight differs from the average by {low} (low) to {high} (high). A fill above {cap} counts as {cap}.",
+        "upperLimit": "Upper limit: most of these people took another flight and are already counted as passengers.",
+        "typical": "Median of {count} other airports with {passengers} passengers a year or more, with the same method. A difference below {percent} counts as about the same."
+      },
+      "summary": {
+        "real": "{airport} filled {filled} of its seats, and {share} of its passengers flew on a route in a month when {limit} or more of the seats were filled.",
+        "estimate": "Estimate, an upper limit: about {passengers} passengers a year did not get a seat on their first-choice flight ({share} of passengers). Most of them took another flight and are already counted.",
+        "higher": "That is higher than at a typical large airport ({range}).",
+        "lower": "That is lower than at a typical large airport ({range}).",
+        "same": "That is about the same as at a typical large airport ({range}).",
+        "noComparison": "There is no large airport to compare with.",
+        "period": "Months: {from} to {until}.",
+        "fewMonths": "Only {months} of {total} months have enough flights.",
+        "yourLimit": "This uses your limit for very full. With our {limit} it is {share}. The limit does not change the estimate.",
+        "clues": "The reasons below the table are clues, not proof."
+      },
+      "fullestTitle": "Fullest large routes (real numbers)",
+      "fullestRoute": "{place}: {filled} of seats filled, {passengers} passengers.",
+      "noLargeRoutes": "No route has {passengers} passengers a year or more.",
+      "routes": {
+        "title": "Clue: routes with the largest estimates",
+        "mostlyFull": "{place}: {filled} of seats filled, {limit} or more in {full} of {months} months, so full in most months. Estimate {range} a year.",
+        "notMostlyFull": "{place}: {filled} of seats filled, {limit} or more in {full} of {months} months, so not full in most months. Estimate {range} a year.",
+        "none": "No route has an estimate above zero."
+      },
+      "delays": {
+        "title": "Clue: congestion",
+        "names": {
+          "lateFlights": "Late flights",
+          "waiting": "Waiting for takeoff",
+          "airTrafficDelay": "Air traffic delay"
+        },
+        "values": {
+          "lateFlights": "{value}%",
+          "waiting": "{value} min a flight",
+          "airTrafficDelay": "{value} min a flight"
+        },
+        "higher": "{name}: {value}, higher than the typical {median}.",
+        "lower": "{name}: {value}, lower than the typical {median}.",
+        "same": "{name}: {value}, about the same as the typical {median}.",
+        "notMeasured": "{name}: not measured.",
+        "none": "There is no delay data for this airport, so congestion is not known.",
+        "coverage": "Delay data covers {percent} of the passenger flights.",
+        "lowCoverage": "Delay data covers only {percent} of the passenger flights, so it may not stand for the whole airport.",
+        "period": "Delay months: {from} to {until}. Typical means the median of the airports that have delay data."
+      },
+      "closure": {
+        "title": "Clue: runway closure",
+        "item": "A runway was closed from {from} to {until}, inside these months. Fewer flights could land, so part of the pressure may be temporary."
+      },
+      "nearby": {
+        "title": "Clue: nearby airports",
+        "airport": "{place}: {miles} miles away, {passengers} passengers a year, {filled} of seats filled.",
+        "none": "We have no other airport with {passengers} passengers a year or more within {miles} miles.",
+        "noLocation": "The location of this airport is not known, so nearby airports were not checked."
+      },
+      "assumptionsTitle": "Assumptions",
+      "assumptions": {
+        "flights": "Only passenger flights with seats. A route's month with fewer than {flights} flights is left out.",
+        "spread": "Demand is spread normally around its average, by {low} to {high} of it. This is our own choice and it changes the result the most. A fill above {cap} counts as {cap}.",
+        "veryFull": "Very full at {limit} or more is our own choice.",
+        "nearby": "Nearby means {miles} miles in a straight line. This is our own choice.",
+        "clues": "The clues are chosen by fixed rules."
+      },
+      "limitsTitle": "Limits",
+      "limits": {
+        "upperLimit": "This is not the number of lost passengers. Most of these people took another flight.",
+        "unchecked": "Nobody records who wanted to fly and could not, so the estimate cannot be checked.",
+        "spread": "The real spread of demand is not public.",
+        "missing": "It does not see high prices, routes that do not exist or airline limits such as crews and planes.",
+        "clues": "A clue shows what happened at the same time, not that it is the cause."
+      },
+      "sourcesTitle": "Sources",
+      "sources": {
+        "flights": "Flights, passengers and seats: US Department of Transportation, T-100 Segment, data until {until}.",
+        "delays": "Delays: US Department of Transportation, On-Time Performance, data until {until}.",
+        "closure": "Runway closure dates: {url}"
       }
     },
     "offerChoices": {

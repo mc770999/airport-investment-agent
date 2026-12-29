@@ -21,4 +21,13 @@ export const airportSettings = {
     },
     coverage: { warnBelowPercent: 50 },
   },
+  unmetDemand: {
+    route: { minMonthlyFlights: 20 },
+    estimate: { lowSpreadShare: 0.2, highSpreadShare: 0.35, maxFilledShare: 0.95, maxSearchedDemandPerSeat: 1.5, searchRounds: 40 },
+    veryFull: { defaultPercent: 85, minPercent: 70, maxPercent: 95 },
+    largeRoute: { minPassengersAYear: 100_000 },
+    comparison: { minPassengersAYear: 10_000_000, sameBelowPercent: 10 },
+    nearby: { maxDistanceMiles: 50, minPassengersAYear: 250_000 },
+    shown: { maxRoutes: 5 },
+  },
 } as const;

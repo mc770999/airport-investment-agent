@@ -137,3 +137,15 @@ export class ResultNotFoundError extends AppError {
     super('RESULT_NOT_FOUND', options);
   }
 }
+
+export class VeryFullLimitNotAllowedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VERY_FULL_LIMIT_NOT_ALLOWED', options);
+  }
+}
+
+export class UnmetDemandNotEstimatedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('UNMET_DEMAND_NOT_ESTIMATED', options);
+  }
+}

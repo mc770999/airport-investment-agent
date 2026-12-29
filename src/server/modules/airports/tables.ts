@@ -133,3 +133,12 @@ export const q3LongFlights = pgMaterializedView('q3_long_flights', {
   firstMonth: date('first_month').notNull(),
   newestMonth: date('newest_month').notNull(),
 }).existing();
+
+export const q4RouteMonths = pgMaterializedView('q4_route_months', {
+  airportCode: text('airport_code').notNull(),
+  destinationCode: text('destination_code').notNull(),
+  month: date('month').notNull(),
+  flights: integer('flights').notNull(),
+  passengers: integer('passengers').notNull(),
+  seats: integer('seats').notNull(),
+}).existing();

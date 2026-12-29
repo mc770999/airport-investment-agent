@@ -20,6 +20,8 @@ export const ERROR_CODES = {
   LONG_FLIGHT_DISTANCE_NOT_ALLOWED: 'validation',
   CONGESTION_DATA_MISSING: 'internal',
   SAME_AIRPORT: 'validation',
+  VERY_FULL_LIMIT_NOT_ALLOWED: 'validation',
+  UNMET_DEMAND_NOT_ESTIMATED: 'notFound',
   INVALID_RESULT: 'internal',
   UNEXPECTED: 'internal',
 } as const;

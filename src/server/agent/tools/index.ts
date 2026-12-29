@@ -7,7 +7,9 @@ import { offerChoicesTool } from './offer-choices';
 import { rankCandidatesTool } from './rank-candidates';
 import { setCongestionWeightsTool } from './set-congestion-weights';
 import { setLongFlightRulesTool } from './set-long-flight-rules';
+import { setVeryFullLimitTool } from './set-very-full-limit';
 import { setWeightsTool } from './set-weights';
+import { unmetDemandTool } from './unmet-demand';
 
 export const airportTools = (regions: Region[], folder: MessageFolder) => ({
   setWeights: setWeightsTool,
@@ -16,6 +18,8 @@ export const airportTools = (regions: Region[], folder: MessageFolder) => ({
   longFlightShare: longFlightShareTool,
   setCongestionWeights: setCongestionWeightsTool,
   compareCongestion: compareCongestionTool,
+  setVeryFullLimit: setVeryFullLimitTool,
+  unmetDemand: unmetDemandTool,
   offerChoices: offerChoicesTool,
   ...fileTools(folder),
 });

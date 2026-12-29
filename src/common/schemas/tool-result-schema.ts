@@ -29,6 +29,12 @@ export const longFlightRulesResultSchema = z.object({
   text: z.string(),
 });
 
+export const veryFullLimitResultSchema = z.object({
+  kind: z.literal('veryFullLimit'),
+  percent: z.number(),
+  text: z.string(),
+});
+
 export const congestionWeightsResultSchema = rememberedCongestionWeightsSchema.extend({
   kind: z.literal('congestionWeights'),
   text: z.string(),

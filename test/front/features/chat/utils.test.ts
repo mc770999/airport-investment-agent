@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
-import { hasShownPart, shortTime, waitsForAnswer } from '@/front/features/chat/utils';
+import { hasShownPart, sendOnEnter, shortTime, waitsForAnswer } from '@/front/features/chat/utils';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -37,4 +37,17 @@ test('the waiting line shows until the newest answer has something to show, and 
   expect(waitsForAnswer([...afterEmpty, answer('a2', '')], 'streaming')).toBe(true);
   expect(waitsForAnswer([...afterEmpty, answer('a2', 'Because')], 'streaming')).toBe(false);
   expect(waitsForAnswer([...afterEmpty, answer('a2', '')], 'error')).toBe(false);
+});
+
+test.each([
+  ['Enter', false, false, 1],
+  ['Enter', true, false, 0],
+  ['Enter', false, true, 0],
+  ['a', false, false, 0],
+])('the key %s with shift %s while composing %s sends %i times', (key, shiftKey, isComposing, sends) => {
+  const requestSubmit = vi.fn();
+  const preventDefault = vi.fn();
+  sendOnEnter({ key, shiftKey, nativeEvent: { isComposing }, preventDefault, currentTarget: { form: { requestSubmit } } } as never);
+  expect(requestSubmit).toHaveBeenCalledTimes(sends);
+  expect(preventDefault).toHaveBeenCalledTimes(sends);
 });

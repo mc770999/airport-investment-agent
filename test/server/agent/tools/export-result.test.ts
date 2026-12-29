@@ -87,6 +87,14 @@ test('a result of an earlier answer can be chosen, also when there is a newer on
   expect(savedText().map((report) => report.startsWith('# The older result'))).toEqual([true, true, false]);
 });
 
+test('an unmet demand result of an earlier answer can be exported', async () => {
+  const table = { kind: 'table', title: 'Unmet demand', summary: 'S', rowLabel: 'Measure', columns: [{ label: 'SFO', numeric: true }], rows: [{ name: 'Seats filled', cells: ['80.4%'], reasons: [] }], notes: [] };
+  const old = { id: 'old', role: 'assistant', parts: [{ type: 'tool-unmetDemand', toolCallId: 'x', state: 'output-available', input: { airport: 'SFO' }, output: { ok: true, data: table } }] } as AirportMessage;
+  const [file] = await run([[['exportResult', { name: 'Demand', type: 'csv', result: 'unmetDemand', newerResults: 0 }]]], [old]);
+  expect(file).toMatchObject({ ok: true, data: { name: 'demand.csv' } });
+  expect(savedText()[0]).toContain('"Seats filled","80.4%"');
+});
+
 test('without that result no file is made', async () => {
   expect(await run([[exporting('csv')]])).toMatchObject([{ ok: false, code: 'RESULT_NOT_FOUND' }]);
   expect(files.size).toBe(0);

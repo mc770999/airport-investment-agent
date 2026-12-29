@@ -9,7 +9,7 @@ const { maxColumns, maxRows, maxCellCharacters } = fileSettings.table;
 const name = z.string().trim().min(1).max(fileSettings.name.maxCharacters);
 const cell = z.string().max(maxCellCharacters);
 
-const resultToolSchema = z.enum(['rankCandidates', 'longFlightShare', 'compareCongestion']);
+const resultToolSchema = z.enum(['rankCandidates', 'longFlightShare', 'compareCongestion', 'unmetDemand']);
 
 export const shownTableSchema = z.object({ tool: resultToolSchema, table: tableResultSchema });
 
