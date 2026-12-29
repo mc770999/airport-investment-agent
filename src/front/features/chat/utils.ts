@@ -1,4 +1,4 @@
-import { isStaticToolUIPart } from 'ai';
+import { type ChatStatus, isStaticToolUIPart } from 'ai';
 import { siteSettings } from '@/common/data/config';
 import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
@@ -19,3 +19,9 @@ export function shortTime(sentAt: Date, now = new Date()) {
 }
 
 export const hasShownPart = ({ parts }: AirportMessage) => parts.some((part) => (part.type === 'text' ? part.text !== '' : part.type === 'data-apiKey' || isStaticToolUIPart(part)));
+
+export function waitsForAnswer(messages: AirportMessage[], status: ChatStatus) {
+  if (status !== 'streaming') return status === 'submitted';
+  const last = messages[messages.length - 1];
+  return last.role === 'user' || !hasShownPart(last);
+}
