@@ -96,7 +96,7 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/server/agent` | The agent, its instructions and the list of its tools |
 | `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats, `files` the files that the agent creates, `voice` spoken questions |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
-| `src/server/infra` | AI providers, API keys, cookies, file storage and document formats |
+| `src/server/infra` | AI providers, API keys, cookies, file storage, document formats and the traffic API |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Loading the traffic, and the boundary check |
 | `test` | All tests, in the same folders as the code they test |

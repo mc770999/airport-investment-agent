@@ -6,8 +6,9 @@ import type { LongFlightRulesChange, LongFlights } from '@/common/types/long-fli
 import type { Ranking } from '@/common/types/ranking';
 import type { Region } from '@/common/types/region';
 import type { UnmetDemand } from '@/common/types/unmet-demand';
+import { fetchTraffic } from '@/server/infra/traffic-api';
 import { airportSettings } from './config';
-import { fetchTraffic, findAirport, findAirportPlaces, findAirports, findAirportTotals, findAllCongestion, findCities, findCongestion, findFillLevels, findLongFlightPeriod, findLongFlightRoutes, findNewestMonth, findRouteMonthPeriod, findRouteMonths, findStatesWithRegion, findTraffic, saveTraffic } from './repository';
+import { findAirport, findAirportPlaces, findAirports, findAirportTotals, findAllCongestion, findCities, findCongestion, findFillLevels, findLongFlightPeriod, findLongFlightRoutes, findNewestMonth, findRouteMonthPeriod, findRouteMonths, findStatesWithRegion, findTraffic, saveTraffic } from './repository';
 import type { CompareCongestionInput, LoadedTraffic, LongFlightShareInput, RankCandidatesInput, SetLongFlightRulesInput, SetVeryFullLimitInput, UnmetDemandInput } from './types';
 import { congestionAirport, countLongFlights, flightsOfType, higherScore, isOurWeights, isSameRules, isSameWeights, longFlightDestinations, longFlightSettings, measureCongestion, MONTHS_IN_YEAR, moreCongested, ourWeights, scoreCandidate, scoreCongestion, scoringRules, shareWeights, monthsBefore, sum, weightsForCompared, yearTotals, closureDuring, compareWithLargeAirports, delayClues, estimateTurnedAway, fullestLargeRoutes, fullestMonthOf, largeAirportsBesides, largestEstimates, nearbyAirports, percentOf, routesOf, totalsOf, veryFullSettings, veryFullShare, withoutNewestMonth } from './utils';
 

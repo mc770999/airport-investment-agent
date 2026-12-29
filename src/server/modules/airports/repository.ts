@@ -1,6 +1,5 @@
 import 'server-only';
 import { and, eq, gt, gte, inArray, isNotNull, max, sql } from 'drizzle-orm';
-import { TrafficApiFailedError } from '@/common/errors/errors';
 import type { Airport } from '@/common/types/ranking';
 import { db, withLoader } from '@/server/db';
 import { airportSettings } from './config';
@@ -8,10 +7,6 @@ import { airportGates, airports, airportTraffic, q2Congestion, q3LongFlights, q4
 import type { AirportPlace, AirportTotal, CongestionRow, FillLevel, LongFlightRoute, RouteMonth, TrafficMonth } from './types';
 
 export const findStatesWithRegion = () => db.select({ code: states.code, region: sql<string>`${states.region}` }).from(states).where(isNotNull(states.region)).orderBy(states.region, states.code);
-
-const TRAFFIC_API = 'https://data.bts.gov/resource/r495-tyji.json';
-
-type ApiRow = { origin_airport_code: string; reporting_month: string; total_passengers: string; total_seats: string };
 
 export const findAirports = (region?: string): Promise<Airport[]> =>
   db.select({ code: airports.code, city: airports.city, gates: airportGates.gates }).from(airports)
@@ -24,26 +19,6 @@ export const findTraffic = (codes: string[], years: number): Promise<TrafficMont
 export async function findNewestMonth(): Promise<string | null> {
   const [{ newestMonth }] = await db.select({ newestMonth: max(airportTraffic.month) }).from(airportTraffic);
   return newestMonth;
-}
-
-export async function fetchTraffic(codes: string[], firstMonth: string): Promise<TrafficMonth[]> {
-  const { maxRows, maxAttempts, waitMs, requestTimeoutMs } = airportSettings.trafficApi;
-  const query = new URLSearchParams({
-    $select: 'origin_airport_code,reporting_month,total_passengers,total_seats',
-    $where: `origin_airport_code in (${codes.map((code) => `'${code}'`)}) and reporting_month >= '${firstMonth}T00:00:00'`,
-    $limit: String(maxRows),
-  });
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const response = await fetch(`${TRAFFIC_API}?${query}`, { cache: 'no-store', signal: AbortSignal.timeout(requestTimeoutMs) });
-      if (!response.ok) throw new TrafficApiFailedError({ cause: response.status });
-      const rows: ApiRow[] = await response.json();
-      return rows.map((row) => ({ airportCode: row.origin_airport_code, month: row.reporting_month.slice(0, 10), passengers: Number(row.total_passengers), seats: Number(row.total_seats) }));
-    } catch (cause) {
-      if (attempt === maxAttempts) throw cause instanceof TrafficApiFailedError ? cause : new TrafficApiFailedError({ cause });
-      await new Promise((resolve) => setTimeout(resolve, waitMs));
-    }
-  }
 }
 
 export const saveTraffic = (rows: TrafficMonth[]) =>
