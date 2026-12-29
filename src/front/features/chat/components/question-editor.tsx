@@ -23,7 +23,7 @@ export function QuestionEditor({ question, onSend, onCancel }: { question: strin
   };
 
   return (
-    <form onSubmit={send} className="flex w-full flex-col gap-2 rounded-3xl border bg-card p-3">
+    <form onSubmit={send} className="flex w-full flex-col gap-2 rounded-2xl border bg-card p-3">
       <Textarea autoFocus aria-label={text.editQuestion} maxLength={questionSettings.text.maxCharacters} className="text-base md:text-base" value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={useKeyboard} />
       {hasKey && <p role="alert" className="text-sm">{messages.chat.keyNotSent}</p>}
       <div className="flex justify-end gap-2">

@@ -12,7 +12,7 @@ export function FileCard({ messageId, storedName, name, details }: FileResult) {
 
   return (
     <div className="flex w-full max-w-md min-w-0 flex-col gap-2">
-      <div className="flex items-center gap-3 surface rounded-3xl border bg-card p-3 ps-5">
+      <div className="flex items-center gap-3 rounded-2xl border bg-card p-3 ps-5">
         <FileTextIcon className="size-5 shrink-0 text-muted-foreground" />
         <div className="min-w-0 flex-1">
           <p className="truncate">{name}</p>

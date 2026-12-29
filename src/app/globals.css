@@ -158,22 +158,3 @@
     & :is(th, td) { @apply border px-3 py-1.5 text-start; }
   }
 }
-
-/* The small tail at the top corner of a message: on the left for the agent, on the right for the user. */
-.tail-start > :first-child {
-  position: relative;
-  &.surface, & .surface { border-start-start-radius: 0; }
-  &::before, &::after { content: ''; position: absolute; clip-path: polygon(0 0, 100% 0, 100% 100%); }
-  &::before { top: 0; left: -9px; width: 10px; height: 13px; background: var(--border); }
-  &::after { top: 1px; left: -7px; width: 9px; height: 12px; background: var(--card); }
-}
-.tail-end::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: -8px;
-  width: 9px;
-  height: 13px;
-  background: var(--primary);
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
