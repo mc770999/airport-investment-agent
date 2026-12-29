@@ -22,3 +22,7 @@ export const compareCongestionSchema = { input: congestionQuestionSchema.extend(
 export const veryFullSettingsActionSchema = { input: z.void(), output: veryFullSettingsSchema };
 export const setVeryFullLimitSchema = { input: chosenVeryFullLimitSchema, output: veryFullPercentSchema };
 export const unmetDemandActionSchema = { input: z.object({ airport: airportCodeSchema, veryFullPercent: veryFullPercentSchema.optional() }), output: unmetDemandSchema };
+export const updateTrafficSchema = {
+  input: z.string().nullable(),
+  output: z.object({ months: z.number(), airports: z.number(), firstMonth: z.string(), newestMonth: z.string(), withoutNewestMonth: z.array(z.string()) }),
+};

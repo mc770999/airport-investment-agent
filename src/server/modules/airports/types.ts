@@ -1,10 +1,11 @@
 import type { InferSelectViewModel } from 'drizzle-orm';
 import type { z } from 'zod';
-import type { compareCongestionSchema, longFlightShareSchema, rankCandidatesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, unmetDemandActionSchema } from './schemas';
+import type { compareCongestionSchema, longFlightShareSchema, rankCandidatesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, unmetDemandActionSchema, updateTrafficSchema } from './schemas';
 import type { airportTraffic, q2Congestion, q3LongFlights, q4RouteMonths } from './tables';
 
 export type TrafficMonth = typeof airportTraffic.$inferSelect;
 export type RankCandidatesInput = z.infer<typeof rankCandidatesSchema.input>;
+export type LoadedTraffic = z.infer<typeof updateTrafficSchema.output>;
 export type LongFlightRoute = InferSelectViewModel<typeof q3LongFlights>;
 export type LongFlightShareInput = z.infer<typeof longFlightShareSchema.input>;
 export type SetLongFlightRulesInput = z.infer<typeof setLongFlightRulesSchema.input>;

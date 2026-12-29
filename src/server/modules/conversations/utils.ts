@@ -1,4 +1,4 @@
-import { isToolUIPart } from 'ai';
+import { isStaticToolUIPart, isToolUIPart } from 'ai';
 import { asksForKey } from '@/common/lib/key-box';
 import type { AirportMessage, MessageAction, MessageView } from '@/common/types/airport-message';
 import { conversationSettings } from './config';
@@ -8,6 +8,11 @@ type SavedMessage = AirportMessage & { createdAt: Date };
 
 const isAnswerPart = ({ type }: Part) => type === 'text' || type.startsWith('tool-');
 const isUnfinishedTool = (part: Part) => isToolUIPart(part) && !part.state.startsWith('output-');
+
+export const usesTools = ({ parts }: AirportMessage) => parts.some(isToolUIPart);
+
+export const storedNames = ({ parts }: AirportMessage) =>
+  parts.flatMap((part) => (isStaticToolUIPart(part) && part.state === 'output-available' && part.output.ok && part.output.data.kind === 'file' ? [part.output.data.storedName] : []));
 
 export const withoutUnfinishedTools = <T extends AirportMessage>(message: T): T => ({ ...message, parts: message.parts.filter((part) => !isUnfinishedTool(part)) });
 
