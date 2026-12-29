@@ -1,8 +1,8 @@
 import 'server-only';
-import { and, eq, getViewSelectedFields, gt, gte, inArray, isNotNull, max, ne, sql, type SQLWrapper } from 'drizzle-orm';
+import { and, eq, getViewSelectedFields, gte, inArray, isNotNull, max, ne, sql, type SQLWrapper } from 'drizzle-orm';
 import { db, withLoader } from '@/server/db';
 import { airportSettings } from './config';
-import { airportCongestion, airportGates, airports, airportTraffic, routeAnnualTotals, routeMonthlyPassengers, states } from './tables';
+import { airportAnnualTraffic, airportCongestion, airportGates, airports, airportTraffic, routeAnnualTotals, routeMonthlyPassengers, states } from './tables';
 import type { CongestionData, DataPeriodsData, ExpansionData, LongFlightData, TrafficLoadData, TrafficMonth, UnmetDemandData } from './types';
 
 export const findStatesWithRegion = () => db.select({ code: states.code, region: sql<string>`${states.region}` }).from(states).where(isNotNull(states.region)).orderBy(states.region, states.code);
@@ -41,18 +41,10 @@ const findCities = async (codes: SQLWrapper) => {
   return new Map(found.map(({ code, city }) => [code, city]));
 };
 
-const isRecent = (years: number) => gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`);
-
-export async function findExpansionData(region: string, years: number): Promise<ExpansionData> {
-  const inRegion = and(eq(states.region, region), eq(airports.closed, false));
-  const codes = db.select({ code: airports.code }).from(airports).innerJoin(states, stateOfAirport).innerJoin(airportGates, gatesOfAirport).where(inRegion);
-  const [found, traffic] = await Promise.all([
-    db.select({ code: airports.code, city: airports.city, gates: airportGates.gates }).from(airports).innerJoin(states, stateOfAirport).innerJoin(airportGates, gatesOfAirport)
-      .where(inRegion).orderBy(airports.code),
-    db.select().from(airportTraffic).where(and(inArray(airportTraffic.airportCode, codes), isRecent(years))),
-  ]);
-  return { airports: found, traffic };
-}
+export const findExpansionData = (region: string): Promise<ExpansionData> =>
+  db.select({ code: airports.code, city: airports.city, gates: airportGates.gates, traffic: getViewSelectedFields(airportAnnualTraffic) }).from(airports)
+    .innerJoin(states, stateOfAirport).innerJoin(airportGates, gatesOfAirport).leftJoin(airportAnnualTraffic, eq(airportAnnualTraffic.airportCode, airports.code))
+    .where(and(eq(states.region, region), eq(airports.closed, false))).orderBy(airports.code);
 
 export const findCongestionData = (codes: string[]): Promise<CongestionData> =>
   db.select({ code: airports.code, city: airports.city, congestion: getViewSelectedFields(airportCongestion) }).from(airports)
@@ -96,11 +88,11 @@ export async function findUnmetDemandData(code: string, { minMonthlyFlights, min
   return { airport, months, period, totals, places, congestion, largeAirportLevels, cities };
 }
 
-export async function findDataPeriods(trafficYears: number): Promise<DataPeriodsData> {
-  const [[traffic], [routes], [delays]] = await Promise.all([
-    db.select({ firstMonth: sql<string | null>`min(${airportTraffic.month})::text`, newestMonth: sql<string | null>`max(${airportTraffic.month})::text` }).from(airportTraffic).where(isRecent(trafficYears)),
+export async function findDataPeriods(): Promise<DataPeriodsData> {
+  const [[expansion], [routes], [delays]] = await Promise.all([
+    db.select({ firstMonth: sql<string | null>`min(${airportAnnualTraffic.firstMonth})::text`, newestMonth: sql<string | null>`max(${airportAnnualTraffic.newestMonth})::text` }).from(airportAnnualTraffic),
     db.select({ firstMonth: sql<string | null>`min(${routeMonthlyPassengers.month})::text`, newestMonth: sql<string | null>`max(${routeMonthlyPassengers.month})::text` }).from(routeMonthlyPassengers),
     db.select({ firstMonth: sql<string | null>`min(${airportCongestion.firstMonth})::text`, newestMonth: sql<string | null>`max(${airportCongestion.newestMonth})::text` }).from(airportCongestion),
   ]);
-  return { traffic, routes, delays };
+  return { expansion, routes, delays };
 }

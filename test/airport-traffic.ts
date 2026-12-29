@@ -2,6 +2,11 @@ type Years = [number, number, number, number];
 
 const NEWEST_MONTH = Date.UTC(2026, 7);
 
+export const routeRow = (code: string, month: string, passengers: number, seats: number, destination = 'XXX', cargo = false) =>
+  `('${code}', '${destination}', '${month}', ${cargo}, 500, false, 1, ${passengers}, ${seats})`;
+
+export const fillRoutes = (rows: string[]) => `insert into flight_routes values ${rows.join(', ')}; refresh materialized view airport_annual_traffic;`;
+
 const monthBefore = (back: number) => {
   const month = new Date(NEWEST_MONTH);
   month.setUTCMonth(month.getUTCMonth() - back);
@@ -11,7 +16,7 @@ const monthBefore = (back: number) => {
 export function trafficRows(code: string, passengers: Years, seatsFilled: number) {
   return Array.from({ length: 48 }, (_, back) => {
     const monthly = passengers[3 - Math.floor(back / 12)] / 12;
-    return `('${code}', '${monthBefore(back)}', ${monthly}, ${Math.round(monthly / seatsFilled)})`;
+    return routeRow(code, monthBefore(back), monthly, Math.round(monthly / seatsFilled));
   }).join(', ');
 }
 

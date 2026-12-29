@@ -14,14 +14,13 @@ import type { Airport, Candidate, Figures, YearTotal } from '@/common/types/rank
 import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
 import { RUNWAY_CLOSURES } from './constants';
-import type { AirportPlace, AirportTotal, CongestionRow, FillLevel, LongFlightRoute, RouteMonth, SetCongestionWeightsInput, TrafficMonth } from './types';
+import type { AirportPlace, AirportTotal, AnnualTraffic, CongestionRow, FillLevel, LongFlightRoute, RouteMonth, SetCongestionWeightsInput, TrafficMonth } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
 export const MONTHS_IN_YEAR = 12;
 
 export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 const mapKeys = <Key extends string>(keys: readonly Key[], valueOf: (key: Key) => number) => Object.fromEntries(keys.map((key) => [key, valueOf(key)])) as Record<Key, number>;
-const toMonthNumber = (month: string) => Number(month.slice(0, 4)) * MONTHS_IN_YEAR + Number(month.slice(5, 7));
 const calculatePercentChange = (from: number, to: number, years = 1) => ((to / from) ** (1 / years) - 1) * 100;
 
 export const getOurWeights = (): Weights => ({ ...weightsPercent });
@@ -37,16 +36,16 @@ export function shareWeights<Key extends string>(keys: readonly Key[], ours: Rec
 
 export const chooseWeights = (asked: Partial<Weights>): Weights => shareWeights(FACTS, weightsPercent, asked);
 
-export function sumTrafficByYear(months: TrafficMonth[], newest: string, years: number): YearTotal[] | undefined {
-  if (months.length !== years * MONTHS_IN_YEAR) return undefined;
-  const totals = Array.from({ length: years }, () => ({ passengers: 0, seats: 0 }));
-  for (const { month, passengers, seats } of months) {
-    const year = totals[years - 1 - Math.floor((toMonthNumber(newest) - toMonthNumber(month)) / MONTHS_IN_YEAR)];
-    year.passengers += passengers;
-    year.seats += seats;
-  }
+export function readYearTotals(traffic: AnnualTraffic | null, years: number): YearTotal[] | undefined {
+  if (traffic?.months !== years * MONTHS_IN_YEAR) return undefined;
+  const totals = traffic.passengersByYear.map((passengers, year) => ({ passengers, seats: traffic.seatsByYear[year] }));
   return totals.every(({ passengers, seats }) => passengers > 0 && seats > 0) ? totals : undefined;
 }
+
+export const findComparedPeriod = (traffic: AnnualTraffic[]) => ({
+  firstMonth: traffic.map(({ firstMonth }) => firstMonth).sort()[0],
+  newestMonth: traffic.map(({ newestMonth }) => newestMonth).sort()[traffic.length - 1],
+});
 
 const measureCandidate = (years: YearTotal[], gates: number): Figures => {
   const [before, now] = years.slice(-2);

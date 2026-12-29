@@ -279,7 +279,7 @@
         "equal": "Scores less than {points} points apart count as about equal."
       },
       "sources": {
-        "traffic": "Passengers and seats: US Department of Transportation, T-100, data until {until}.",
+        "traffic": "Passengers and seats: US Department of Transportation, T-100 Segment, data until {until}. We load this file by hand and check it against the BTS traffic API.",
         "gates": "Gates: © OpenStreetMap contributors, with Worcester from Wikipedia. Counted in December 2026."
       }
     },
@@ -813,9 +813,9 @@
     "sourcesTitle": "Sources",
     "sourceMonths": "Months used: {from} to {until}.",
     "sources": {
-      "traffic": {
-        "name": "BTS T-100 by airport",
-        "use": "Passengers and seats for each airport and month. Used for terminal expansion."
+      "expansion": {
+        "name": "BTS T-100 Segment, four years",
+        "use": "Passengers and seats for each airport and month. Used for terminal expansion. We load this file by hand and check it against the BTS T-100 by airport traffic API."
       },
       "routes": {
         "name": "BTS T-100 Segment",

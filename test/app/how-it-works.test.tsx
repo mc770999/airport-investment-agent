@@ -17,7 +17,7 @@ const failure = { ok: false, code: 'UNEXPECTED', canRetry: true } as const;
 const page = async () => renderToStaticMarkup(await HowItWorksPage());
 
 beforeEach(() => {
-  vi.mocked(getDataPeriods).mockResolvedValue({ ok: true, data: { traffic: { firstMonth: '2022-09-01', newestMonth: '2026-08-01' }, routes: year, delays: year } });
+  vi.mocked(getDataPeriods).mockResolvedValue({ ok: true, data: { expansion: { firstMonth: '2022-09-01', newestMonth: '2026-08-01' }, routes: year, delays: year } });
 });
 
 test('every question has its section and a link to it', async () => {
@@ -53,6 +53,16 @@ test('the page states the limits of the numbers', async () => {
   expect(html).toContain('only flights inside the US');
 });
 
+test('terminal expansion shows its own months, and the traffic API is not listed as a source of an answer', async () => {
+  const html = await page();
+  const { expansion, routes } = messages.method.sources;
+  const listedFrom = (name: string) => html.slice(html.indexOf(`>${name}</a>`)).split('</li>')[0];
+  expect(listedFrom(expansion.name)).toContain('Months used: September 2022 to August 2026.');
+  expect(listedFrom(routes.name)).toContain('Months used: September 2025 to August 2026.');
+  expect(html).not.toContain('data.bts.gov');
+  expect(html).not.toContain('>BTS T-100 by airport</a>');
+});
+
 test('every source has a link', async () => {
   const html = await page();
   const links = [...SOURCES.map(({ href }) => href), ...Object.values(RUNWAY_CLOSURES).flatMap(({ sources }) => sources)];
@@ -64,7 +74,7 @@ test('a failed settings action shows the error text', async () => {
   const html = await page();
   expect(html).toContain(messages.errors.UNEXPECTED);
   expect(html).not.toContain(messages.method.questions.congestion.shows);
-  expect(html).toContain(SOURCES[0].href);
+  expect(html).toContain(SOURCES[0].href.replaceAll('&', '&amp;'));
 });
 
 test('without the months the sources are still listed, with the reason', async () => {
@@ -72,5 +82,5 @@ test('without the months the sources are still listed, with the reason', async (
   const html = await page();
   expect(html).toContain(messages.errors.AIRPORT_DATA_MISSING);
   expect(html).not.toContain('Months used');
-  expect(html).toContain(SOURCES[0].href);
+  expect(html).toContain(SOURCES[0].href.replaceAll('&', '&amp;'));
 });

@@ -2,9 +2,9 @@ import { expect, test, vi } from 'vitest';
 import { rankExpansionCandidates } from '@/server/modules/airports/service';
 
 vi.mock('@/server/db', async () => {
-  const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
+  const { NEW_ENGLAND, fillRoutes, trafficRows } = await import('../../../airport-traffic');
   const traffic = ['BOS', 'ACK', 'JFK', 'OLD'].map((code) => trafficRows(code, [12_000, 12_000, 12_000, 12_000], 0.8));
-  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} insert into airport_traffic values ${traffic.join(', ')}`) };
+  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} ${fillRoutes(traffic)}`) };
 });
 
 test('only open airports in New England with a known gate count are scored', async () => {

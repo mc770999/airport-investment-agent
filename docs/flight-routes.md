@@ -1,7 +1,8 @@
 # Flight routes: the new table, and how it compares with the airport API
 
 `npm run load:routes` fills `flight_routes` and refreshes the views `airport_annual_traffic`, `airport_congestion`, `route_annual_totals` and `route_monthly_passengers`.
-[Question 3](question-3.md) reads `route_annual_totals` and [question 4](question-4.md) reads `route_monthly_passengers`. Question 1 still uses `airport_traffic`.
+[Question 1](question-1.md) reads `airport_annual_traffic`, [question 3](question-3.md) reads `route_annual_totals` and [question 4](question-4.md) reads `route_monthly_passengers`.
+The command runs only by hand. The airport API is used to check the route file.
 
 ## The table
 
@@ -30,6 +31,8 @@ cannot compare it.
 changes PBI to DJT.
 
 ## Question 1 gives the same scores
+
+Checked in December 2026, before question 1 moved from `airport_traffic` to the view.
 
 | Airport | From `airport_traffic` | From `airport_annual_traffic` |
 |---|---|---|

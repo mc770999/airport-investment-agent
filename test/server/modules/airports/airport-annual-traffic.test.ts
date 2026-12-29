@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { expect, test } from 'vitest';
+import { airportSettings } from '@/server/modules/airports/config';
 import { airportAnnualTraffic } from '@/server/modules/airports/tables';
 import { createTestDatabase } from '../../../database';
 
@@ -21,6 +22,13 @@ test('each airport gets four 12-month years without cargo planes', () => {
 
 test('an airport with missing months can be recognised', () => {
   expect(rows[1]).toMatchObject({ airportCode: 'PWM', months: 2, passengersByYear: [20] });
+});
+
+test('the view holds as many years as the score compares', () => {
+  const { comparedYears } = airportSettings.traffic;
+  expect(rows[0].passengersByYear).toHaveLength(comparedYears);
+  expect(rows[0].seatsByYear).toHaveLength(comparedYears);
+  expect(rows[0].months).toBe(comparedYears * 12);
 });
 
 test('the app may read the view and the table, but not change them', async () => {

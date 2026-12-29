@@ -11,15 +11,15 @@ import { fetchTraffic } from '@/server/infra/traffic-api';
 import { airportSettings } from './config';
 import { findCongestionData, findDataPeriods, findExpansionData, findLongFlightData, findStatesWithRegion, findTrafficLoadData, findUnmetDemandData, saveTraffic } from './repository';
 import type { CompareCongestionInput, CalculateLongFlightShareInput, LoadedTraffic, RankExpansionCandidatesInput, SetLongFlightRulesInput, SetVeryFullLimitInput, EstimateUnmetDemandInput } from './types';
-import { describeCongestionAirport, countLongFlights, filterByFlightType, findHigherScore, isOurWeights, isSameRules, isSameWeights, listLongFlightDestinations, buildLongFlightSettings, measureCongestion, MONTHS_IN_YEAR, findMoreCongested, getOurWeights, scoreCandidate, scoreCongestion, listScoringRules, shareWeights, subtractMonths, sum, chooseComparedWeights, sumTrafficByYear, findClosureDuring, compareWithLargeAirports, listDelayClues, estimateTurnedAway, pickFullestLargeRoutes, findFullestMonth, pickLargestEstimates, findNearbyAirports, calculatePercent, summarizeRoutes, sumTotals, buildUnmetDemandRules, buildVeryFullSettings, calculateVeryFullShare, findAirportsWithoutNewestMonth } from './utils';
+import { describeCongestionAirport, countLongFlights, filterByFlightType, findHigherScore, isOurWeights, isSameRules, isSameWeights, listLongFlightDestinations, buildLongFlightSettings, measureCongestion, MONTHS_IN_YEAR, findMoreCongested, getOurWeights, scoreCandidate, scoreCongestion, listScoringRules, shareWeights, subtractMonths, sum, chooseComparedWeights, readYearTotals, findComparedPeriod, findClosureDuring, compareWithLargeAirports, listDelayClues, estimateTurnedAway, pickFullestLargeRoutes, findFullestMonth, pickLargestEstimates, findNearbyAirports, calculatePercent, summarizeRoutes, sumTotals, buildUnmetDemandRules, buildVeryFullSettings, calculateVeryFullShare, findAirportsWithoutNewestMonth } from './utils';
 
 export async function getDataPeriods(): Promise<DataPeriods> {
-  const { traffic, routes, delays } = await findDataPeriods(airportSettings.traffic.comparedYears);
+  const { expansion, routes, delays } = await findDataPeriods();
   const requireLoaded = ({ firstMonth, newestMonth }: { firstMonth: string | null; newestMonth: string | null }) => {
     if (!firstMonth || !newestMonth) throw new AirportDataMissingError();
     return { firstMonth, newestMonth };
   };
-  return { traffic: requireLoaded(traffic), routes: requireLoaded(routes), delays: requireLoaded(delays) };
+  return { expansion: requireLoaded(expansion), routes: requireLoaded(routes), delays: requireLoaded(delays) };
 }
 
 async function loadTrafficFrom(codes: string[], firstMonth: string): Promise<LoadedTraffic> {
@@ -55,13 +55,12 @@ export async function listRegions(): Promise<Region[]> {
 export async function rankExpansionCandidates({ region, weights = getOurWeights() }: RankExpansionCandidatesInput): Promise<Ranking> {
   const { comparedYears } = airportSettings.traffic;
   const { closeBelowPoints } = airportSettings.score;
-  const { airports, traffic } = await findExpansionData(region, comparedYears);
-  if (airports.length === 0 || traffic.length === 0) throw new AirportDataMissingError();
+  const airports = await findExpansionData(region);
+  const loaded = airports.flatMap(({ traffic }) => traffic ?? []);
+  if (loaded.length === 0) throw new AirportDataMissingError();
 
-  const months = traffic.map(({ month }) => month).sort();
-  const [firstMonth, newestMonth] = [months[0], months[months.length - 1]];
-  const byAirport = Map.groupBy(traffic, ({ airportCode }) => airportCode);
-  const measured = airports.map((airport) => ({ airport, years: sumTrafficByYear(byAirport.get(airport.code) ?? [], newestMonth, comparedYears) }));
+  const { firstMonth, newestMonth } = findComparedPeriod(loaded);
+  const measured = airports.map(({ traffic, ...airport }) => ({ airport, years: readYearTotals(traffic, comparedYears) }));
   const candidates = measured.flatMap(({ airport, years }) => (years ? scoreCandidate(airport, years, weights) : [])).sort((a, b) => b.score - a.score || b.traffic.thisYear.passengers - a.traffic.thisYear.passengers);
 
   return {

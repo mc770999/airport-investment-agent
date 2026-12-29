@@ -1,13 +1,14 @@
 import messages from '@/common/messages/en.json';
 
-const { traffic, routes, delays, airports, runways, runwayAirports, gates, regions, worcester } = messages.method.sources;
+const { expansion, routes, delays, airports, runways, runwayAirports, gates, regions, worcester } = messages.method.sources;
 
 const BTS_TABLE = 'https://www.transtats.bts.gov/DL_SelectFields.aspx';
+const SEGMENT_TABLE = `${BTS_TABLE}?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4%20Pn44vr45`;
 const FAA_LAYERS = 'https://services6.arcgis.com/ssFJjBXIUyZDrSYZ/arcgis/rest/services';
 
 export const SOURCES = [
-  { ...traffic, period: 'traffic', href: 'https://data.bts.gov/d/r495-tyji' },
-  { ...routes, period: 'routes', href: `${BTS_TABLE}?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4%20Pn44vr45` },
+  { ...expansion, period: 'expansion', href: SEGMENT_TABLE },
+  { ...routes, period: 'routes', href: SEGMENT_TABLE },
   { ...delays, period: 'delays', href: 'https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FGJ&QO_fu146_anzr=b0-gvzr' },
   { ...airports, href: `${BTS_TABLE}?gnoyr_VQ=FLL&QO_fu146_anzr=N8vn6v10%20f722146%20gnoyrf` },
   { ...runways, href: `${FAA_LAYERS}/Runways/FeatureServer/0` },
