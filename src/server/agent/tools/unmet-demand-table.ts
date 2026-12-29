@@ -35,7 +35,7 @@ function rowsOf({ passengers, seats, seatsFilled, fullestMonth, veryFull, estima
       cells: [percent(veryFull.share), veryFull.usesOurs ? text.none : fillText(text.withOurLimit, { limit: percent(veryFull.ourPercent), percent: percent(veryFull.ourShare) })],
       reasons: [fillText(text.reasons.veryFull, { limit: percent(veryFull.percent), ours: percent(veryFull.ourPercent) })],
     },
-    { name: text.rows.estimate, tag: estimated, cells: [passengerRange(estimate.passengers), text.none], reasons: [fillText(text.reasons.estimate, spreadsOf(rules)), text.reasons.upperLimit] },
+    { name: text.rows.estimate, tag: estimated, cells: [passengerRange(estimate.passengers), text.none], reasons: [fillText(text.reasons.estimate, spreadsOf(rules)), text.reasons.rough] },
     {
       name: text.rows.share, tag: estimated,
       cells: [shareRange(estimate.share), comparison.share ? fillText(text.typical, { range: shareRange(comparison.share) }) : text.none],
@@ -109,7 +109,7 @@ function notesUnderTable(result: UnmetDemand): TableResult['notes'] {
         fillText(assumptions.veryFull, { limit: percent(veryFull.ourPercent) }), fillText(assumptions.nearby, { miles: count(rules.nearbyMiles) }), assumptions.clues,
       ],
     },
-    { title: text.limitsTitle, items: [limits.upperLimit, limits.unchecked, limits.spread, limits.missing, limits.clues] },
+    { title: text.limitsTitle, items: [limits.notLost, limits.unchecked, limits.spread, limits.missing, limits.clues] },
     {
       title: text.sourcesTitle,
       items: [

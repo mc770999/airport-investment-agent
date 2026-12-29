@@ -12,6 +12,12 @@ export class ApiKeyNeededError extends AppError {
   }
 }
 
+export class ScheduleOnlyError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('SCHEDULE_ONLY', options);
+  }
+}
+
 export class ConversationNotFoundError extends AppError {
   constructor(options?: ErrorOptions) {
     super('CONVERSATION_NOT_FOUND', options);
@@ -93,6 +99,18 @@ export class VoiceDailyLimitError extends AppError {
 export class AirportDataMissingError extends AppError {
   constructor(options?: ErrorOptions) {
     super('AIRPORT_DATA_MISSING', options);
+  }
+}
+
+export class NewestMonthMissingError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('NEWEST_MONTH_MISSING', options);
+  }
+}
+
+export class TrafficApiFailedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('TRAFFIC_API_FAILED', options);
   }
 }
 

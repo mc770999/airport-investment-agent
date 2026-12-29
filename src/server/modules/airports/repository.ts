@@ -1,8 +1,9 @@
 import 'server-only';
-import { and, eq, getViewSelectedFields, gt, gte, inArray, isNotNull, ne, sql, type SQLWrapper } from 'drizzle-orm';
-import { db } from '@/server/db';
+import { and, eq, getViewSelectedFields, gt, gte, inArray, isNotNull, max, ne, sql, type SQLWrapper } from 'drizzle-orm';
+import { db, withLoader } from '@/server/db';
+import { airportSettings } from './config';
 import { airportCongestion, airportGates, airports, airportTraffic, routeAnnualTotals, routeMonthlyPassengers, states } from './tables';
-import type { CongestionData, DataPeriodsData, ExpansionData, LongFlightData, UnmetDemandData } from './types';
+import type { CongestionData, DataPeriodsData, ExpansionData, LongFlightData, TrafficLoadData, TrafficMonth, UnmetDemandData } from './types';
 
 export const findStatesWithRegion = () => db.select({ code: states.code, region: sql<string>`${states.region}` }).from(states).where(isNotNull(states.region)).orderBy(states.region, states.code);
 
@@ -16,6 +17,24 @@ const findScoredAirport = async (code: string) => {
     .where(and(eq(airports.code, code), isScored));
   return airport;
 };
+
+export async function findTrafficLoadData(): Promise<TrafficLoadData> {
+  const [found, [{ newestSaved }]] = await Promise.all([
+    db.select({ code: airports.code }).from(airports).innerJoin(states, stateOfAirport).innerJoin(airportGates, gatesOfAirport).where(isScored).orderBy(airports.code),
+    db.select({ newestSaved: max(airportTraffic.month) }).from(airportTraffic),
+  ]);
+  return { codes: found.map(({ code }) => code), newestSaved };
+}
+
+export const saveTraffic = (rows: TrafficMonth[]) =>
+  withLoader((loader) =>
+    loader.transaction(async (save) => {
+      for (let start = 0; start < rows.length; start += airportSettings.traffic.rowsPerInsert) {
+        await save.insert(airportTraffic).values(rows.slice(start, start + airportSettings.traffic.rowsPerInsert))
+          .onConflictDoUpdate({ target: [airportTraffic.airportCode, airportTraffic.month], set: { passengers: sql`excluded.passengers`, seats: sql`excluded.seats` } });
+      }
+    }),
+  );
 
 const findCities = async (codes: SQLWrapper) => {
   const found = await db.select({ code: airports.code, city: airports.city }).from(airports).where(and(inArray(airports.code, codes), eq(airports.closed, false)));

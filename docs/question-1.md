@@ -94,7 +94,7 @@ All three read the same settings as the calculation, so they cannot say somethin
 
 | Data | Source | How we get it |
 |---|---|---|
-| Passengers and seats by month | US Department of Transportation, [T-100 by airport](https://data.bts.gov/d/r495-tyji) | One API request, saved in one table: `npm run load:traffic` |
+| Passengers and seats by month | US Department of Transportation, [T-100 by airport](https://data.bts.gov/d/r495-tyji) | One API request, saved in one table. `npm run load:traffic` loads five years. Every Monday, Vercel loads only from two months before the last saved month until now |
 | Airports, cities and states | US Department of Transportation, [Master Coordinate table](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FLL&QO_fu146_anzr=N8vn6v10%20f722146%20gnoyrf) | Saved in `airports`, `states` and `regions`: `npm run load:airports` |
 | Gates | OpenStreetMap, and Wikipedia for Worcester, counted in December 2026 | Saved in `airport_gates`, with the source of each count: `npm run load:gates` |
 
@@ -102,11 +102,15 @@ All three read the same settings as the calculation, so they cannot say somethin
 `rankCandidates`, from the 9 Census divisions. Their names and states come from the tables `regions` and `states`. New England has 11 such airports, and the US has 227. The scales are
 the same everywhere, so scores from two regions can be compared.
 
+**Why the weekly job reads two saved months again:** airlines can report late, so a saved month can still change.
+A correction to an older month needs `npm run load:traffic`.
+
 **Airports without the newest month.** `load:traffic` saves the others and names the missing ones. If more than 10%
 are missing, the month is not fully published yet, so it saves nothing. An airport with a missing month has no score.
 `load:gates` prints every count that changed, because one gate more or less changes the score of a small airport a lot.
 
 We save the traffic because the API often answers "unavailable", and new months come only once a month.
+If the request fails, or an airport does not have the newest month yet, nothing is saved and the old data stays.
 
 **The next way to load it.** `npm run load:routes` saves the traffic of each route in `flight_routes`, from the
 T-100 route file, and compares it with the API above. The view `airport_annual_traffic` then has the four years of each

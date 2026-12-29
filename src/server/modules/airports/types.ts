@@ -1,11 +1,12 @@
 import type { InferSelectViewModel } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Airport } from '@/common/types/ranking';
-import type { compareCongestionSchema, calculateLongFlightShareSchema, rankExpansionCandidatesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, estimateUnmetDemandSchema } from './schemas';
+import type { compareCongestionSchema, calculateLongFlightShareSchema, rankExpansionCandidatesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, estimateUnmetDemandSchema, updateTrafficSchema } from './schemas';
 import type { airportTraffic, airportCongestion, routeAnnualTotals, routeMonthlyPassengers } from './tables';
 
 export type TrafficMonth = typeof airportTraffic.$inferSelect;
 export type RankExpansionCandidatesInput = z.infer<typeof rankExpansionCandidatesSchema.input>;
+export type LoadedTraffic = z.infer<typeof updateTrafficSchema.output>;
 export type LongFlightRoute = InferSelectViewModel<typeof routeAnnualTotals>;
 export type CalculateLongFlightShareInput = z.infer<typeof calculateLongFlightShareSchema.input>;
 export type SetLongFlightRulesInput = z.infer<typeof setLongFlightRulesSchema.input>;
@@ -24,6 +25,7 @@ export type UnmetDemandData = {
   airport: FoundAirport; months: RouteMonth[]; period: Period; totals: AirportTotal[]; places: AirportPlace[];
   congestion: CongestionRow[]; largeAirportLevels: FillLevel[]; cities: Map<string, string>;
 };
+export type TrafficLoadData = { codes: string[]; newestSaved: string | null };
 export type DataPeriodsData = { traffic: Period; routes: Period; delays: Period };
 export type AirportPlace = { code: string; city: string; latitude: number | null; longitude: number | null };
 export type SetVeryFullLimitInput = z.infer<typeof setVeryFullLimitSchema.input>;

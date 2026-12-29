@@ -1,6 +1,7 @@
 'use server';
+import { requireCronSecret } from '@/server/infra/cron-secret';
 import { runAction } from '@/server/infra/run-action';
-import { compareCongestionSchema, dataPeriodsActionSchema, methodSettingsActionSchema, longFlightSettingsActionSchema, calculateLongFlightShareSchema, rankExpansionCandidatesSchema, regionsSchema, scoringRulesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, setWeightsSchema, estimateUnmetDemandSchema, veryFullSettingsActionSchema } from './schemas';
+import { compareCongestionSchema, dataPeriodsActionSchema, methodSettingsActionSchema, longFlightSettingsActionSchema, calculateLongFlightShareSchema, rankExpansionCandidatesSchema, regionsSchema, scoringRulesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, setWeightsSchema, estimateUnmetDemandSchema, updateTrafficSchema, veryFullSettingsActionSchema } from './schemas';
 import * as service from './service';
 import { chooseCongestionWeights, chooseWeights, buildLongFlightSettings, buildMethodSettings, listScoringRules, buildVeryFullSettings } from './utils';
 
@@ -15,6 +16,11 @@ export const getRegions = runAction('getRegions', regionsSchema, service.listReg
 export const setWeights = runAction('setWeights', setWeightsSchema, async (chosen) => chooseWeights(chosen));
 
 export const rankExpansionCandidates = runAction('rankExpansionCandidates', rankExpansionCandidatesSchema, service.rankExpansionCandidates);
+
+export const updateTraffic = runAction('updateTraffic', updateTrafficSchema, async (authorization) => {
+  requireCronSecret(authorization);
+  return service.updateTraffic();
+});
 
 export const getLongFlightSettings = runAction('getLongFlightSettings', longFlightSettingsActionSchema, async () => buildLongFlightSettings());
 

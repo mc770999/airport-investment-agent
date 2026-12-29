@@ -88,7 +88,7 @@ export default async function HowItWorksPage() {
         {veryFull.ok && method.ok ? (
           <MethodQuestion
             text={filled(questions.unmetDemand, {
-              veryFull: veryFull.data.ourPercent, minPercent: veryFull.data.minPercent, maxPercent: veryFull.data.maxPercent,
+              months: method.data.monthsInPeriod, veryFull: veryFull.data.ourPercent, minPercent: veryFull.data.minPercent, maxPercent: veryFull.data.maxPercent,
               low: method.data.unmetDemand.lowSpreadPercent, high: method.data.unmetDemand.highSpreadPercent, cap: method.data.unmetDemand.maxFilledPercent,
               minFlights: method.data.unmetDemand.minMonthlyFlights, same: method.data.unmetDemand.sameBelowPercent,
               largeRoute: count(method.data.unmetDemand.largeRoutePassengers), largeAirport: count(method.data.unmetDemand.largeAirportPassengers),

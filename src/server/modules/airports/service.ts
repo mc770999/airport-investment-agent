@@ -1,4 +1,4 @@
-import { AirportDataMissingError, AirportNotFoundError, CongestionDataMissingError, LongFlightDistanceNotAllowedError, SameAirportError, UnmetDemandNotEstimatedError, VeryFullLimitNotAllowedError } from '@/common/errors/errors';
+import { AirportDataMissingError, AirportNotFoundError, CongestionDataMissingError, LongFlightDistanceNotAllowedError, NewestMonthMissingError, SameAirportError, UnmetDemandNotEstimatedError, VeryFullLimitNotAllowedError } from '@/common/errors/errors';
 import { congestionMeasureSchema } from '@/common/schemas/congestion-schema';
 import { flightChoiceSchema } from '@/common/schemas/long-flight-schema';
 import type { Congestion } from '@/common/types/congestion';
@@ -7,10 +7,11 @@ import type { DataPeriods } from '@/common/types/method';
 import type { Ranking } from '@/common/types/ranking';
 import type { Region } from '@/common/types/region';
 import type { UnmetDemand } from '@/common/types/unmet-demand';
+import { fetchTraffic } from '@/server/infra/traffic-api';
 import { airportSettings } from './config';
-import { findCongestionData, findDataPeriods, findExpansionData, findLongFlightData, findStatesWithRegion, findUnmetDemandData } from './repository';
-import type { CompareCongestionInput, CalculateLongFlightShareInput, RankExpansionCandidatesInput, SetLongFlightRulesInput, SetVeryFullLimitInput, EstimateUnmetDemandInput } from './types';
-import { describeCongestionAirport, countLongFlights, filterByFlightType, findHigherScore, isOurWeights, isSameRules, isSameWeights, listLongFlightDestinations, buildLongFlightSettings, measureCongestion, MONTHS_IN_YEAR, findMoreCongested, getOurWeights, scoreCandidate, scoreCongestion, listScoringRules, shareWeights, sum, chooseComparedWeights, sumTrafficByYear, findClosureDuring, compareWithLargeAirports, listDelayClues, estimateTurnedAway, pickFullestLargeRoutes, findFullestMonth, pickLargestEstimates, findNearbyAirports, calculatePercent, summarizeRoutes, sumTotals, buildUnmetDemandRules, buildVeryFullSettings, calculateVeryFullShare } from './utils';
+import { findCongestionData, findDataPeriods, findExpansionData, findLongFlightData, findStatesWithRegion, findTrafficLoadData, findUnmetDemandData, saveTraffic } from './repository';
+import type { CompareCongestionInput, CalculateLongFlightShareInput, LoadedTraffic, RankExpansionCandidatesInput, SetLongFlightRulesInput, SetVeryFullLimitInput, EstimateUnmetDemandInput } from './types';
+import { describeCongestionAirport, countLongFlights, filterByFlightType, findHigherScore, isOurWeights, isSameRules, isSameWeights, listLongFlightDestinations, buildLongFlightSettings, measureCongestion, MONTHS_IN_YEAR, findMoreCongested, getOurWeights, scoreCandidate, scoreCongestion, listScoringRules, shareWeights, subtractMonths, sum, chooseComparedWeights, sumTrafficByYear, findClosureDuring, compareWithLargeAirports, listDelayClues, estimateTurnedAway, pickFullestLargeRoutes, findFullestMonth, pickLargestEstimates, findNearbyAirports, calculatePercent, summarizeRoutes, sumTotals, buildUnmetDemandRules, buildVeryFullSettings, calculateVeryFullShare, findAirportsWithoutNewestMonth } from './utils';
 
 export async function getDataPeriods(): Promise<DataPeriods> {
   const { traffic, routes, delays } = await findDataPeriods(airportSettings.traffic.comparedYears);
@@ -19,6 +20,30 @@ export async function getDataPeriods(): Promise<DataPeriods> {
     return { firstMonth, newestMonth };
   };
   return { traffic: requireLoaded(traffic), routes: requireLoaded(routes), delays: requireLoaded(delays) };
+}
+
+async function loadTrafficFrom(codes: string[], firstMonth: string): Promise<LoadedTraffic> {
+  const { minWithNewestMonthPercent } = airportSettings.traffic;
+  if (codes.length === 0) throw new AirportDataMissingError();
+
+  const rows = await fetchTraffic(codes, firstMonth);
+  const { newestMonth, late, latePercent } = findAirportsWithoutNewestMonth(codes, rows);
+  if (!newestMonth || latePercent > 100 - minWithNewestMonthPercent) throw new NewestMonthMissingError({ cause: late });
+
+  await saveTraffic(rows);
+  return { months: rows.length, airports: codes.length, firstMonth, newestMonth, withoutNewestMonth: late };
+}
+
+const findFirstLoadedMonth = () => `${new Date().getFullYear() - airportSettings.traffic.loadedYears}-01-01`;
+
+export async function loadTraffic() {
+  const { codes } = await findTrafficLoadData();
+  return loadTrafficFrom(codes, findFirstLoadedMonth());
+}
+
+export async function updateTraffic() {
+  const { codes, newestSaved } = await findTrafficLoadData();
+  return loadTrafficFrom(codes, newestSaved ? subtractMonths(newestSaved, airportSettings.traffic.rereadMonths) : findFirstLoadedMonth());
 }
 
 export async function listRegions(): Promise<Region[]> {
