@@ -122,9 +122,10 @@
 
 @layer components {
   .ask-bar {
-    @apply sticky bottom-6 isolate z-2 col-start-1 row-span-2 row-start-1 w-full max-w-2xl self-end;
+    @apply sticky bottom-6 isolate z-2 col-start-1 row-span-2 row-start-1 w-full max-w-3xl self-end;
     --scroll-end: 4rem;
-    main:not([data-still]) > & { @apply h-16; }
+    main:not([data-still]) > & { @apply h-16 max-w-2xl; }
+    main[data-animated] > & { @apply transition-[max-width] duration-900 ease-[cubic-bezier(0.65,0,0.35,1)]; }
   }
   /* Tables of the tools: only the moving part of the scrollbar shows, and only while the mouse or keyboard is on the table. */
   .tool-table > [data-slot='table-container'] {
