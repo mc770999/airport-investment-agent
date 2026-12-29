@@ -1,4 +1,4 @@
-export { SOURCES } from './constants';
+export { SOURCE_GROUPS } from './constants';
 export { MethodIntro } from './components/method-intro';
 export { MethodNav } from './components/method-nav';
 export { MethodQuestion } from './components/method-question';
