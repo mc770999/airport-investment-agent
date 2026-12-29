@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { AirportMessage } from '@/common/types/airport-message';
-import type { Visibility } from '@/common/schemas/conversation-schema';
+import type { Visibility } from '@/common/types/conversation';
 import { db } from '@/server/db';
 import { conversations, messages, users } from './tables';
 import { conversationSettings } from './config';

@@ -15,7 +15,10 @@ export function ToolMessage({ part: { state, output }, isLast }: { part: ToolPar
 
   switch (output.data.kind) {
     case 'table': return <ToolResultCard {...output.data} />;
-    case 'weights': return <StatusText text={output.data.text} />;
+    case 'weights':
+    case 'congestionWeights':
+    case 'longFlightRules':
+    case 'veryFullLimit': return <StatusText text={output.data.text} />;
     case 'choices': return <ChoicesCard {...output.data} canChoose={isLast && isOwner && !answering} />;
   }
 }

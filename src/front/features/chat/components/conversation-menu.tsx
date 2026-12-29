@@ -2,7 +2,7 @@
 import { EllipsisIcon, ShareIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 import messages from '@/common/messages/en.json';
-import type { ConversationSummary } from '@/common/schemas/conversation-schema';
+import type { ConversationSummary } from '@/common/types/conversation';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/front/components/ui/dropdown-menu';
 import { SidebarMenuAction } from '@/front/components/ui/sidebar';
 import { DeleteDialog } from './delete-dialog';

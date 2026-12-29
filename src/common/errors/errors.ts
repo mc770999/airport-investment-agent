@@ -54,6 +54,30 @@ export class AnswerFailedError extends AppError {
   }
 }
 
+export class NoSpeechHeardError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('NO_SPEECH_HEARD', options);
+  }
+}
+
+export class TranscriptionFailedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('TRANSCRIPTION_FAILED', options);
+  }
+}
+
+export class VoiceLimitError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VOICE_LIMIT', options);
+  }
+}
+
+export class VoiceDailyLimitError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VOICE_DAILY_LIMIT', options);
+  }
+}
+
 export class AirportDataMissingError extends AppError {
   constructor(options?: ErrorOptions) {
     super('AIRPORT_DATA_MISSING', options);
@@ -75,5 +99,41 @@ export class TrafficApiFailedError extends AppError {
 export class InvalidResultError extends AppError {
   constructor(options?: ErrorOptions) {
     super('INVALID_RESULT', options);
+  }
+}
+
+export class AirportNotFoundError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('AIRPORT_NOT_FOUND', options);
+  }
+}
+
+export class LongFlightDistanceNotAllowedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('LONG_FLIGHT_DISTANCE_NOT_ALLOWED', options);
+  }
+}
+
+export class CongestionDataMissingError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('CONGESTION_DATA_MISSING', options);
+  }
+}
+
+export class SameAirportError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('SAME_AIRPORT', options);
+  }
+}
+
+export class VeryFullLimitNotAllowedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VERY_FULL_LIMIT_NOT_ALLOWED', options);
+  }
+}
+
+export class UnmetDemandNotEstimatedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('UNMET_DEMAND_NOT_ESTIMATED', options);
   }
 }

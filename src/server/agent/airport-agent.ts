@@ -1,37 +1,45 @@
 import { isStepCount, type LanguageModel, type StepResult, ToolLoopAgent } from 'ai';
 import { AnswerFailedError } from '@/common/errors/errors';
-import { getScoringRules } from '@/server/modules/airports/action';
+import { getLongFlightSettings, getRegions, getScoringRules, getVeryFullSettings } from '@/server/modules/airports/action';
 import { agentSettings } from './config';
 import { agentInstructions } from './instructions';
-import { type AgentState, toolsContextFrom, weightsIn } from './state';
+import { type AgentState, stateChangeIn, TOOLS_USING_STATE, toolsContextFrom } from './state';
 import { airportTools } from './tools';
 
-type AirportTools = Awaited<ReturnType<typeof airportTools>>;
+type AirportTools = ReturnType<typeof airportTools>;
 type Step = StepResult<AirportTools, AgentState>;
 
 const waitsForChoice = ({ steps }: { steps: Step[] }) => steps[steps.length - 1].toolResults.some(({ toolName }) => toolName === 'offerChoices');
 
-const newWeightsIn = (step?: Step) => step?.toolResults.flatMap((result) => (result.toolName === 'setWeights' && !result.dynamic ? (weightsIn(result.output) ?? []) : [])).at(-1);
+const stateChangesIn = (results: Step['toolResults']): AgentState =>
+  Object.assign({}, ...results.map((result) => (!result.dynamic && (result.toolName === 'setWeights' || result.toolName === 'setLongFlightRules' || result.toolName === 'setCongestionWeights' || result.toolName === 'setVeryFullLimit') ? stateChangeIn(result.output) : {})));
 
-function prepareStep({ steps, stepNumber, runtimeContext }: { steps: Step[]; stepNumber: number; runtimeContext: AgentState }) {
-  const lastStep = steps.at(-1);
-  const newWeights = newWeightsIn(lastStep);
-  const state = newWeights ? { weights: newWeights } : runtimeContext;
-  const rankedWithOldWeights = newWeights && lastStep?.toolResults.some(({ toolName }) => toolName === 'rankCandidates');
-  return { runtimeContext: state, toolsContext: toolsContextFrom(state), ...toolChoiceFor(stepNumber, Boolean(rankedWithOldWeights)) };
+const called = ({ toolResults }: Step, name: string) => toolResults.some(({ toolName }) => toolName === name);
+const changedBy = ({ toolResults }: Step, setter: string) => Object.keys(stateChangesIn(toolResults.filter(({ toolName }) => toolName === setter))).length > 0;
+
+function toolWithOldState(steps: Step[]) {
+  return Object.entries(TOOLS_USING_STATE).find(([setter, user]) => {
+    const changedAt = steps.findLastIndex((step) => changedBy(step, setter));
+    return changedAt >= 0 && called(steps[changedAt], user) && !steps.slice(changedAt + 1).some((step) => called(step, user));
+  })?.[1];
 }
 
-function toolChoiceFor(stepNumber: number, rankAgain: boolean) {
+function prepareStep({ steps, stepNumber, runtimeContext }: { steps: Step[]; stepNumber: number; runtimeContext: AgentState }) {
+  const state = { ...runtimeContext, ...stateChangesIn(steps.at(-1)?.toolResults ?? []) };
+  return { runtimeContext: state, toolsContext: toolsContextFrom(state), ...toolChoiceFor(stepNumber, toolWithOldState(steps)) };
+}
+
+function toolChoiceFor(stepNumber: number, runAgain?: (typeof TOOLS_USING_STATE)[keyof typeof TOOLS_USING_STATE]) {
   if (stepNumber === agentSettings.answer.maxSteps - 1) return { toolChoice: 'none' as const };
-  return rankAgain ? { toolChoice: { type: 'tool' as const, toolName: 'rankCandidates' as const } } : {};
+  return runAgain ? { toolChoice: { type: 'tool' as const, toolName: runAgain } } : {};
 }
 
 export async function createAirportAgent(model: LanguageModel, state: AgentState) {
-  const ourRules = await getScoringRules();
-  if (!ourRules.ok) throw new AnswerFailedError();
+  const [ourRules, regions, longFlights, veryFull] = await Promise.all([getScoringRules(), getRegions(), getLongFlightSettings(), getVeryFullSettings()]);
+  if (!ourRules.ok || !regions.ok || !longFlights.ok || !veryFull.ok) throw new AnswerFailedError();
 
   return new ToolLoopAgent({
-    model, instructions: agentInstructions(ourRules.data), tools: await airportTools(), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
+    model, instructions: agentInstructions(ourRules.data, longFlights.data, veryFull.data), tools: airportTools(regions.data), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
     runtimeContext: state, toolsContext: toolsContextFrom(state), prepareStep,
     providerOptions: { openai: { store: false, parallelToolCalls: false }, anthropic: { disableParallelToolUse: true } },
   });

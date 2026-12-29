@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { stateFrom } from '@/server/agent/state';
 
-vi.mock('@/server/db', () => ({ db: {} }));
+vi.mock('@/server/db', async () => ({ db: await (await import('../../../database')).createTestDatabase() }));
 
 const usage = { inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 }, outputTokens: { total: 1, text: 1, reasoning: 0 } };
 const offer = { title: 'How much should growth count? Ours is 25%.', choices: ['Make growth 35%', 'Make growth 50%'], openChoice: 'Another percentage' };

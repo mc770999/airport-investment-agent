@@ -5,7 +5,13 @@ added flight and passenger capacity. In the app it is called Airport Advisor.
 
 **Status:** it answers question 1, "Which airports in New England are strong candidates for terminal
 expansion?", and the same question for any other US region. Code calculates the score, and the AI explains it. Users can choose their own weights. How it
-works: [docs/question-1.md](docs/question-1.md). The other questions are not connected yet.
+works: [docs/question-1.md](docs/question-1.md). It also answers question 2, "Compare LA and Santa Ana airport
+congestion levels", for any two US airports with a known gate count, with real numbers first and then an estimated score
+with weights you can change and that the chat remembers: [docs/question-2.md](docs/question-2.md),
+and question 3, "What percentage of flights out of Anchorage are long haul?", for any one of them:
+[docs/question-3.md](docs/question-3.md). And question 4,
+"What is the unmet flight demand in SFO airport and why?", as an estimated range with clues why:
+[docs/question-4.md](docs/question-4.md).
 
 Built with Next.js, TypeScript, the Vercel AI SDK, Postgres and Drizzle.
 
@@ -21,10 +27,15 @@ cp .env.example .env.local
 | Variable | Needed | Used for |
 |---|---|---|
 | `DATABASE_URL` | Yes | Saved conversations and airport traffic, as the `airport_app` user |
+| `VOICE_GEMINI_API_KEY` | No | A Gemini key only for speech, so that everyone can speak a question |
 | `DATABASE_LOADER_URL` | To load data | Writing the airport data, as the `airport_loader` user |
 | `CRON_SECRET` | Only on Vercel | At least 16 random characters, so only Vercel can start the weekly load |
 
-The site has no AI key of its own. The chat asks each person for a Gemini, OpenAI or Anthropic key.
+The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI or Anthropic key.
+
+A question can also be spoken: the recording becomes text in the question box, to check before sending.
+It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.
+The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this without saving the address.
 
 With a database admin user, run the files in `src/server/db/migrations` in number order, once each.
 They create two roles without a login, so give each one a login and put their addresses in `.env.local`:
@@ -43,8 +54,16 @@ npm run load:gates
 npm run load:traffic
 ```
 
-`npm run load:routes` loads the traffic of each route, for the next questions. The app does not use it yet. See
+`npm run load:routes` loads the traffic of each route. Questions 3 and 4 need it. See
 [Flight routes](docs/flight-routes.md).
+
+`load:delays` and `load:runways` load the delays and runways. Question 2 needs them. Run
+`load:routes` before `load:delays`. See [Congestion data](docs/congestion-data.md).
+
+```bash
+npm run load:delays
+npm run load:runways
+```
 
 ```bash
 npm run dev     # development, http://localhost:3000
@@ -68,12 +87,12 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/app` | Pages and API routes |
 | `src/front` | Components and features of the pages |
 | `src/server/agent` | The agent, its instructions and the list of its tools |
-| `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats |
+| `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats, `voice` spoken questions |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
 | `src/server/infra` | AI providers, API keys, cookies |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Loading the traffic, and the boundary check |
 | `test` | All tests, in the same folders as the code they test |
-| `docs` | [Question 1](docs/question-1.md), and research notes from before the build |
+| `docs` | [Question 1](docs/question-1.md), [question 2](docs/question-2.md), [question 3](docs/question-3.md), and research notes from before the build |
 
 Photo credits: [src/front/photos/CREDITS.md](src/front/photos/CREDITS.md).

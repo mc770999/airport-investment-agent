@@ -1,18 +1,24 @@
 import { FACTS } from '@/common/data/scoring-facts';
+import { congestionMeasureSchema } from '@/common/schemas/congestion-schema';
+import { delayMeasureSchema } from '@/common/schemas/unmet-demand-schema';
 import { figureText } from '@/common/lib/figure-text';
 import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
-import type { Weights } from '@/common/schemas/weights-schema';
-import type { Airport, Candidate, Fact, Figures, YearTotal } from '@/common/schemas/ranking-schema';
-import type { ScoringRule } from '@/common/schemas/scoring-rule-schema';
+import type { CongestionAirport, CongestionMeasure, CongestionVerdict, CongestionWeights, MeasureValue, RememberedCongestionWeights } from '@/common/types/congestion';
+import type { FlightChoice, LongFlightCount, LongFlightRules, LongFlightSettings } from '@/common/types/long-flight';
+import type { Weights } from '@/common/types/weights';
+import type { ComparedTo, DelayClue, EstimatedRoute, LargeRoute, NearbyAirport, VeryFullSettings } from '@/common/types/unmet-demand';
+import type { Airport, Candidate, Figures, YearTotal } from '@/common/types/ranking';
+import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
-import type { TrafficMonth } from './types';
+import { RUNWAY_CLOSURES } from './constants';
+import type { AirportPlace, AirportTotal, CongestionRow, FillLevel, LongFlightRoute, RouteMonth, SetCongestionWeightsInput, TrafficMonth } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
-const MONTHS_IN_YEAR = 12;
+export const MONTHS_IN_YEAR = 12;
 
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-const mapFacts = (valueOf: (fact: Fact) => number) => Object.fromEntries(FACTS.map((fact) => [fact, valueOf(fact)])) as Figures;
+export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+const mapKeys = <Key extends string>(keys: readonly Key[], valueOf: (key: Key) => number) => Object.fromEntries(keys.map((key) => [key, valueOf(key)])) as Record<Key, number>;
 const monthNumber = (month: string) => Number(month.slice(0, 4)) * MONTHS_IN_YEAR + Number(month.slice(5, 7));
 const percentChange = (from: number, to: number, years = 1) => ((to / from) ** (1 / years) - 1) * 100;
 
@@ -20,12 +26,14 @@ export const ourWeights = (): Weights => ({ ...weightsPercent });
 
 export const isOurWeights = (weights: Weights) => FACTS.every((fact) => weights[fact] === weightsPercent[fact]);
 
-export function chooseWeights(asked: Partial<Weights>): Weights {
-  const others = FACTS.filter((fact) => asked[fact] === undefined);
-  const left = Math.max(0, 100 - sum(FACTS.map((fact) => asked[fact] ?? 0)));
-  const ourTotal = sum(others.map((fact) => weightsPercent[fact]));
-  return mapFacts((fact) => asked[fact] ?? (left * weightsPercent[fact]) / ourTotal);
+export function shareWeights<Key extends string>(keys: readonly Key[], ours: Record<Key, number>, asked: Partial<Record<Key, number>>) {
+  const others = keys.filter((key) => asked[key] === undefined);
+  const left = Math.max(0, 100 - sum(keys.map((key) => asked[key] ?? 0)));
+  const ourTotal = sum(others.map((key) => ours[key]));
+  return mapKeys(keys, (key) => asked[key] ?? (left * ours[key]) / ourTotal);
 }
+
+export const chooseWeights = (asked: Partial<Weights>): Weights => shareWeights(FACTS, weightsPercent, asked);
 
 export function yearTotals(months: TrafficMonth[], newest: string, years: number): YearTotal[] | undefined {
   if (months.length !== years * MONTHS_IN_YEAR) return undefined;
@@ -48,13 +56,15 @@ const measure = (years: YearTotal[], gates: number): Figures => {
   };
 };
 
-const pointsFor = (figures: Figures, weights: Weights) =>
-  mapFacts((fact) => {
-    const { from, to } = scales[fact];
-    return Math.min(1, Math.max(0, (figures[fact] - from) / (to - from))) * weights[fact];
+const pointsOn = <Key extends string>(keys: readonly Key[], values: Record<Key, number>, onScales: Record<Key, { from: number; to: number }>, weights: Record<Key, number>) =>
+  mapKeys(keys, (key) => {
+    const { from, to } = onScales[key];
+    return Math.min(1, Math.max(0, (values[key] - from) / (to - from))) * weights[key];
   });
 
-const scoreOf = (points: Figures) => Math.round(sum(Object.values(points)));
+const pointsFor = (figures: Figures, weights: Weights) => pointsOn(FACTS, figures, scales, weights);
+
+const scoreOf = (points: Record<string, number>) => Math.round(sum(Object.values(points)));
 
 export function scoreCandidate(airport: Airport, years: YearTotal[], weights: Weights): Candidate {
   const { fewGates, extraGates } = airportSettings.gateCheck;
@@ -82,4 +92,231 @@ export function withoutNewestMonth(codes: string[], rows: TrafficMonth[]) {
   const onTime = new Set(rows.filter(({ month }) => month === newestMonth).map(({ airportCode }) => airportCode));
   const late = codes.filter((code) => !onTime.has(code));
   return { newestMonth, late, latePercent: (late.length / codes.length) * 100 };
+}
+
+export function longFlightSettings(): LongFlightSettings {
+  const { defaultMiles, defaultFlights, minMiles, maxMiles } = airportSettings.longFlight.rules;
+  return { ourRules: { minMiles: defaultMiles, flights: defaultFlights }, minMiles, maxMiles, milesPerHour: airportSettings.longFlight.time.milesPerHour };
+}
+
+export const isSameRules = (rules: LongFlightRules, others: LongFlightRules) => rules.minMiles === others.minMiles && rules.flights === others.flights;
+
+export const flightsOfType = (routes: LongFlightRoute[], choice: FlightChoice) =>
+  routes.filter(({ flightType }) => flightType !== 'without_seats' && (choice === 'all' || flightType === choice));
+
+const longRoutes = (routes: LongFlightRoute[], { flights, minMiles }: LongFlightRules) => flightsOfType(routes, flights).filter(({ miles }) => miles >= minMiles);
+
+export function countLongFlights(routes: LongFlightRoute[], rules: LongFlightRules): LongFlightCount {
+  const total = sum(flightsOfType(routes, rules.flights).map(({ flights }) => flights));
+  const long = sum(longRoutes(routes, rules).map(({ flights }) => flights));
+  return { flights: rules.flights, total, long, percent: total > 0 ? (long / total) * 100 : undefined };
+}
+
+export const longFlightDestinations = (routes: LongFlightRoute[], rules: LongFlightRules) =>
+  [...Map.groupBy(longRoutes(routes, rules), ({ destinationCode }) => destinationCode)]
+    .map(([code, toOne]) => ({ code, miles: Math.max(...toOne.map(({ miles }) => miles)), flights: sum(toOne.map(({ flights }) => flights)) }))
+    .sort((a, b) => b.flights - a.flights || a.code.localeCompare(b.code));
+
+const measuredAs = (amount: number | null, per: number | null, scale = 1): MeasureValue =>
+  amount === null || !per ? { status: 'notMeasured' } : { status: 'measured', amount, per, value: (amount / per) * scale };
+
+function takeoffsPerRunway({ takeoffs, runwayLengths }: CongestionRow): MeasureValue {
+  const usable = (runwayLengths ?? []).filter((feet) => feet >= airportSettings.congestion.runway.minLengthFeet).length;
+  return takeoffs === 0 || usable === 0 ? { status: 'noData' } : { status: 'measured', amount: takeoffs, per: usable, value: takeoffs / usable };
+}
+
+const congestionMeasures: Record<CongestionMeasure, (row: CongestionRow) => MeasureValue> = {
+  lateFlights: (row) => measuredAs(row.lateDepartures, row.measuredDepartures, 100),
+  waiting: (row) => measuredAs(row.waitingMinutes, row.measuredDepartures),
+  airTrafficDelay: (row) => measuredAs(row.airTrafficDelayMinutes, row.arrivals),
+  takeoffsPerRunway,
+};
+
+export const measureCongestion = (row: CongestionRow, measure: CongestionMeasure) => congestionMeasures[measure](row);
+
+export function moreCongested(first: MeasureValue, second: MeasureValue): CongestionVerdict {
+  if (first.status !== 'measured' || second.status !== 'measured') return 'unknown';
+  const [a, b] = [first.amount * second.per, second.amount * first.per];
+  const larger = Math.max(Math.abs(a), Math.abs(b));
+  if (larger === 0 || Math.abs(a - b) * 100 < airportSettings.congestion.comparison.sameBelowPercent * larger) return 'same';
+  return a > b ? 'first' : 'second';
+}
+
+export const chooseCongestionWeights = ({ weightsChosenByAi = false, ...asked }: SetCongestionWeightsInput): RememberedCongestionWeights =>
+  ({ weights: shareWeights(congestionMeasureSchema.options, airportSettings.congestion.score.weightsPercent, asked), chosenByAi: weightsChosenByAi });
+
+export function weightsForCompared(compared: CongestionMeasure[], ourWeights: CongestionWeights, remembered?: RememberedCongestionWeights) {
+  const total = sum(compared.map((measure) => remembered?.weights[measure] ?? 0));
+  if (!remembered || total === 0) return { weights: ourWeights, chosenByAi: false, zeroWeightsReplaced: remembered !== undefined };
+  const weights: CongestionWeights = mapKeys(compared, (measure) => (remembered.weights[measure] * 100) / total);
+  return { weights, chosenByAi: remembered.chosenByAi, zeroWeightsReplaced: false };
+}
+
+export const isSameWeights = (compared: CongestionMeasure[], weights: CongestionWeights, others: CongestionWeights) =>
+  compared.every((measure) => Math.abs(weights[measure] - others[measure]) < 1e-9);
+
+export function scoreCongestion(values: [CongestionMeasure, MeasureValue][], weights: CongestionWeights, ourWeights: CongestionWeights) {
+  const measured = values.flatMap(([measure, found]) => (found.status === 'measured' ? [[measure, found.value] as const] : []));
+  if (measured.length < values.length) return undefined;
+  const figures = Object.fromEntries(measured) as CongestionWeights;
+  const keys = measured.map(([measure]) => measure);
+  const { scales: onScales } = airportSettings.congestion.score;
+  const points = pointsOn(keys, figures, onScales, weights);
+  return { points, score: scoreOf(points), scoreWithOurWeights: scoreOf(pointsOn(keys, figures, onScales, ourWeights)) };
+}
+
+export function higherScore(first: number | undefined, second: number | undefined): CongestionVerdict {
+  if (first === undefined || second === undefined) return 'unknown';
+  if (Math.abs(first - second) < airportSettings.congestion.score.closeBelowPoints) return 'same';
+  return first > second ? 'first' : 'second';
+}
+
+export function congestionAirport(airport: Pick<CongestionAirport, 'code' | 'city'>, { measuredDepartures, passengerTakeoffs, monthsWithDelayData }: CongestionRow): CongestionAirport {
+  const covered = measuredDepartures === null || passengerTakeoffs === 0 ? undefined : Math.min(100, (measuredDepartures / passengerTakeoffs) * 100);
+  const isCoverageLow = covered !== undefined && covered < airportSettings.congestion.coverage.warnBelowPercent;
+  return {
+    ...airport, monthsWithDelayData, hasMissingMonths: monthsWithDelayData < MONTHS_IN_YEAR, isCoverageLow,
+    coveragePercent: covered === undefined ? undefined : (isCoverageLow ? Math.floor : Math.round)(covered),
+  };
+}
+
+const EARTH_RADIUS_MILES = 3958.8;
+
+export function veryFullSettings(): VeryFullSettings {
+  const { defaultPercent, minPercent, maxPercent } = airportSettings.unmetDemand.veryFull;
+  return { ourPercent: defaultPercent, minPercent, maxPercent };
+}
+
+export const percentOf = (part: number, whole: number) => (part / whole) * 100;
+
+const density = (z: number) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
+
+function shareBelow(z: number) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const tail = density(z) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? 1 - tail : tail;
+}
+
+function filledShare(demand: number, spreadShare: number) {
+  const spread = spreadShare * demand;
+  const z = (1 - demand) / spread;
+  return demand - spread * (density(z) - z * (1 - shareBelow(z)));
+}
+
+export function turnedAwayPerSeat(filled: number, spreadShare: number) {
+  const { maxFilledShare, maxSearchedDemandPerSeat, searchRounds } = airportSettings.unmetDemand.estimate;
+  const counted = Math.min(filled, maxFilledShare);
+  let [low, high]: [number, number] = [counted, maxSearchedDemandPerSeat];
+  for (let round = 0; round < searchRounds; round++) {
+    const middle = (low + high) / 2;
+    if (filledShare(middle, spreadShare) < counted) low = middle;
+    else high = middle;
+  }
+  return Math.max((low + high) / 2 - counted, 0);
+}
+
+export function estimateTurnedAway(flown: { passengers: number; seats: number }[]) {
+  const { lowSpreadShare, highSpreadShare } = airportSettings.unmetDemand.estimate;
+  const total = (spreadShare: number) => sum(flown.map(({ passengers, seats }) => turnedAwayPerSeat(passengers / seats, spreadShare) * seats));
+  return { low: total(lowSpreadShare), high: total(highSpreadShare) };
+}
+
+export const totalsOf = (months: { passengers: number; seats: number }[]) => {
+  const passengers = sum(months.map((month) => month.passengers));
+  const seats = sum(months.map((month) => month.seats));
+  return { passengers, seats, seatsFilled: percentOf(passengers, seats) };
+};
+
+const isVeryFull = ({ passengers, seats }: { passengers: number; seats: number }, percent: number) => passengers * 100 >= percent * seats;
+
+export const veryFullShare = (months: RouteMonth[], percent: number) =>
+  percentOf(sum(months.filter((month) => isVeryFull(month, percent)).map(({ passengers }) => passengers)), totalsOf(months).passengers);
+
+export const fullestMonthOf = (months: RouteMonth[]) =>
+  [...Map.groupBy(months, ({ month }) => month)]
+    .map(([month, routes]) => ({ month, seatsFilled: totalsOf(routes).seatsFilled }))
+    .sort((a, b) => b.seatsFilled - a.seatsFilled || a.month.localeCompare(b.month))[0];
+
+export function routesOf(months: RouteMonth[], veryFullPercent: number): EstimatedRoute[] {
+  return [...Map.groupBy(months, ({ destinationCode }) => destinationCode)].map(([code, flown]) => {
+    const { passengers, seatsFilled } = totalsOf(flown);
+    const fullMonths = flown.filter((month) => isVeryFull(month, veryFullPercent)).length;
+    return { code, passengers, seatsFilled, turnedAway: estimateTurnedAway(flown), fullMonths, months: flown.length, isMostlyFull: fullMonths * 2 > flown.length };
+  });
+}
+
+export const fullestLargeRoutes = (routes: EstimatedRoute[]): LargeRoute[] =>
+  routes.filter(({ passengers }) => passengers >= airportSettings.unmetDemand.largeRoute.minPassengersAYear)
+    .sort((a, b) => b.seatsFilled - a.seatsFilled || b.passengers - a.passengers)
+    .slice(0, airportSettings.unmetDemand.shown.maxRoutes)
+    .map(({ code, passengers, seatsFilled }) => ({ code, passengers, seatsFilled }));
+
+export const largestEstimates = (routes: EstimatedRoute[]) =>
+  routes.filter(({ turnedAway }) => Math.round(turnedAway.high) > 0).sort((a, b) => b.turnedAway.high - a.turnedAway.high || a.code.localeCompare(b.code)).slice(0, airportSettings.unmetDemand.shown.maxRoutes);
+
+export function median(values: number[]) {
+  if (values.length === 0) return undefined;
+  const sorted = values.toSorted((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function comparedToTypical(value: number, typical: number): ComparedTo {
+  const larger = Math.max(value, typical);
+  if (larger === 0 || Math.abs(value - typical) * 100 < airportSettings.unmetDemand.comparison.sameBelowPercent * larger) return 'same';
+  return value > typical ? 'higher' : 'lower';
+}
+
+export const largeAirportsBesides = (totals: AirportTotal[], code: string) =>
+  totals.filter((total) => total.code !== code && total.passengers >= airportSettings.unmetDemand.comparison.minPassengersAYear).map((total) => total.code);
+
+export function compareWithLargeAirports(own: { low: number; high: number }, levels: FillLevel[]) {
+  const shares = [...Map.groupBy(levels, ({ code }) => code).values()].map((airport) => {
+    const { low, high } = estimateTurnedAway(airport);
+    const { passengers } = totalsOf(airport);
+    return { low: percentOf(low, passengers), high: percentOf(high, passengers) };
+  });
+  const [low, high] = [median(shares.map((share) => share.low)), median(shares.map((share) => share.high))];
+  if (low === undefined || high === undefined) return { airports: 0 };
+  return { airports: shares.length, share: { low, high }, comparedTo: comparedToTypical(own.high, high) };
+}
+
+export function delayClues(own: CongestionRow, all: CongestionRow[]): DelayClue[] {
+  return delayMeasureSchema.options.map((measure) => {
+    const value = measureCongestion(own, measure);
+    const typical = median(all.flatMap((row) => {
+      const found = measureCongestion(row, measure);
+      return found.status === 'measured' ? [found.value] : [];
+    }));
+    if (value.status !== 'measured' || typical === undefined) return { measure, value, median: typical };
+    const verdict = moreCongested({ ...value, amount: value.value, per: 1 }, { status: 'measured', amount: typical, per: 1, value: typical });
+    return { measure, value, median: typical, comparedTo: verdict === 'first' ? 'higher' : verdict === 'second' ? 'lower' : 'same' };
+  });
+}
+
+export function closureDuring(code: string, firstMonth: string, newestMonth: string) {
+  const closure = RUNWAY_CLOSURES[code];
+  const monthOfDay = (day: string) => day.slice(0, 7);
+  return closure && monthOfDay(closure.from) <= monthOfDay(newestMonth) && monthOfDay(closure.until) >= monthOfDay(firstMonth) ? closure : undefined;
+}
+
+function milesBetween(from: { latitude: number; longitude: number }, to: { latitude: number; longitude: number }) {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const halfChord = Math.sin(radians(to.latitude - from.latitude) / 2) ** 2
+    + Math.cos(radians(from.latitude)) * Math.cos(radians(to.latitude)) * Math.sin(radians(to.longitude - from.longitude) / 2) ** 2;
+  return 2 * EARTH_RADIUS_MILES * Math.asin(Math.sqrt(halfChord));
+}
+
+export function nearbyAirports(code: string, places: AirportPlace[], totals: AirportTotal[]): NearbyAirport[] | undefined {
+  const { maxDistanceMiles, minPassengersAYear } = airportSettings.unmetDemand.nearby;
+  const located = (place: AirportPlace) => (place.latitude === null || place.longitude === null ? [] : [{ ...place, latitude: place.latitude, longitude: place.longitude }]);
+  const [own] = places.filter((place) => place.code === code).flatMap(located);
+  if (!own) return undefined;
+  const flown = new Map(totals.map((total) => [total.code, total]));
+  return places.flatMap(located).flatMap((place) => {
+    const total = flown.get(place.code);
+    const miles = milesBetween(own, place);
+    if (place.code === code || !total || total.passengers < minPassengersAYear || miles > maxDistanceMiles) return [];
+    return [{ code: place.code, city: place.city, miles, passengers: total.passengers, seatsFilled: percentOf(total.passengers, total.seats) }];
+  }).sort((a, b) => a.miles - b.miles);
 }

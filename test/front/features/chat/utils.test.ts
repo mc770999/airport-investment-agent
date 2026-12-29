@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
-import { hasShownPart, shortTime } from '@/front/features/chat/utils';
+import { hasShownPart, sendOnEnter, shortTime, waitsForAnswer } from '@/front/features/chat/utils';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -26,4 +26,28 @@ test('an answer counts as started only when there is something to show', () => {
   expect(started()).toBe(false);
   expect(started({ type: 'step-start' }, { type: 'text', text: '' })).toBe(false);
   expect(started({ type: 'step-start' }, { type: 'text', text: 'Boston' })).toBe(true);
+});
+
+test('the waiting line shows until the newest answer has something to show, and never for an old empty answer', () => {
+  const question = (id: string): AirportMessage => ({ id, role: 'user', parts: [{ type: 'text', text: 'Why?' }] });
+  const answer = (id: string, text: string): AirportMessage => ({ id, role: 'assistant', parts: [{ type: 'step-start' }, { type: 'text', text }] });
+  const afterEmpty = [question('q1'), answer('a1', ''), question('q2')];
+  expect(waitsForAnswer(afterEmpty, 'ready')).toBe(false);
+  expect(waitsForAnswer(afterEmpty, 'submitted')).toBe(true);
+  expect(waitsForAnswer([...afterEmpty, answer('a2', '')], 'streaming')).toBe(true);
+  expect(waitsForAnswer([...afterEmpty, answer('a2', 'Because')], 'streaming')).toBe(false);
+  expect(waitsForAnswer([...afterEmpty, answer('a2', '')], 'error')).toBe(false);
+});
+
+test.each([
+  ['Enter', false, false, 1],
+  ['Enter', true, false, 0],
+  ['Enter', false, true, 0],
+  ['a', false, false, 0],
+])('the key %s with shift %s while composing %s sends %i times', (key, shiftKey, isComposing, sends) => {
+  const requestSubmit = vi.fn();
+  const preventDefault = vi.fn();
+  sendOnEnter({ key, shiftKey, nativeEvent: { isComposing }, preventDefault, currentTarget: { form: { requestSubmit } } } as never);
+  expect(requestSubmit).toHaveBeenCalledTimes(sends);
+  expect(preventDefault).toHaveBeenCalledTimes(sends);
 });

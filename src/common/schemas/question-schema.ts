@@ -9,5 +9,3 @@ export const questionSchema = z.object({
 });
 
 export const answerSchema = z.instanceof(Response);
-
-export type AskedQuestion = z.infer<typeof questionSchema>;

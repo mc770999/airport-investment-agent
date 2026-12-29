@@ -1,9 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { REGIONS } from '@/common/data/regions';
-import messages from '@/common/messages/en.json';
-import { db } from '@/server/db';
 import { rankCandidates } from '@/server/modules/airports/service';
-import { states } from '@/server/modules/airports/tables';
 
 vi.mock('@/server/db', async () => {
   const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
@@ -22,11 +18,4 @@ test('another region scores its own airports, with the same scales', async () =>
   const { region, candidates, incomplete } = await rankCandidates({ region: 'Middle Atlantic' });
   expect({ region, codes: candidates.map(({ code }) => code), incomplete }).toEqual({ region: 'Middle Atlantic', codes: ['JFK'], incomplete: [] });
   expect(candidates[0].points.growth).toBe(boston.points.growth);
-});
-
-test('the AI can choose exactly the regions in the database, and knows their states', async () => {
-  const saved = Map.groupBy((await db.select().from(states)).filter(({ region }) => region), ({ region }) => region);
-  expect([...saved.keys()].sort()).toEqual([...REGIONS].sort());
-  const described = messages.tools.rankCandidates.input.region;
-  for (const [region, inRegion] of saved) expect(described).toContain(`${region}: ${inRegion.map(({ code }) => code).sort().join(' ')}.`);
 });

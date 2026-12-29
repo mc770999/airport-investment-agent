@@ -6,7 +6,7 @@ import messages from '@/common/messages/en.json';
 import { Button } from '@/front/components/ui/button';
 import { Input } from '@/front/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/front/components/ui/tabs';
-import type { AiSetup } from '@/common/schemas/ai-setup-schema';
+import type { AiSetup } from '@/common/types/ai-setup';
 import { findOrThrow } from '@/front/lib/find-or-throw';
 import { cn } from '@/front/lib/utils';
 import { useAction } from '@/front/core/actions/use-action';

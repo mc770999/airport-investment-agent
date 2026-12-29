@@ -3,7 +3,7 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import type { ActionResult } from '@/common/errors/action-result';
 import messages from '@/common/messages/en.json';
-import type { ChoicesResult } from '@/common/schemas/tool-result-schema';
+import type { ChoicesResult } from '@/common/types/tool-result';
 import { agentSettings } from '../config';
 
 const { description, input: text } = messages.tools.offerChoices;

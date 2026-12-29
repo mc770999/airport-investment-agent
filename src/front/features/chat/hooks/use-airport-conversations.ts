@@ -5,7 +5,7 @@ import { type ActionResult, UNEXPECTED_FAILURE } from '@/common/errors/action-re
 import type { ErrorCode } from '@/common/errors/codes';
 import { asksForKey, withoutKeyRequest, withSavedKey } from '@/common/lib/key-box';
 import type { AirportMessage } from '@/common/types/airport-message';
-import type { ConversationSummary, Visibility, OpenedConversation } from '@/common/schemas/conversation-schema';
+import type { ConversationSummary, Visibility, OpenedConversation } from '@/common/types/conversation';
 import { openConversation as openSaved } from '@/server/modules/conversations/action';
 import { chatSettings } from '../config';
 import { textOf } from '../utils';

@@ -1,9 +1,9 @@
 import 'server-only';
 import { ConversationNotFoundError, InvalidInputError } from '@/common/errors/errors';
 import { asksForKey, onlyKeyBox, withoutKeyBox, withoutKeyRequest, withSavedKey } from '@/common/lib/key-box';
-import type { AskedQuestion } from '@/common/schemas/question-schema';
+import type { AskedQuestion } from '@/common/types/question';
 import type { AirportMessage } from '@/common/types/airport-message';
-import type { OpenedConversation, Visibility } from '@/common/schemas/conversation-schema';
+import type { OpenedConversation, Visibility } from '@/common/types/conversation';
 import * as repository from './repository';
 import { finishedMessages, hasAnswer, hasContent, presentMessages, titleOf, withoutUnfinishedTools } from './utils';
 

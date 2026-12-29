@@ -1,11 +1,13 @@
 'use server';
 import { requireCronSecret } from '@/server/infra/cron-secret';
 import { runAction } from '@/server/infra/run-action';
-import { rankCandidatesSchema, scoringRulesSchema, setWeightsSchema, updateTrafficSchema } from './schemas';
+import { compareCongestionSchema, longFlightSettingsActionSchema, longFlightShareSchema, rankCandidatesSchema, regionsSchema, scoringRulesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, setWeightsSchema, unmetDemandActionSchema, updateTrafficSchema, veryFullSettingsActionSchema } from './schemas';
 import * as service from './service';
-import { chooseWeights, scoringRules } from './utils';
+import { chooseCongestionWeights, chooseWeights, longFlightSettings, scoringRules, veryFullSettings } from './utils';
 
 export const getScoringRules = runAction('getScoringRules', scoringRulesSchema, async () => scoringRules());
+
+export const getRegions = runAction('getRegions', regionsSchema, service.listRegions);
 
 export const setWeights = runAction('setWeights', setWeightsSchema, async (chosen) => chooseWeights(chosen));
 
@@ -15,3 +17,19 @@ export const updateTraffic = runAction('updateTraffic', updateTrafficSchema, asy
   requireCronSecret(authorization);
   return service.updateTraffic();
 });
+
+export const getLongFlightSettings = runAction('getLongFlightSettings', longFlightSettingsActionSchema, async () => longFlightSettings());
+
+export const setLongFlightRules = runAction('setLongFlightRules', setLongFlightRulesSchema, async (input) => service.chooseLongFlightRules(input));
+
+export const longFlightShare = runAction('longFlightShare', longFlightShareSchema, service.longFlightShare);
+
+export const setCongestionWeights = runAction('setCongestionWeights', setCongestionWeightsSchema, async (chosen) => chooseCongestionWeights(chosen));
+
+export const compareCongestion = runAction('compareCongestion', compareCongestionSchema, service.compareCongestion);
+
+export const getVeryFullSettings = runAction('getVeryFullSettings', veryFullSettingsActionSchema, async () => veryFullSettings());
+
+export const setVeryFullLimit = runAction('setVeryFullLimit', setVeryFullLimitSchema, async (input) => service.chooseVeryFullLimit(input));
+
+export const unmetDemand = runAction('unmetDemand', unmetDemandActionSchema, service.unmetDemand);

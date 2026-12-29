@@ -23,10 +23,10 @@
         "description": "Put two airports side by side and see which is under more strain.",
         "question": "Is LA more congested than Santa Ana?"
       },
-      "longHaul": {
-        "title": "Measure long haul",
+      "longFlights": {
+        "title": "Measure long flights",
         "description": "See what share of an airport’s flights go the distance.",
-        "question": "How many Anchorage flights are long haul?"
+        "question": "How many Anchorage flights are long flights?"
       },
       "unmetDemand": {
         "title": "Spot unmet demand",
@@ -54,6 +54,15 @@
     "empty": "What would you like to know?",
     "thinking": "Thinking…",
     "keyNotSent": "That looks like a key, so it was not sent. To save it, open the side panel and choose “API key”.",
+    "voice": {
+      "record": "Speak your question",
+      "finish": "Finish speaking",
+      "listening": "Listening…",
+      "note": "Your voice is sent to {company} to turn it into text. This site does not save the recording.",
+      "cancel": "Cancel",
+      "transcribing": "Turning your words into text…",
+      "microphoneFailed": "The microphone could not be used. Allow it for this site in your browser and try again."
+    },
     "apiKey": {
       "name": "API keys",
       "add": "Add your API key",
@@ -126,9 +135,19 @@
     "AIRPORT_DATA_MISSING": "The airport data is not available right now. Try again later.",
     "NEWEST_MONTH_MISSING": "Nothing was saved, because some airports do not have the newest month yet.",
     "TRAFFIC_API_FAILED": "Nothing was saved, because the government traffic data did not answer. Try again later.",
+    "AIRPORT_NOT_FOUND": "We do not have this airport. We cover US airports with a known gate count.",
+    "LONG_FLIGHT_DISTANCE_NOT_ALLOWED": "That distance for a long flight is too short or too long. Choose another distance.",
+    "CONGESTION_DATA_MISSING": "The congestion data for these airports is not available right now. Try again later.",
+    "SAME_AIRPORT": "Those are the same airport. Choose two different airports.",
+    "VERY_FULL_LIMIT_NOT_ALLOWED": "That limit for a very full route is too low or too high. Choose another percentage.",
+    "UNMET_DEMAND_NOT_ESTIMATED": "Unmet demand cannot be estimated for this airport. It has no route with enough passenger flights in one month.",
     "INVALID_RESULT": "The app got a result it cannot show. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
-    "ANSWER_FAILED": "The answer could not be completed. Try again."
+    "ANSWER_FAILED": "The answer could not be completed. Try again.",
+    "NO_SPEECH_HEARD": "No words were heard. Check your microphone and try again.",
+    "VOICE_LIMIT": "Too many people are using voice right now. Type your question, or try again later.",
+    "VOICE_DAILY_LIMIT": "You have reached today's limit for voice. Type your question, or add your own Gemini or OpenAI key.",
+    "TRANSCRIPTION_FAILED": "The recording could not be turned into text. Try again, or type your question."
   },
   "tools": {
     "working": "Checking the airports…",
@@ -173,7 +192,7 @@
     "rankCandidates": {
       "description": "Scores the airports of one US region as candidates for terminal expansion and ranks them. The score adds four facts: passengers per gate, growth a year, seats filled and the last 12 months. It uses the weights from setWeights, or our own weights. Covers the US only.",
       "input": {
-        "region": "The region to score. New England: CT MA ME NH RI VT. Middle Atlantic: NJ NY PA. South Atlantic: DC DE FL GA MD NC SC VA WV. East North Central: IL IN MI OH WI. West North Central: IA KS MN MO ND NE SD. East South Central: AL KY MS TN. West South Central: AR LA OK TX. Mountain: AZ CO ID MT NM NV UT WY. Pacific: AK CA HI OR WA."
+        "region": "The region to score. {regions}"
       },
       "title": "Terminal expansion candidates",
       "summary": {
@@ -221,6 +240,116 @@
         "gates": "Gates: © OpenStreetMap contributors, with Worcester from Wikipedia. Counted in December 2026."
       }
     },
+    "setVeryFullLimit": {
+      "description": "Sets how full a route must be in a month, in percent of seats, to count as very full. The app remembers it for the rest of the conversation. Send nothing to go back to our limit. It does not change the unmet demand estimate. Call it alone, before unmetDemand.",
+      "input": {
+        "percent": "The limit as a whole percent of seats filled, such as 90."
+      },
+      "result": "Very full means {percent} of the seats or more."
+    },
+    "unmetDemand": {
+      "description": "Estimates the unmet demand at one US airport over the last 12 months: how many passengers did not get a seat on their first-choice flight, with real numbers first and then clues why. It uses the limit from setVeryFullLimit, or our own limit.",
+      "title": "Unmet demand",
+      "rowLabel": "Measure",
+      "compareColumn": "To compare",
+      "none": "—",
+      "range": "{low} to {high}",
+      "tags": {
+        "real": "Real number",
+        "estimate": "Estimate"
+      },
+      "rows": {
+        "seatsFilled": "Seats filled",
+        "fullestMonth": "Fullest month",
+        "veryFull": "Passengers in very full months of a route ({limit} or more)",
+        "estimate": "Passengers without a seat on their first choice, a year (upper limit)",
+        "share": "The same, as a share of passengers"
+      },
+      "fullestMonth": "{percent} in {month}",
+      "withOurLimit": "With our {limit}: {percent}",
+      "typical": "Typical large airport: {range}",
+      "reasons": {
+        "seatsFilled": "Real number. {passengers} passengers on {seats} seats.",
+        "veryFull": "Real number, with our choice of limit. A route is very full in a month when {limit} or more of its seats are filled. Our limit is {ours}.",
+        "estimate": "Estimate. From how full each route is in each month, if demand on one flight differs from the average by {low} (low) to {high} (high). A fill above {cap} counts as {cap}.",
+        "upperLimit": "Upper limit: most of these people took another flight and are already counted as passengers.",
+        "typical": "Median of {count} other airports with {passengers} passengers a year or more, with the same method. A difference below {percent} counts as about the same."
+      },
+      "summary": {
+        "real": "{airport} filled {filled} of its seats, and {share} of its passengers flew on a route in a month when {limit} or more of the seats were filled.",
+        "estimate": "Estimate, an upper limit: about {passengers} passengers a year did not get a seat on their first-choice flight ({share} of passengers). Most of them took another flight and are already counted.",
+        "higher": "That is higher than at a typical large airport ({range}).",
+        "lower": "That is lower than at a typical large airport ({range}).",
+        "same": "That is about the same as at a typical large airport ({range}).",
+        "noComparison": "There is no large airport to compare with.",
+        "period": "Months: {from} to {until}.",
+        "fewMonths": "Only {months} of {total} months have enough flights.",
+        "yourLimit": "This uses your limit for very full. With our {limit} it is {share}. The limit does not change the estimate.",
+        "clues": "The reasons below the table are clues, not proof."
+      },
+      "fullestTitle": "Fullest large routes (real numbers)",
+      "fullestRoute": "{place}: {filled} of seats filled, {passengers} passengers.",
+      "noLargeRoutes": "No route has {passengers} passengers a year or more.",
+      "routes": {
+        "title": "Clue: routes with the largest estimates",
+        "mostlyFull": "{place}: {filled} of seats filled, {limit} or more in {full} of {months} months, so full in most months. Estimate {range} a year.",
+        "notMostlyFull": "{place}: {filled} of seats filled, {limit} or more in {full} of {months} months, so not full in most months. Estimate {range} a year.",
+        "none": "No route has an estimate above zero."
+      },
+      "delays": {
+        "title": "Clue: congestion",
+        "names": {
+          "lateFlights": "Late flights",
+          "waiting": "Waiting for takeoff",
+          "airTrafficDelay": "Air traffic delay"
+        },
+        "values": {
+          "lateFlights": "{value}%",
+          "waiting": "{value} min a flight",
+          "airTrafficDelay": "{value} min a flight"
+        },
+        "higher": "{name}: {value}, higher than the typical {median}.",
+        "lower": "{name}: {value}, lower than the typical {median}.",
+        "same": "{name}: {value}, about the same as the typical {median}.",
+        "notMeasured": "{name}: not measured.",
+        "none": "There is no delay data for this airport, so congestion is not known.",
+        "coverage": "Delay data covers {percent} of the passenger flights.",
+        "lowCoverage": "Delay data covers only {percent} of the passenger flights, so it may not stand for the whole airport.",
+        "period": "Delay months: {from} to {until}. Typical means the median of the airports that have delay data."
+      },
+      "closure": {
+        "title": "Clue: runway closure",
+        "item": "A runway was closed from {from} to {until}, inside these months. Fewer flights could land, so part of the pressure may be temporary."
+      },
+      "nearby": {
+        "title": "Clue: nearby airports",
+        "airport": "{place}: {miles} miles away, {passengers} passengers a year, {filled} of seats filled.",
+        "none": "We have no other airport with {passengers} passengers a year or more within {miles} miles.",
+        "noLocation": "The location of this airport is not known, so nearby airports were not checked."
+      },
+      "assumptionsTitle": "Assumptions",
+      "assumptions": {
+        "flights": "Only passenger flights with seats. A route's month with fewer than {flights} flights is left out.",
+        "spread": "Demand is spread normally around its average, by {low} to {high} of it. This is our own choice and it changes the result the most. A fill above {cap} counts as {cap}.",
+        "veryFull": "Very full at {limit} or more is our own choice.",
+        "nearby": "Nearby means {miles} miles in a straight line. This is our own choice.",
+        "clues": "The clues are chosen by fixed rules."
+      },
+      "limitsTitle": "Limits",
+      "limits": {
+        "upperLimit": "This is not the number of lost passengers. Most of these people took another flight.",
+        "unchecked": "Nobody records who wanted to fly and could not, so the estimate cannot be checked.",
+        "spread": "The real spread of demand is not public.",
+        "missing": "It does not see high prices, routes that do not exist or airline limits such as crews and planes.",
+        "clues": "A clue shows what happened at the same time, not that it is the cause."
+      },
+      "sourcesTitle": "Sources",
+      "sources": {
+        "flights": "Flights, passengers and seats: US Department of Transportation, T-100 Segment, data until {until}.",
+        "delays": "Delays: US Department of Transportation, On-Time Performance, data until {until}.",
+        "closure": "Runway closure dates: {url}"
+      }
+    },
     "offerChoices": {
       "description": "Shows the user a title and buttons to choose from, and waits for the answer. Use it when you need a decision from the user and there are a few likely answers.",
       "input": {
@@ -228,6 +357,211 @@
         "choices": "Two to six short answers. Each one is sent as the user’s own message, so it must make sense by itself.",
         "openChoice": "Adds a field where the user can write another answer. This is its short label, such as “Another percentage”. Leave out only when no other answer is possible.",
         "different": "All choices must be different."
+      }
+    },
+    "setLongFlightRules": {
+      "description": "Sets what counts as a long flight, also called long haul: the shortest distance, in miles or in hours, and which flights to count. The app remembers it for the rest of the conversation. A value that is left out stays as it was. Send nothing to go back to our rules. Call it alone, before longFlightShare.",
+      "input": {
+        "minMiles": "The shortest distance that counts as a long flight, in miles. Give miles or hours, never both.",
+        "minHours": "The shortest flight time that counts as a long flight, in hours. The app turns it into miles. Give miles or hours, never both.",
+        "flights": "Which flights to count: passenger, cargo, or all for both.",
+        "oneDistance": "Give the distance in miles or in hours, not both."
+      },
+      "result": {
+        "rules": "Long flights are {miles} miles or more, counting {flights}.",
+        "converted": "Long flights are {miles} miles or more ({hours} at {speed} miles an hour), counting {flights}.",
+        "oneHour": "1 hour",
+        "hours": "{count} hours"
+      }
+    },
+    "longFlightShare": {
+      "description": "Calculates what share of the flights leaving one US airport are long flights, in the last 12 months. A question about long haul flights means the same. It uses the rules from setLongFlightRules, or our own rules.",
+      "input": {
+        "airport": "The three-letter code of one airport, such as ANC for Anchorage. Turn a city name into its code. West Palm Beach (PBI) has the code DJT in our data."
+      },
+      "title": "Long flights",
+      "rowLabel": "Type of flight",
+      "columns": {
+        "flights": "Flights",
+        "long": "Long flights",
+        "percent": "Share of long flights"
+      },
+      "types": {
+        "passenger": "Passenger flights",
+        "cargo": "Cargo flights",
+        "all": "Passenger and cargo flights"
+      },
+      "typesInText": {
+        "passenger": "passenger flights",
+        "cargo": "cargo flights",
+        "all": "passenger and cargo flights"
+      },
+      "tags": {
+        "answer": "Your answer",
+        "compare": "To compare"
+      },
+      "noFlights": "No flights",
+      "tiny": "less than 0.1%",
+      "summary": {
+        "share": "{percent} of {flights} from {airport} are long flights ({miles} miles or more): {long} of {total}.",
+        "none": "{airport} had no {flights} in these months, so there is no share of long flights.",
+        "period": "Months: {from} to {until}.",
+        "yourRules": "This uses your rules. With our rules ({flights}, {miles} miles or more) it is {percent}.",
+        "yourRulesNone": "This uses your rules. With our rules there are no {flights} to count."
+      },
+      "destinationsTitle": "Largest destinations of long flights",
+      "destination": "{place}: {miles} miles, {flights} flights.",
+      "noDestinations": "No {flights} go {miles} miles or more.",
+      "otherLimitTitle": "How much the distance changes it",
+      "otherLimit": "At {miles} miles or more: {percent} of {flights} ({long} of {total}).",
+      "otherLimitNone": "At {miles} miles or more there are no {flights} to count.",
+      "assumptionsTitle": "Assumptions",
+      "assumptions": {
+        "noStandard": "There is no official distance for a long flight. Our {miles} miles is our own choice.",
+        "hours": "Hours are turned into miles at {speed} miles an hour. Wind changes the real flight time.",
+        "withoutSeats": "Flights marked as passenger flights but with no seats are not counted. Left out here: {count}.",
+        "fewSeats": "Some flights marked as passenger flights have very few seats, so the passenger share may be a little high.",
+        "unknownDistance": "Flights with no distance in the data stay in the total and are never counted as long. Counted here: {count}."
+      },
+      "sourcesTitle": "Sources",
+      "source": "Flights: US Department of Transportation, T-100 Segment, data until {until}."
+    },
+    "setCongestionWeights": {
+      "description": "Sets how much each of the four congestion measures counts in the total score. It replaces the earlier congestion weights, and the app remembers it for the rest of the conversation. Send every weight the user wants now. Weights that are left out share the rest of the 100 in the same proportion as ours. Send no weights to go back to ours. It has nothing to do with setWeights. Call it alone, before compareCongestion.",
+      "input": {
+        "lateFlights": "Weight in percent for late flights.",
+        "waiting": "Weight in percent for waiting for takeoff.",
+        "airTrafficDelay": "Weight in percent for air traffic delay.",
+        "takeoffsPerRunway": "Weight in percent for takeoffs per runway.",
+        "weightsChosenByAi": "True only when the user explicitly asked you to choose the weights and you chose them. Then give all four weights.",
+        "weightsTotal": "The four weights must add up to 100. If only some are given, they cannot add up to more than 100.",
+        "aiNeedsWeights": "weightsChosenByAi needs all four weights that you chose."
+      },
+      "result": "Congestion weights: {weights}.",
+      "aiResult": "Congestion weights chosen by AI: {weights}."
+    },
+    "compareCongestion": {
+      "description": "Compares how congested two US airports are, on four fixed measures over the last 12 months: late flights, waiting for takeoff, air traffic delay and takeoffs per runway, with their real numbers. It also gives an estimated total score from 0 to 100, higher is more congested. The user may choose measures, never formulas or scales. It uses the weights from setCongestionWeights, or our own weights, and never the weights of setWeights.",
+      "input": {
+        "firstAirport": "The three-letter code of the first airport, such as LAX for Los Angeles. Turn a city name into its code.",
+        "secondAirport": "The three-letter code of the second airport, such as SNA for Santa Ana. It must be another airport.",
+        "measures": "The measures to compare: lateFlights, waiting, airTrafficDelay or takeoffsPerRunway. Leave out to compare all four."
+      },
+      "title": "Congestion compared",
+      "rowLabel": "Measure",
+      "moreColumn": "More congested",
+      "same": "About the same",
+      "unknown": "Cannot be compared",
+      "notMeasured": "Not measured",
+      "noData": "No data",
+      "names": {
+        "lateFlights": "Late flights",
+        "waiting": "Waiting for takeoff",
+        "airTrafficDelay": "Air traffic delay",
+        "takeoffsPerRunway": "Takeoffs per runway (estimate)"
+      },
+      "namesInText": {
+        "lateFlights": "late flights",
+        "waiting": "waiting for takeoff",
+        "airTrafficDelay": "air traffic delay",
+        "takeoffsPerRunway": "takeoffs per runway (an estimate)"
+      },
+      "weightNames": {
+        "lateFlights": "late flights",
+        "waiting": "waiting for takeoff",
+        "airTrafficDelay": "air traffic delay",
+        "takeoffsPerRunway": "takeoffs per runway"
+      },
+      "score": {
+        "row": "Total score (estimate)",
+        "ourRow": "Score with our weights (estimate)",
+        "none": "No score",
+        "equal": "About equal",
+        "title": "How the score works",
+        "rule": "{name}, {weight} of the score: from {noPoints} (no points) to {allPoints} (all points).",
+        "scale": "In the score: {weight}, from {noPoints} or less (no points) to {allPoints} or more (all points).",
+        "points": "Estimate. Points out of {weight}: {points}.",
+        "sum": "Estimate. {airport}: {parts} = {score}, rounded once at the end.",
+        "weights": "Weights used: {weights}.",
+        "close": "Scores less than {points} points apart count as about equal.",
+        "ownJudgment": "The weights and the scales are our own judgment, not an industry standard.",
+        "ourWeights": "Our weights are {weights}.",
+        "suggestion": "The AI chose these weights. They are a suggestion and you can change them. Another run may choose different ones.",
+        "about": "Total score, an estimate: {scores} out of 100, about equal.",
+        "higher": "Total score, an estimate: {scores} out of 100, higher at {airport}.",
+        "one": "Total score, an estimate: {scores} out of 100.",
+        "noScore": "{airport} has no total score, because a number is missing: {measures}.",
+        "chosenByAi": "Weights chosen by AI: {weights}.",
+        "yourWeights": "Your weights: {weights}.",
+        "withOurs": "With our weights: {scores}.",
+        "zeroWeights": "The remembered weights give 0% to every compared measure, so our weights are used for them."
+      },
+      "values": {
+        "lateFlights": "{value}%",
+        "waiting": "{value} min a flight",
+        "airTrafficDelay": "{value} min a flight",
+        "takeoffsPerRunway": "{value}"
+      },
+      "reasons": {
+        "lateFlights": {
+          "meaning": "A late flight left the gate 15 minutes late or more.",
+          "numbers": "{airport}: {amount} of {per} measured departures were late."
+        },
+        "waiting": {
+          "meaning": "Extra minutes from leaving the gate to takeoff, compared with a quiet time at the same airport.",
+          "numbers": "{airport}: {amount} extra minutes over {per} measured departures."
+        },
+        "airTrafficDelay": {
+          "meaning": "Delay of arriving flights that the airline put down to air traffic, such as a crowded airport or sky.",
+          "numbers": "{airport}: {amount} minutes of delay over {per} arriving flights."
+        },
+        "takeoffsPerRunway": {
+          "meaning": "Estimate. All takeoffs in these months, cargo planes too, divided by the runways of at least {feet} feet.",
+          "numbers": "{airport}: {amount} takeoffs on {per} runways.",
+          "onePer": "{airport}: {amount} takeoffs on 1 runway."
+        },
+        "notMeasured": "{airport}: not measured, because there is no delay data for its flights.",
+        "noData": "{airport}: no data. Our data has no runway of at least {feet} feet, or no takeoffs, for it.",
+        "same": "About the same, because the difference is below {percent} of the larger number."
+      },
+      "summary": {
+        "nothing": "{first} and {second} cannot be compared on these measures.",
+        "oneSide": "{airport} is more congested on {worse} of the {compared} compared measures: {measures}.",
+        "onlyOne": "{airport} is more congested on the only compared measure, {measures}.",
+        "mixed": "It is mixed. Of the {compared} compared measures, {first} is more congested on {firstCount} ({firstMeasures}) and {second} on {secondCount} ({secondMeasures}).",
+        "alsoSame": "They are about the same on {measures}.",
+        "allSame": "{first} and {second} are about the same on all {compared} compared measures.",
+        "oneSame": "{first} and {second} are about the same on the only compared measure, {measures}.",
+        "notCompared": "Not compared, because a number is missing: {measures}.",
+        "lowCoverage": "Check first: delay data covers only {percent} of the passenger flights at {airport}.",
+        "period": "Months: {from} to {until}."
+      },
+      "coverageTitle": "How much of the flights is measured",
+      "coverage": {
+        "share": "{airport}: delay data covers {percent} of its passenger flights.",
+        "low": "{airport}: delay data covers only {percent} of its passenger flights, so its delay numbers may not stand for the whole airport.",
+        "none": "{airport}: not measured. It has no delay data.",
+        "unknown": "{airport}: the share of its flights with delay data is not known.",
+        "months": "{airport}: delay data is there for only {months} of the {total} months."
+      },
+      "assumptionsTitle": "Assumptions",
+      "assumptions": {
+        "runway": "Only runways of at least {feet} feet are counted. This is our own number.",
+        "same": "A difference below {percent} counts as about the same. This is our own number.",
+        "quietTime": "A quiet time is what the fastest 10% of flights needed from gate to takeoff, at the same airport and month. This is our own number."
+      },
+      "limitsTitle": "Limits",
+      "limits": {
+        "reportingAirlines": "Delay data comes only from the reporting airlines, the larger US airlines. Foreign, cargo and small airlines are not in it.",
+        "weather": "Some delay from bad weather is counted as air traffic delay.",
+        "crossingRunways": "Runways that cross cannot all be used at once, so airports with many runways look less busy than they are.",
+        "size": "Airports can differ very much in size, and takeoffs per runway mostly shows size."
+      },
+      "sourcesTitle": "Sources",
+      "sources": {
+        "delays": "Delays: US Department of Transportation, On-Time Performance, data until {until}.",
+        "flights": "Flights: US Department of Transportation, T-100 Segment, data until {until}.",
+        "runways": "Runways: Federal Aviation Administration (FAA)."
       }
     }
   },

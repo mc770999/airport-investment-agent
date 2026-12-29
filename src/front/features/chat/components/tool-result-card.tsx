@@ -1,6 +1,6 @@
 import { ChevronDownIcon } from 'lucide-react';
 import messages from '@/common/messages/en.json';
-import type { TableResult } from '@/common/schemas/tool-result-schema';
+import type { TableResult } from '@/common/types/tool-result';
 import { Button } from '@/front/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/front/components/ui/collapsible';
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/front/components/ui/table';
@@ -17,7 +17,7 @@ export function ToolResultCard({ title, summary, rowLabel = messages.tools.airpo
         <p className="mt-2">{summary}</p>
       </header>
       {rows.length > 0 && (
-        <div className="@container *:max-h-120">
+        <div className="tool-table @container">
           <Table className="tabular-nums">
             <TableHeader>
               <TableRow>
