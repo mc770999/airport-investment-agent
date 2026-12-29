@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
-import { hasShownPart, sendOnEnter, shortTime, waitsForAnswer } from '@/front/features/chat/utils';
+import { hasShownPart, partsInShownOrder, sendOnEnter, shortTime, waitsForAnswer } from '@/front/features/chat/utils';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -26,6 +26,13 @@ test('an answer counts as started only when there is something to show', () => {
   expect(started()).toBe(false);
   expect(started({ type: 'step-start' }, { type: 'text', text: '' })).toBe(false);
   expect(started({ type: 'step-start' }, { type: 'text', text: 'Boston' })).toBe(true);
+});
+
+test('files are shown after everything else in the answer, in the order they were made', () => {
+  const file = (name: string) => ({ type: 'tool-createFile', toolCallId: name, state: 'output-available', input: {}, output: { ok: true, data: { kind: 'file', messageId: 'a', storedName: name, name, details: '' } } });
+  const failed = { type: 'tool-createFile', toolCallId: 'failed', state: 'output-available', input: {}, output: { ok: false, code: 'UNEXPECTED' } };
+  const parts = [file('one.csv'), failed, file('two.pdf'), { type: 'text', text: 'Done' }] as AirportMessage['parts'];
+  expect(partsInShownOrder({ id: 'a', role: 'assistant', parts }).map(({ key }) => key)).toEqual([1, 3, 0, 2]);
 });
 
 test('the waiting line shows until the newest answer has something to show, and never for an old empty answer', () => {

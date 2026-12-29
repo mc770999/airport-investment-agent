@@ -48,6 +48,24 @@ export class AnswerFailedError extends AppError {
   }
 }
 
+export class FilesNotConnectedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('FILES_NOT_CONNECTED', options);
+  }
+}
+
+export class FileNotSavedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('FILE_NOT_SAVED', options);
+  }
+}
+
+export class FileNotFoundError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('FILE_NOT_FOUND', options);
+  }
+}
+
 export class NoSpeechHeardError extends AppError {
   constructor(options?: ErrorOptions) {
     super('NO_SPEECH_HEARD', options);
@@ -105,6 +123,18 @@ export class CongestionDataMissingError extends AppError {
 export class SameAirportError extends AppError {
   constructor(options?: ErrorOptions) {
     super('SAME_AIRPORT', options);
+  }
+}
+
+export class FileLimitReachedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('FILE_LIMIT_REACHED', options);
+  }
+}
+
+export class ResultNotFoundError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('RESULT_NOT_FOUND', options);
   }
 }
 

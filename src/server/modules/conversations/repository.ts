@@ -50,6 +50,5 @@ export async function updateVisibility(userId: string, id: string, visibility: V
 }
 
 export async function deleteConversation(userId: string, id: string) {
-  const deleted = await db.delete(conversations).where(ownedBy(userId, id)).returning({ id: conversations.id });
-  return deleted.length > 0;
+  await db.delete(conversations).where(ownedBy(userId, id));
 }

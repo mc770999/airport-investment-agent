@@ -1,6 +1,7 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
+import { FOLDER } from '../../../message-folder';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { stateFrom } from '@/server/agent/state';
 
@@ -30,7 +31,7 @@ async function answer(messages: AirportMessage[], ...steps: Call[][]) {
       };
     },
   });
-  const result = await (await createAirportAgent(model, stateFrom(messages))).stream({ prompt: 'How many flights are long haul?' });
+  const result = await (await createAirportAgent(model, stateFrom(messages), FOLDER)).stream({ prompt: 'How many flights are long haul?' });
   await result.consumeStream();
   const results = (await result.steps).flatMap(({ toolResults }) => toolResults);
   const tables = results.flatMap((shown) => (shown.toolName === 'longFlightShare' && !shown.dynamic && shown.output.ok ? [shown.output.data] : []));
