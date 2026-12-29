@@ -1,7 +1,7 @@
 # Flight routes: the new table, and how it compares with the airport API
 
-`npm run load:routes` fills `flight_routes` and refreshes the view `q1_expansion`. The app does not read them
-yet. Question 1 still uses `airport_traffic`.
+`npm run load:routes` fills `flight_routes` and refreshes the views `q1_expansion` and `q3_long_flights`.
+[Question 3](question-3.md) reads `q3_long_flights`. Question 1 still uses `airport_traffic`.
 
 ## The table
 

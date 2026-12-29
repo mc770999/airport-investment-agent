@@ -11,6 +11,8 @@ export const ERROR_CODES = {
   VOICE_DAILY_LIMIT: 'validation',
   TRANSCRIPTION_FAILED: 'internal',
   AIRPORT_DATA_MISSING: 'internal',
+  AIRPORT_NOT_FOUND: 'notFound',
+  LONG_FLIGHT_DISTANCE_NOT_ALLOWED: 'validation',
   INVALID_RESULT: 'internal',
   UNEXPECTED: 'internal',
 } as const;

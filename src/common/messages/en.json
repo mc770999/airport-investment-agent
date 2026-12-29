@@ -23,10 +23,10 @@
         "description": "Put two airports side by side and see which is under more strain.",
         "question": "Is LA more congested than Santa Ana?"
       },
-      "longHaul": {
-        "title": "Measure long haul",
+      "longFlights": {
+        "title": "Measure long flights",
         "description": "See what share of an airport’s flights go the distance.",
-        "question": "How many Anchorage flights are long haul?"
+        "question": "How many Anchorage flights are long flights?"
       },
       "unmetDemand": {
         "title": "Spot unmet demand",
@@ -132,6 +132,8 @@
     "API_KEY_LIMIT": "Your AI provider says this key has no credit left or has reached its limit.",
     "API_KEY_NOT_CHECKED": "The key could not be checked. Try again.",
     "AIRPORT_DATA_MISSING": "The airport data is not available right now. Try again later.",
+    "AIRPORT_NOT_FOUND": "We do not have this airport. We cover US airports with a known gate count.",
+    "LONG_FLIGHT_DISTANCE_NOT_ALLOWED": "That distance for a long flight is too short or too long. Choose another distance.",
     "INVALID_RESULT": "The app got a result it cannot show. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
     "ANSWER_FAILED": "The answer could not be completed. Try again.",
@@ -239,6 +241,73 @@
         "openChoice": "Adds a field where the user can write another answer. This is its short label, such as “Another percentage”. Leave out only when no other answer is possible.",
         "different": "All choices must be different."
       }
+    },
+    "setLongFlightRules": {
+      "description": "Sets what counts as a long flight, also called long haul: the shortest distance, in miles or in hours, and which flights to count. The app remembers it for the rest of the conversation. A value that is left out stays as it was. Send nothing to go back to our rules. Call it alone, before longFlightShare.",
+      "input": {
+        "minMiles": "The shortest distance that counts as a long flight, in miles. Give miles or hours, never both.",
+        "minHours": "The shortest flight time that counts as a long flight, in hours. The app turns it into miles. Give miles or hours, never both.",
+        "flights": "Which flights to count: passenger, cargo, or all for both.",
+        "oneDistance": "Give the distance in miles or in hours, not both."
+      },
+      "result": {
+        "rules": "Long flights are {miles} miles or more, counting {flights}.",
+        "converted": "Long flights are {miles} miles or more ({hours} at {speed} miles an hour), counting {flights}.",
+        "oneHour": "1 hour",
+        "hours": "{count} hours"
+      }
+    },
+    "longFlightShare": {
+      "description": "Calculates what share of the flights leaving one US airport are long flights, in the last 12 months. A question about long haul flights means the same. It uses the rules from setLongFlightRules, or our own rules.",
+      "input": {
+        "airport": "The three-letter code of one airport, such as ANC for Anchorage. Turn a city name into its code. West Palm Beach (PBI) has the code DJT in our data."
+      },
+      "title": "Long flights",
+      "rowLabel": "Type of flight",
+      "columns": {
+        "flights": "Flights",
+        "long": "Long flights",
+        "percent": "Share of long flights"
+      },
+      "types": {
+        "passenger": "Passenger flights",
+        "cargo": "Cargo flights",
+        "all": "Passenger and cargo flights"
+      },
+      "typesInText": {
+        "passenger": "passenger flights",
+        "cargo": "cargo flights",
+        "all": "passenger and cargo flights"
+      },
+      "tags": {
+        "answer": "Your answer",
+        "compare": "To compare"
+      },
+      "noFlights": "No flights",
+      "tiny": "less than 0.1%",
+      "summary": {
+        "share": "{percent} of {flights} from {airport} are long flights ({miles} miles or more): {long} of {total}.",
+        "none": "{airport} had no {flights} in these months, so there is no share of long flights.",
+        "period": "Months: {from} to {until}.",
+        "yourRules": "This uses your rules. With our rules ({flights}, {miles} miles or more) it is {percent}.",
+        "yourRulesNone": "This uses your rules. With our rules there are no {flights} to count."
+      },
+      "destinationsTitle": "Largest destinations of long flights",
+      "destination": "{place}: {miles} miles, {flights} flights.",
+      "noDestinations": "No {flights} go {miles} miles or more.",
+      "otherLimitTitle": "How much the distance changes it",
+      "otherLimit": "At {miles} miles or more: {percent} of {flights} ({long} of {total}).",
+      "otherLimitNone": "At {miles} miles or more there are no {flights} to count.",
+      "assumptionsTitle": "Assumptions",
+      "assumptions": {
+        "noStandard": "There is no official distance for a long flight. Our {miles} miles is our own choice.",
+        "hours": "Hours are turned into miles at {speed} miles an hour. Wind changes the real flight time.",
+        "withoutSeats": "Flights marked as passenger flights but with no seats are not counted. Left out here: {count}.",
+        "fewSeats": "Some flights marked as passenger flights have very few seats, so the passenger share may be a little high.",
+        "unknownDistance": "Flights with no distance in the data stay in the total and are never counted as long. Counted here: {count}."
+      },
+      "sourcesTitle": "Sources",
+      "source": "Flights: US Department of Transportation, T-100 Segment, data until {until}."
     }
   },
   "method": {
