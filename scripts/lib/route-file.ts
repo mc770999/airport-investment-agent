@@ -6,7 +6,7 @@ const ROUTES = {
   columns: ['ORIGIN', 'DEST', 'DEST_COUNTRY', 'YEAR', 'MONTH', 'AIRCRAFT_CONFIG', 'DISTANCE', 'DEPARTURES_PERFORMED', 'PASSENGERS', 'SEATS'],
 };
 const CARGO_PLANE = '2';
-const NEW_CODES: Record<string, string> = { PBI: 'DJT' };
+export const NEW_CODES: Record<string, string> = { PBI: 'DJT' };
 
 export type RouteMonth = { airportCode: string; destinationCode: string; month: string; cargo: boolean; miles: number; international: boolean; flights: number; passengers: number; seats: number };
 

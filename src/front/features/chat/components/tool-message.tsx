@@ -18,6 +18,7 @@ export function ToolMessage({ part: { state, output }, isLast }: { part: ToolPar
     case 'table': return <ToolResultCard {...output.data} />;
     case 'file': return <FileCard {...output.data} />;
     case 'weights':
+    case 'congestionWeights':
     case 'longFlightRules': return <StatusText text={output.data.text} />;
     case 'choices': return <ChoicesCard {...output.data} canChoose={isLast && isOwner && !answering} />;
   }

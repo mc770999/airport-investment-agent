@@ -89,3 +89,15 @@ export class LongFlightDistanceNotAllowedError extends AppError {
     super('LONG_FLIGHT_DISTANCE_NOT_ALLOWED', options);
   }
 }
+
+export class CongestionDataMissingError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('CONGESTION_DATA_MISSING', options);
+  }
+}
+
+export class SameAirportError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('SAME_AIRPORT', options);
+  }
+}

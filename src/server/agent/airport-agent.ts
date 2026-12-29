@@ -13,7 +13,7 @@ type Step = StepResult<AirportTools, AgentState>;
 const waitsForChoice = ({ steps }: { steps: Step[] }) => steps[steps.length - 1].toolResults.some(({ toolName }) => toolName === 'offerChoices');
 
 const stateChangesIn = (results: Step['toolResults']): AgentState =>
-  Object.assign({}, ...results.map((result) => (!result.dynamic && (result.toolName === 'setWeights' || result.toolName === 'setLongFlightRules') ? stateChangeIn(result.output) : {})));
+  Object.assign({}, ...results.map((result) => (!result.dynamic && (result.toolName === 'setWeights' || result.toolName === 'setLongFlightRules' || result.toolName === 'setCongestionWeights') ? stateChangeIn(result.output) : {})));
 
 const called = ({ toolResults }: Step, name: string) => toolResults.some(({ toolName }) => toolName === name);
 const changedBy = ({ toolResults }: Step, setter: string) => Object.keys(stateChangesIn(toolResults.filter(({ toolName }) => toolName === setter))).length > 0;
