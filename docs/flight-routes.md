@@ -49,15 +49,14 @@ Boston moves by 0.02 because of the 2,431 Austrian Airlines passengers.
 
 ## The allowed difference
 
-Not decided yet. Until then the loader prints every difference and still saves. It already stops, and saves
-nothing, when one source has an airport or a month that the other does not have.
-
-**Suggestion**
-
 | Months | Allowed difference for each airport and month | Why |
 |---|---|---|
-| All months except the newest | 0 | All of them are equal today, so any difference is a mistake or a changed source |
-| The newest month | 1% of flights, passengers and seats | Airlines can report late. The largest difference today is 0.48% |
+| All months except the newest | 0% | In December 2026 all of them were equal, so any difference is a mistake or a changed source |
+| The newest month | 1% of flights, passengers and seats | Airlines can report late. The largest difference in December 2026 was 0.48% |
+
+The newest month is the newest month of the airport API. The loader prints every difference. When one is larger
+than allowed, it names the airport, month, measure and percentage, and saves nothing. It also saves nothing when
+one source has an airport or a month that the other does not have. The two numbers are in `scripts/lib/config.ts`.
 
 ## Rules
 
