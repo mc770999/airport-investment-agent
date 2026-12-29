@@ -8,7 +8,7 @@ export const modelIdSchema = z.enum(AI_MODEL_IDS);
  * `voiceNote` says where a recording is sent. Without it the visitor cannot record. */
 export const aiSetupSchema = z.object({
   provider: providerSchema,
-  keys: z.array(z.object({ provider: providerSchema, name: z.string(), ready: z.boolean(), label: z.string() })),
+  keys: z.array(z.object({ provider: providerSchema, name: z.string(), ready: z.boolean(), label: z.string(), note: z.string().optional() })),
   modelGroups: z.array(z.object({ provider: z.string(), models: z.array(z.object({ id: modelIdSchema, name: z.string(), cost: z.string() })) })),
   modelId: modelIdSchema.optional(),
   voiceNote: z.string().optional(),

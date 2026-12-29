@@ -57,9 +57,9 @@ function LoadedForm({ setup: { provider: userProvider, keys }, onSaved }: Props 
   return (
     <form onSubmit={save} className="grid gap-3">
       <Tabs value={provider.id} onValueChange={chooseProvider}>
-        <TabsList aria-label={text.provider} className="h-11! w-full">
+        <TabsList aria-label={text.provider} className="grid h-auto! w-full grid-cols-2 sm:flex sm:h-11!">
           {keys.map(({ provider: id, name, ready, label }) => (
-            <TabsTrigger key={id} value={id}>{name}{ready && <CheckIcon role="img" aria-label={label} className="text-success" />}</TabsTrigger>
+            <TabsTrigger key={id} value={id} className="max-sm:h-9">{name}{ready && <CheckIcon role="img" aria-label={label} className="text-success" />}</TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
@@ -67,6 +67,7 @@ function LoadedForm({ setup: { provider: userProvider, keys }, onSaved }: Props 
         <span className={cn(!status.ready && 'text-muted-foreground')}>{text.current.replace('{provider}', provider.name).replace('{status}', status.label)}</span>
         {status.ready && <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={removing} aria-label={text.removeOf.replace('{provider}', provider.name)} onClick={() => void removeKey(provider.id)}>{text.remove}</Button>}
       </div>
+      {status.note && <p className="text-sm text-muted-foreground">{status.note}</p>}
       <div className="flex gap-2">
         <Input
           type="password"

@@ -41,6 +41,6 @@ export async function createAirportAgent(model: LanguageModel, state: AgentState
   return new ToolLoopAgent({
     model, instructions: agentInstructions(ourRules.data, longFlights.data, veryFull.data), tools: airportTools(regions.data), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
     runtimeContext: state, toolsContext: toolsContextFrom(state), prepareStep,
-    providerOptions: { openai: { store: false, parallelToolCalls: false }, anthropic: { disableParallelToolUse: true } },
+    providerOptions: { openai: { store: false, parallelToolCalls: false }, anthropic: { disableParallelToolUse: true }, openrouter: { parallel_tool_calls: false } },
   });
 }

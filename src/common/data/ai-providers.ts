@@ -15,7 +15,7 @@ export const AI_PROVIDERS = [
     models: [{ id: 'openai:gpt-6.2-sol', name: 'GPT-6.2 Sol', cost: 'lower' }, { id: 'openai:gpt-6.3-astra', name: 'GPT-6.3 Astra', cost: 'higher' }],
     transcriptionModel: 'openai:gpt-4o-mini-transcribe',
     keyPageUrl: 'https://platform.openai.com/api-keys',
-    keyPattern: /(?:(?<![A-Za-z])sk-|sk-(?=[\w-]*[A-Z\d]))(?!ant-)[\w-]{20,}/,
+    keyPattern: /(?:(?<![A-Za-z])sk-|sk-(?=[\w-]*[A-Z\d]))(?!ant-|or-v1-)[\w-]{20,}/,
   },
   {
     id: 'anthropic',
@@ -25,6 +25,19 @@ export const AI_PROVIDERS = [
     transcriptionModel: null,
     keyPageUrl: 'https://platform.claude.com/settings/keys',
     keyPattern: /sk-ant-[\w-]{20,}/,
+  },
+  {
+    id: 'openrouter',
+    name: 'OpenRouter',
+    company: 'OpenRouter',
+    models: [
+      { id: 'openrouter:z-ai/glm-5.3:free', name: 'GLM 5.3', cost: 'free' },
+      { id: 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free', name: 'Nemotron 3 Ultra', cost: 'free' },
+      { id: 'openrouter:google/gemma-4-31b-it:free', name: 'Gemma 4 31B', cost: 'free' },
+    ],
+    transcriptionModel: null,
+    keyPageUrl: 'https://openrouter.ai/settings/keys',
+    keyPattern: /sk-or-v1-[\da-f]{20,}/,
   },
 ] as const;
 

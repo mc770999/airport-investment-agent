@@ -40,7 +40,8 @@ export async function readAiSetup(): Promise<AiSetup> {
 
   const keys = providers.map(({ id, name }) => {
     const ready = ownKeys.some(({ provider }) => provider === id);
-    return { provider: id, name, ready, label: ready ? text.set : text.notSet };
+    const note = id === 'openrouter' ? messages.chat.apiKey.freeModelsNote : undefined;
+    return { provider: id, name, ready, label: ready ? text.set : text.notSet, note };
   });
   const modelGroups = providers.filter(({ id }) => keys.some(({ provider, ready }) => provider === id && ready)).map(({ name, models }) => ({
     provider: name,
