@@ -33,7 +33,8 @@ cp .env.example .env.local
 | `SUPABASE_URL` | For files | Address of the Supabase project, `https://<project>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | For files | A secret key (`sb_secret_...`) of that project. Only the server uses it |
 
-The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI or Anthropic key.
+The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI, Anthropic or OpenRouter key.
+The OpenRouter models are free open models with daily limits, and their providers may keep or train on questions.
 
 A question can also be spoken: the recording becomes text in the question box, to check before sending.
 It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.

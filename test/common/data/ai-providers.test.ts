@@ -20,6 +20,7 @@ test.each([
   'a desk-by-desk-comparison-of-the-terminals',
   'Which airports in New England are best?',
   'sk-short',
+  'a task-or-resource-allocation-for-each-terminal',
 ])('ordinary text stays as it is: %s', (text) => {
   expect(containsApiKey(text)).toBe(false);
   expect(hideApiKeys(text)).toBe(text);
