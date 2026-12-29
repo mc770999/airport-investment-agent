@@ -22,6 +22,9 @@ test.each([
   ['src/server/agent/a.ts', `${AIRPORTS}/service.ts`, 'only action.ts and public.ts'],
   ['src/server/agent/a.ts', `${AIRPORTS}/utils.ts`, 'the agent may use a module only'],
   ['src/server/agent/a.ts', DB_FILE, 'only a repository'],
+  ['src/server/agent/tools/a.ts', `${AIRPORTS}/public.ts`, 'only through action.ts'],
+  [`${AIRPORTS}/public.ts`, `${AIRPORTS}/constants.ts`, 'only service functions'],
+  [`${AIRPORTS}/public.ts`, `${AIRPORTS}/utils.ts`, 'only service functions'],
   [`${AIRPORTS}/service.ts`, DB_FILE, 'only a repository'],
   [`${AIRPORTS}/service.ts`, 'src/server/modules/conversations/utils.ts', 'another module only through public.ts'],
   [`${AIRPORTS}/utils.ts`, `${AIRPORTS}/repository.ts`, 'only a service'],
@@ -35,6 +38,9 @@ test.each([
   ['src/front/features/chat/a.tsx', 'src/server/modules/conversations/action.ts', ACTION],
   [PAGE, 'src/front/features/chat/public.ts', ''],
   ['src/server/agent/a.ts', `${AIRPORTS}/public.ts`, ''],
+  ['src/server/agent/a.ts', `${AIRPORTS}/action.ts`, ACTION],
+  [`${AIRPORTS}/public.ts`, `${AIRPORTS}/service.ts`, ''],
+  ['src/server/agent/tools/a.ts', `${AIRPORTS}/action.ts`, ACTION],
   [`${AIRPORTS}/service.ts`, `${AIRPORTS}/repository.ts`, ''],
   [`${AIRPORTS}/repository.ts`, DB_FILE, ''],
   ['test/server/agent/a.test.ts', DB_FILE, ''],
@@ -97,4 +103,35 @@ test('screen code may not hide missing backend data', () => {
   for (const code of ['const x = result.data?.name;', 'const x = data ?? [];']) expect(problemsOf({ [PAGE]: code })).toEqual([expect.stringContaining('trust backend data')]);
   expect(problemsOf({ [PAGE]: 'const x = result.ok ? result.data : undefined;' })).toEqual([]);
   expect(problemsOf({ [PAGE]: 'const x = message.metadata?.actions;' })).toEqual([]);
+});
+
+test.each([`${AIRPORTS}/action.ts`, 'src/server/infra/ai/key-actions.ts', 'src/app/api/chat/route.ts'])('every runAction takes its input from schemas.ts: %s', (file) => {
+  const good = "'use server';\nexport const rank = runAction('rank', rankInput, service.rank);";
+  expect(problemsOf({ [file]: good })).toEqual([]);
+  expect(problemsOf({ [file]: `${good}\nimport { z } from 'zod';` })).toEqual(expect.arrayContaining([expect.stringContaining('in schemas.ts')]));
+});
+
+const SCHEMA_FILES = ['src/common/schemas/a-schema.ts', `${AIRPORTS}/schemas.ts`, 'src/server/infra/ai/schemas.ts'];
+
+test.each(SCHEMA_FILES)('a schema file exports no type: %s', (file) => {
+  for (const code of ['export type A = string;', 'export interface A { a: string }', 'type A = string;\nexport { A };', "export type { A } from './b';", "export { type A } from './b';", "export type * from './b';"]) {
+    expect(problemsOf({ [file]: code, [file.replace(/[^/]+$/, 'b.ts')]: '' })).toContainEqual(expect.stringContaining('holds only schemas'));
+  }
+  expect(problemsOf({ [file]: 'type A = string;\nexport const a: A = "";' })).toEqual([]);
+});
+
+test.each(SCHEMA_FILES)('no type is taken from a schema file: %s', (file) => {
+  const from = file.replace(/[^/]+$/, 'service.ts');
+  const name = `./${file.slice(file.lastIndexOf('/') + 1, -3)}`;
+  for (const code of [`import type { A } from '${name}';`, `import { a, type A } from '${name}';`, `export type { A } from '${name}';`]) {
+    expect(problemsOf({ [from]: code, [file]: '' })).toContainEqual(expect.stringContaining('never from a schema file'));
+  }
+  expect(problemsOf({ [from]: `import { a } from '${name}';`, [file]: '' })).not.toContainEqual(expect.stringContaining('never from a schema file'));
+});
+
+test.each([
+  ['src/common/types/a.ts', 'src/common/schemas/a-schema.ts'],
+  [`${AIRPORTS}/types.ts`, `${AIRPORTS}/schemas.ts`],
+])('%s may build its types on %s', (from, to) => {
+  expect(problemsOf({ [from]: `import type { a } from '@/${to.slice(4, -3)}';\nexport type A = typeof a;`, [to]: 'export const a = 1;' })).toEqual([]);
 });

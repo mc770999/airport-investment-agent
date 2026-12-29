@@ -1,7 +1,8 @@
-import type { Tool } from 'ai';
-import type { ActionResult } from '@/common/errors/action-result';
-import type { ToolResult } from '@/common/schemas/tool-result-schema';
+import type { Region } from '@/common/types/region';
+import { longFlightShareTool } from './long-flight-share';
+import { offerChoicesTool } from './offer-choices';
+import { rankCandidatesTool } from './rank-candidates';
+import { setLongFlightRulesTool } from './set-long-flight-rules';
+import { setWeightsTool } from './set-weights';
 
-type AirportTools = Record<string, Tool<any, ActionResult<ToolResult>>>;
-
-export const airportTools = async (): Promise<AirportTools> => ({});
+export const airportTools = (regions: Region[]) => ({ setWeights: setWeightsTool, rankCandidates: rankCandidatesTool(regions), setLongFlightRules: setLongFlightRulesTool, longFlightShare: longFlightShareTool, offerChoices: offerChoicesTool });

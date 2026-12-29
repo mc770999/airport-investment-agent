@@ -6,13 +6,13 @@ import { AgentMessagePart } from './agent-message-part';
 import { MessageActions } from './message-actions';
 import { MessageTime } from './message-time';
 
-export function AgentMessage({ message }: { message: AirportMessage }) {
+export function AgentMessage({ message, isLast }: { message: AirportMessage; isLast: boolean }) {
   if (!hasShownPart(message)) return null;
 
   return (
     <Message align="start">
       <MessageContent>
-        {message.parts.map((part, i) => <AgentMessagePart key={i} part={part} />)}
+        {message.parts.map((part, i) => <AgentMessagePart key={i} part={part} isLast={isLast} />)}
         <MessageFooter className="h-6 gap-0.5">
           <MessageActions message={message} />
           <MessageTime message={message} className={SHOWN_ON_HOVER} />
