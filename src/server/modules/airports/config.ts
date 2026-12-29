@@ -14,6 +14,11 @@ export const airportSettings = {
   congestion: {
     runway: { minLengthFeet: 5000 },
     comparison: { sameBelowPercent: 10 },
+    score: {
+      weightsPercent: { lateFlights: 25, waiting: 25, airTrafficDelay: 25, takeoffsPerRunway: 25 },
+      scales: { lateFlights: { from: 15, to: 30 }, waiting: { from: 4, to: 14 }, airTrafficDelay: { from: 0, to: 8 }, takeoffsPerRunway: { from: 0, to: 100_000 } },
+      closeBelowPoints: 5,
+    },
     coverage: { warnBelowPercent: 50 },
   },
 } as const;

@@ -6,7 +6,8 @@ added flight and passenger capacity. In the app it is called Airport Advisor.
 **Status:** it answers question 1, "Which airports in New England are strong candidates for terminal
 expansion?", and the same question for any other US region. Code calculates the score, and the AI explains it. Users can choose their own weights. How it
 works: [docs/question-1.md](docs/question-1.md). It also answers question 2, "Compare LA and Santa Ana airport
-congestion levels", for any two US airports with a known gate count: [docs/question-2.md](docs/question-2.md),
+congestion levels", for any two US airports with a known gate count, with real numbers first and then an estimated score
+with weights you can change: [docs/question-2.md](docs/question-2.md),
 and question 3, "What percentage of flights out of Anchorage are long haul?", for any one of them:
 [docs/question-3.md](docs/question-3.md). Unmet demand is not connected yet.
 

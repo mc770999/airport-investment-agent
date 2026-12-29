@@ -23,6 +23,9 @@ Months: September 2025 to August 2026.
 **LAX is more congested on 2 of the 4 measures. On late flights and waiting for takeoff the two are about the
 same.** Delay data covers 74% of the passenger flights at LAX and 88% at SNA.
 
+**Total score, an estimate: LAX 41 and SNA 37 out of 100, about equal.** The score comes after the real numbers,
+and is explained [below](#the-total-score).
+
 The sums behind it:
 
 | | LAX | SNA |
@@ -55,13 +58,49 @@ delay measures, and only takeoffs per runway is compared. An airport without a r
 result warns that the delay numbers may not stand for the whole airport. A note also says when delay data is there
 for fewer than 12 months.
 
-The user can ask to compare only some of the measures, but cannot change a formula.
+The user can ask to compare only some of the measures, and can change the weights of the score, but cannot change a
+formula or a scale.
 
-## Why no weights and no total score
+## The total score
 
-The four measures are in different units: a share, minutes and takeoffs. To add them into one score we would have
-to choose scales and weights, and the answer would depend on that choice more than on the airports. Showing each
-measure by itself lets the user see where the two differ, and judge what matters for the investment.
+The score is from 0 to 100, and higher means more congested. Each measure has a fixed scale and a weight:
+
+| Measure | Weight | No points at | All points at |
+|---|---|---|---|
+| Late flights | 25% | 15% or less | 30% or more |
+| Waiting for takeoff | 25% | 4 min a flight or less | 14 min a flight or more |
+| Air traffic delay | 25% | 0 min a flight | 8 min a flight or more |
+| Takeoffs per runway | 25% | 0 | 100,000 or more |
+
+Points = the place on the scale (from 0 to 1) x the weight. The score is the sum of the points, rounded once at the end.
+**The weights and the scales are our own judgment**, not an industry standard.
+
+| Points | LAX | SNA |
+|---|---|---|
+| Late flights | 9.3 | 9.2 |
+| Waiting for takeoff | 8.4 | 9.2 |
+| Air traffic delay | 6.9 | 5.7 |
+| Takeoffs per runway | 16.7 | 12.9 |
+| **Score** | **41** | **37** |
+
+Scores less than 5 points apart count as **about equal**. The rounded scores are compared, as in question 1.
+
+**Why the real numbers come first.** The four measures are in different units: a share, minutes and takeoffs. To add
+them we have to choose scales and weights, and the score depends on that choice. So the answer starts with the
+measured numbers and how many of them each airport is worse on, and the score follows as an estimate.
+
+**Your weights.** You can give weights, for example "make waiting 40%". Weights you do not name share the rest in the
+same proportion as ours, and the total must be 100. When only some measures are compared, only they have a weight and
+they share the 100. A weight for a measure that is not compared is refused. The result then also shows the score with
+our weights.
+
+**Weights chosen by the AI.** Only when you ask for it, for example "choose the weights for me". If you have not said
+what matters to you, it asks one short question first. It then chooses all the weights and explains the choice. The
+result labels them "chosen by AI". They are a suggestion that you can change, and another run may choose different
+ones.
+
+**No score without all the numbers.** If an airport has no value for a compared measure, it gets no score, and the
+result says which number is missing. The real numbers are still shown, and no airport is said to lead on the score.
 
 ## Why a materialized view
 
@@ -97,7 +136,7 @@ Segment. Runways: Federal Aviation Administration (FAA).
 
 | Part | File |
 |---|---|
-| Runway length, "about the same" and coverage limits | `src/server/modules/airports/config.ts` |
+| Runway length, "about the same", coverage limits, score weights and scales | `src/server/modules/airports/config.ts` |
 | The view | `src/server/db/migrations/0005_congestion.sql` |
 | The calculation | `src/server/modules/airports/utils.ts`, called by `service.ts` |
 | The tool the AI calls | `src/server/agent/tools/compare-congestion.ts` |

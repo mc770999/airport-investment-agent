@@ -3,12 +3,12 @@ type TestAirport = { code: string; city: string; state: string; passengerTakeoff
 
 const LAX: TestAirport = {
   code: 'LAX', city: 'Los Angeles, CA', state: 'CA', passengerTakeoffs: 254_419, cargoTakeoffs: 12_431, runways: [12_923, 12_091, 10_885, 8_926],
-  delays: { departures: 188_270, late: 38_784, waiting: 1_383_996, arrivals: 187_980, airTraffic: 416_653 },
+  delays: { departures: 188_270, late: 38_776, waiting: 1_383_996, arrivals: 187_980, airTraffic: 416_653 },
 };
 
 const SNA: TestAirport = {
   code: 'SNA', city: 'Santa Ana, CA', state: 'CA', passengerTakeoffs: 50_836, cargoTakeoffs: 611, runways: [5_700, 2_887],
-  delays: { departures: 44_736, late: 9_171, waiting: 344_308, arrivals: 44_679, airTraffic: 81_744 },
+  delays: { departures: 44_736, late: 9_188, waiting: 344_308, arrivals: 44_679, airTraffic: 81_744 },
 };
 
 const AIRPORTS: TestAirport[] = [

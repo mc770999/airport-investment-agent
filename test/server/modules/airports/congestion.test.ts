@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { MeasureValue } from '@/common/types/congestion';
 import { compareCongestion } from '@/server/modules/airports/action';
 import { compareCongestion as calculate } from '@/server/modules/airports/service';
-import { congestionAirport, moreCongested } from '@/server/modules/airports/utils';
+import { congestionAirport, higherScore, moreCongested, scoreCongestion } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
   const { CONGESTION_AIRPORTS } = await import('../../../congestion-airports');
@@ -14,7 +14,7 @@ const measured = (amount: number, per: number): MeasureValue => ({ status: 'meas
 const measureOf = async (measure: string, first = 'LAX', second = 'SNA') => (await compare(first, second)).measures.find((compared) => compared.measure === measure);
 
 test.each([
-  ['lateFlights', [38_784, 188_270, '20.6'], [9_171, 44_736, '20.5'], 'same'],
+  ['lateFlights', [38_776, 188_270, '20.6'], [9_188, 44_736, '20.5'], 'same'],
   ['waiting', [1_383_996, 188_270, '7.4'], [344_308, 44_736, '7.7'], 'same'],
   ['airTrafficDelay', [416_653, 187_980, '2.2'], [81_744, 44_679, '1.8'], 'first'],
   ['takeoffsPerRunway', [266_850, 4, '66712.5'], [51_447, 1, '51447.0'], 'first'],
@@ -92,4 +92,73 @@ test.each([
   ['LAX', 'Santa Ana', 'INVALID_INPUT'],
 ])('%s and %s fail with %s', async (firstAirport, secondAirport, code) => {
   expect(await compareCongestion({ firstAirport, secondAirport })).toMatchObject({ ok: false, code });
+});
+
+const scored = async (input: Partial<Parameters<typeof calculate>[0]> = {}) => calculate({ firstAirport: 'LAX', secondAirport: 'SNA', ...input });
+
+test('with our weights LAX scores 41 and SNA 37, about equal', async () => {
+  const { score, measures } = await scored();
+  expect(score).toMatchObject({ first: { score: 41 }, second: { score: 37 }, more: 'same', usesOurWeights: true, chosenByAi: false });
+  expect(measures.map(({ weight, firstPoints, secondPoints }) => [weight, firstPoints?.toFixed(1), secondPoints?.toFixed(1)])).toEqual([
+    [25, '9.3', '9.2'], [25, '8.4', '9.2'], [25, '6.9', '5.7'], [25, '16.7', '12.9'],
+  ]);
+});
+
+test('the user weights change the score, and our score is kept next to it', async () => {
+  const { score, measures } = await scored({ weights: { lateFlights: 0, waiting: 0, airTrafficDelay: 0, takeoffsPerRunway: 100 } });
+  expect(score).toMatchObject({ first: { score: 67, scoreWithOurWeights: 41 }, second: { score: 51, scoreWithOurWeights: 37 }, more: 'first', moreWithOurWeights: 'same', usesOurWeights: false, chosenByAi: false });
+  expect(measures.map(({ weight, ourWeight }) => [weight, ourWeight])).toEqual([[0, 25], [0, 25], [0, 25], [100, 25]]);
+});
+
+test('weights that are not named share the rest in the proportion of ours', async () => {
+  const { measures } = await scored({ weights: { waiting: 40 } });
+  expect(measures.map(({ weight }) => weight)).toEqual([20, 40, 20, 20]);
+});
+
+test('only the compared measures have a weight, and they share the 100', async () => {
+  const equal = await scored({ measures: ['waiting', 'takeoffsPerRunway'] });
+  expect(equal.measures.map(({ weight }) => weight)).toEqual([50, 50]);
+  expect(equal.score).toMatchObject({ first: { score: 50 }, second: { score: 44 }, more: 'first', usesOurWeights: true });
+  const partial = await scored({ measures: ['waiting', 'takeoffsPerRunway'], weights: { waiting: 70 } });
+  expect(partial.measures.map(({ weight }) => weight)).toEqual([70, 30]);
+});
+
+test('weights the AI chose are marked, also when they are the same as ours', async () => {
+  const { score } = await scored({ weights: { lateFlights: 25, waiting: 25, airTrafficDelay: 25, takeoffsPerRunway: 25 }, weightsChosenByAi: true });
+  expect(score).toMatchObject({ chosenByAi: true, usesOurWeights: true });
+});
+
+test('an airport with a missing number gets no score and no points, and nobody leads', async () => {
+  const { score, measures } = await scored({ secondAirport: 'HVN' });
+  expect([score.first?.score, score.second, score.more, score.moreWithOurWeights]).toEqual([41, undefined, 'unknown', 'unknown']);
+  expect(measures.map(({ secondPoints }) => secondPoints)).toEqual([undefined, undefined, undefined, undefined]);
+});
+
+test('an airport without delay data has a score when only runways are compared', async () => {
+  const { score } = await scored({ secondAirport: 'HVN', measures: ['takeoffsPerRunway'] });
+  expect(score.second?.score).toBe(5);
+});
+
+test.each([
+  ['a total that is not 100', { weights: { lateFlights: 30, waiting: 30, airTrafficDelay: 30, takeoffsPerRunway: 30 } }],
+  ['more than 100 from some', { weights: { lateFlights: 60, waiting: 60 } }],
+  ['a weight under 0', { weights: { lateFlights: -1 } }],
+  ['a measure that does not exist', { weights: { size: 10 } }],
+  ['a measure that is not compared', { measures: ['waiting' as const], weights: { lateFlights: 0 } }],
+  ['one compared measure without 100', { measures: ['waiting' as const], weights: { waiting: 50 } }],
+  ['chosen by AI without weights', { weightsChosenByAi: true }],
+  ['chosen by AI with only some weights', { weights: { waiting: 40 }, weightsChosenByAi: true }],
+])('%s is refused', async (_, input) => {
+  expect(await compareCongestion({ firstAirport: 'LAX', secondAirport: 'SNA', ...(input as object) })).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
+});
+
+test('points are 0 below a scale and the whole weight above it', () => {
+  const weights = { lateFlights: 25, waiting: 25, airTrafficDelay: 25, takeoffsPerRunway: 25 };
+  const at = (late: number, waiting: number, airTraffic: number, takeoffs: number) =>
+    scoreCongestion([['lateFlights', measured(late, 1)], ['waiting', measured(waiting, 1)], ['airTrafficDelay', measured(airTraffic, 1)], ['takeoffsPerRunway', measured(takeoffs, 1)]], weights, weights)?.score;
+  expect([at(0, 0, 0, 0), at(15, 4, 0, 0), at(30, 14, 8, 100_000), at(90, 60, 50, 500_000)]).toEqual([0, 0, 100, 100]);
+});
+
+test('scores less than 5 points apart are about equal, 5 apart are not', () => {
+  expect([higherScore(41, 37), higherScore(42, 37), higherScore(37, 42), higherScore(undefined, 42)]).toEqual(['same', 'first', 'second', 'unknown']);
 });

@@ -299,11 +299,22 @@
       "source": "Flights: US Department of Transportation, T-100 Segment, data until {until}."
     },
     "compareCongestion": {
-      "description": "Compares how congested two US airports are, on four fixed measures over the last 12 months: late flights, waiting for takeoff, air traffic delay and takeoffs per runway. The user may choose measures, never formulas. There is no total score.",
+      "description": "Compares how congested two US airports are, on four fixed measures over the last 12 months: late flights, waiting for takeoff, air traffic delay and takeoffs per runway, with their real numbers. It also gives an estimated total score from 0 to 100, higher is more congested. The user may choose measures and weights, never formulas or scales. Without weights it uses ours, and it does not use or change the weights of setWeights.",
       "input": {
         "firstAirport": "The three-letter code of the first airport, such as LAX for Los Angeles. Turn a city name into its code.",
         "secondAirport": "The three-letter code of the second airport, such as SNA for Santa Ana. It must be another airport.",
-        "measures": "The measures to compare: lateFlights, waiting, airTrafficDelay or takeoffsPerRunway. Leave out to compare all four."
+        "measures": "The measures to compare: lateFlights, waiting, airTrafficDelay or takeoffsPerRunway. Leave out to compare all four.",
+        "weights": "Weights in percent for the total score, only for compared measures. Measures left out share the rest of the 100 in the same proportion as ours. Leave out to use ours.",
+        "weight": {
+          "lateFlights": "Weight in percent for late flights.",
+          "waiting": "Weight in percent for waiting for takeoff.",
+          "airTrafficDelay": "Weight in percent for air traffic delay.",
+          "takeoffsPerRunway": "Weight in percent for takeoffs per runway."
+        },
+        "weightsChosenByAi": "True only when the user explicitly asked you to choose the weights and you chose them. Then give a weight for every compared measure.",
+        "weightNotCompared": "A weight was given for a measure that is not compared. Give weights only for the compared measures, or add that measure to measures.",
+        "weightsTotal": "The weights of the compared measures must add up to 100. If only some are given, they cannot add up to more than 100.",
+        "aiNeedsWeights": "weightsChosenByAi needs the weights you chose: one for every compared measure."
       },
       "title": "Congestion compared",
       "rowLabel": "Measure",
@@ -323,6 +334,35 @@
         "waiting": "waiting for takeoff",
         "airTrafficDelay": "air traffic delay",
         "takeoffsPerRunway": "takeoffs per runway (an estimate)"
+      },
+      "weightNames": {
+        "lateFlights": "late flights",
+        "waiting": "waiting for takeoff",
+        "airTrafficDelay": "air traffic delay",
+        "takeoffsPerRunway": "takeoffs per runway"
+      },
+      "score": {
+        "row": "Total score (estimate)",
+        "ourRow": "Score with our weights (estimate)",
+        "none": "No score",
+        "equal": "About equal",
+        "title": "How the score works",
+        "rule": "{name}, {weight} of the score: from {noPoints} (no points) to {allPoints} (all points).",
+        "scale": "In the score: {weight}, from {noPoints} or less (no points) to {allPoints} or more (all points).",
+        "points": "Estimate. Points out of {weight}: {points}.",
+        "sum": "Estimate. {airport}: {parts} = {score}, rounded once at the end.",
+        "weights": "Weights used: {weights}.",
+        "close": "Scores less than {points} points apart count as about equal.",
+        "ownJudgment": "The weights and the scales are our own judgment, not an industry standard.",
+        "ourWeights": "Our weights are {weights}.",
+        "suggestion": "The AI chose these weights. They are a suggestion and you can change them. Another run may choose different ones.",
+        "about": "Total score, an estimate: {scores} out of 100, about equal.",
+        "higher": "Total score, an estimate: {scores} out of 100, higher at {airport}.",
+        "one": "Total score, an estimate: {scores} out of 100.",
+        "noScore": "{airport} has no total score, because a number is missing: {measures}.",
+        "chosenByAi": "Weights chosen by AI: {weights}.",
+        "yourWeights": "Your weights: {weights}.",
+        "withOurs": "With our weights: {scores}."
       },
       "values": {
         "lateFlights": "{value}%",
@@ -376,8 +416,7 @@
       "assumptions": {
         "runway": "Only runways of at least {feet} feet are counted. This is our own number.",
         "same": "A difference below {percent} counts as about the same. This is our own number.",
-        "quietTime": "A quiet time is what the fastest 10% of flights needed from gate to takeoff, at the same airport and month. This is our own number.",
-        "noScore": "Each measure is compared by itself. There are no weights and no total score."
+        "quietTime": "A quiet time is what the fastest 10% of flights needed from gate to takeoff, at the same airport and month. This is our own number."
       },
       "limitsTitle": "Limits",
       "limits": {
