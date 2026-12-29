@@ -4,5 +4,5 @@ import { shortTime } from '../utils';
 
 export function MessageTime({ message: { metadata }, className }: { message: AirportMessage; className?: string }) {
   if (!metadata) return null;
-  return <time dateTime={metadata.sentAt} className={cn('px-1 text-[0.6875rem] font-normal text-muted-foreground tabular-nums', className)}>{shortTime(new Date(metadata.sentAt))}</time>;
+  return <time dateTime={metadata.sentAt} className={cn('px-1 text-[0.8125rem] font-normal text-muted-foreground tabular-nums', className)}>{shortTime(new Date(metadata.sentAt))}</time>;
 }

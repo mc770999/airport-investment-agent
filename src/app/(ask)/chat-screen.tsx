@@ -1,5 +1,5 @@
 'use client';
-import { AfterFirstQuestion, ChatMessages, ConversationNotice, EmptyChat, useChatScreen } from '@/front/features/chat/public';
+import { AfterFirstQuestion, ChatBackground, ChatMessages, ConversationNotice, EmptyChat, useChatScreen } from '@/front/features/chat/public';
 import { Hero, HeroPhotos, HeroStill, HeroText } from '@/front/features/hero/public';
 import { QuestionBox } from './question-box';
 
@@ -9,6 +9,7 @@ export function ChatScreen() {
   return (
     <Hero still={!showsHome} animated={animated}>
       <HeroPhotos />
+      <ChatBackground shown={!showsHome} animated={animated} />
       <HeroText />
       <EmptyChat shown={showsEmptyChat} />
       <AfterFirstQuestion>
