@@ -6,6 +6,8 @@ import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../../fake-keys';
 import { voiceSettings } from '@/common/data/config';
 import { getAiSetup } from '@/server/infra/ai/api-key-actions';
 import { db } from '@/server/db';
+import { visitorSettings } from '@/server/infra/config';
+import { conversations, users } from '@/server/modules/conversations/tables';
 import { transcribeRecording } from '@/server/modules/voice/action';
 import { voiceServiceSettings } from '@/server/modules/voice/config';
 import { voiceUses } from '@/server/modules/voice/tables';
@@ -43,6 +45,7 @@ const send = (audio = wav(), address = '192.0.2.1') => transcribeRecording({ aud
 beforeEach(async () => {
   vi.useRealTimers();
   await db.delete(voiceUses);
+  await db.delete(users);
   jar.clear();
   provider.asked = [];
   provider.keys = [];
@@ -133,4 +136,69 @@ test('the site key has a daily limit for each address, which an own key does not
   vi.useFakeTimers({ now: Date.now() + 24 * 60 * 60 * 1000, toFake: ['Date'] });
   expect(await send()).toMatchObject({ ok: true });
   expect(await db.select().from(voiceUses)).toMatchObject([{ uses: 1 }]);
+});
+
+const { maxUsesPerDay } = voiceServiceSettings.siteKey;
+const useSiteKey = () => {
+  site.voiceKey = { provider: 'google', apiKey: SITE_KEY };
+};
+const userInCookie = () => jar.get(visitorSettings.cookie.name)!;
+const comeAs = (userId: string) => jar.set(visitorSettings.cookie.name, userId);
+const sendTimes = async (times: number) => {
+  for (let time = 0; time < times; time++) await send();
+};
+
+test('a first-time visitor without a conversation can record, and the use is saved for that user', async () => {
+  useSiteKey();
+  expect(await send()).toMatchObject({ ok: true });
+  expect(await db.select().from(users)).toMatchObject([{ id: userInCookie() }]);
+  expect(await db.select().from(voiceUses)).toMatchObject([{ userId: userInCookie(), uses: 1 }]);
+  expect(await db.select().from(conversations)).toEqual([]);
+});
+
+test('a new cookie from the same address does not get more uses', async () => {
+  useSiteKey();
+  await sendTimes(maxUsesPerDay);
+  const first = userInCookie();
+  jar.clear();
+  expect(await send()).toMatchObject({ code: 'VOICE_DAILY_LIMIT' });
+  expect(userInCookie()).not.toBe(first);
+  expect(await db.select().from(voiceUses)).toMatchObject([{ userId: first, uses: maxUsesPerDay }]);
+});
+
+test('users at one address share its limit, also when they record at the same time', async () => {
+  useSiteKey();
+  const [first, second] = [crypto.randomUUID(), crypto.randomUUID()];
+  comeAs(first);
+  await sendTimes(maxUsesPerDay - 5);
+  comeAs(second);
+  const results = await Promise.all(Array.from({ length: 10 }, () => send()));
+  expect(results.filter(({ ok }) => ok).length).toBe(5);
+  comeAs(first);
+  expect(await send()).toMatchObject({ code: 'VOICE_DAILY_LIMIT' });
+  const saved = await db.select().from(voiceUses);
+  expect(Object.fromEntries(saved.map(({ userId, uses }) => [userId, uses]))).toEqual({ [first]: maxUsesPerDay - 5, [second]: 5 });
+  expect(await send(wav(), '192.0.2.2')).toMatchObject({ ok: true });
+});
+
+test('deleting a user deletes the uses of that user', async () => {
+  useSiteKey();
+  await send();
+  await db.delete(users);
+  expect(await db.select().from(voiceUses)).toEqual([]);
+});
+
+test('with an own key no use and no user is saved', async () => {
+  useSiteKey();
+  jar.set('api-key-openai', OPENAI_KEY);
+  expect(await send()).toMatchObject({ ok: true });
+  expect(await db.select().from(voiceUses)).toEqual([]);
+  expect(await db.select().from(users)).toEqual([]);
+  expect(userInCookie()).toBeUndefined();
+});
+
+test('the network address is in no saved row', async () => {
+  useSiteKey();
+  await send();
+  expect(JSON.stringify([await db.select().from(users), await db.select().from(voiceUses)])).not.toContain('192.0.2');
 });
