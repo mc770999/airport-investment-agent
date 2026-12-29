@@ -43,7 +43,7 @@ share = flights to destinations at or above the limit / all flights of the chose
 1. Take the 12 newest months of `flight_routes`.
 2. Give each row one type: **cargo** for a cargo plane, **passenger** for another plane with seats, and
    **without seats** for another plane with no seats.
-3. Add up the flights of each route and type in the view `q3_long_flights`.
+3. Add up the flights of each route and type in the view `route_annual_totals`.
 4. Count the flights at or above the limit. Flights without seats are never counted.
 
 The view has only sums. The distance limit and the percentage are calculated in

@@ -43,5 +43,5 @@ export const CONGESTION_AIRPORTS = `
   insert into flight_routes values ${AIRPORTS.flatMap(routeRows)};
   insert into flight_delays values ${AIRPORTS.flatMap(delayRows)};
   insert into runways values ${AIRPORTS.flatMap(({ code, runways }) => runways.map((feet, i) => `('${code}', '${i}', ${feet}, 150, 'test')`))};
-  refresh materialized view q2_congestion;
+  refresh materialized view airport_congestion;
 `;

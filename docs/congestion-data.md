@@ -1,7 +1,7 @@
 # Congestion data: two tables and one view
 
 `npm run load:delays` fills `flight_delays`, and `npm run load:runways` fills `runways`. Both refresh the view
-`q2_congestion`, and so does `npm run load:routes`. They are for comparing the congestion of any two of the airports
+`airport_congestion`, and so does `npm run load:routes`. They are for comparing the congestion of any two of the airports
 with gates. The app reads the view to answer [question 2](question-2.md).
 
 ## The tables
@@ -11,7 +11,7 @@ with gates. The app reads the view to answer [question 2](question-2.md).
 | `flight_delays` | airport, destination and month | US Department of Transportation, On-Time Performance, one file a month |
 | `runways` | airport and runway | FAA, the public layers `US_Airport` and `Runways` |
 
-`q2_congestion` has one row for each airport, with sums over the last 12 months that both `flight_delays` and
+`airport_congestion` has one row for each airport, with sums over the last 12 months that both `flight_delays` and
 `flight_routes` have. It holds only sums. Percentages, averages and limits belong to the service.
 
 ## Definitions
@@ -25,7 +25,7 @@ with gates. The app reads the view to answer [question 2](question-2.md).
 | `waiting_minutes` | Minutes from gate to takeoff above the quiet-time value of the airport in that month |
 | `arrivals` | Flights into the airport from the destination, not cancelled or diverted |
 | `air_traffic_delay_minutes` | Delay of those arrivals that the airline reported as air traffic delay (`NASDelay`) |
-| `takeoffs` (view) | All takeoffs in `flight_routes`, cargo planes too, because they use the runway |
+| `takeoffs` (view) | All airline takeoffs in `flight_routes`, cargo planes too, because they use the runway. Private and military flights are not in it |
 | `passenger_takeoffs` (view) | Takeoffs without cargo planes, to tell how much of them the delay data covers |
 
 **The quiet-time minutes from gate to takeoff** are the 10th percentile over all departures of the airport in that

@@ -1,3 +1,4 @@
+import { airportSettings } from '../../src/server/modules/airports/config.ts';
 import { loadSettings } from './config.ts';
 import { fetchAgain } from './fetch-again.ts';
 import { NEW_CODES } from './route-file.ts';
@@ -144,7 +145,7 @@ export function readDelays(file: Buffer, month: string, airports: Set<string>) {
   for (const { routes, gateToTakeoffTimes } of found.values()) {
     const ofAirport = [...routes.values()];
     if (!ofAirport.some(({ departures, arrivals }) => departures > 0 || arrivals > 0)) continue;
-    const quiet = percentileOfCounts(Array.from(gateToTakeoffTimes, (count) => count ?? 0), loadSettings.delays.quietGateToTakeoffPercentile);
+    const quiet = percentileOfCounts(Array.from(gateToTakeoffTimes, (count) => count ?? 0), airportSettings.congestion.waiting.quietPercentile);
     for (const route of ofAirport) route.waitingMinutes = route.departures === 0 ? 0 : route.gateToTakeoffMinutes - quiet * route.departures;
     rows = rows.concat(ofAirport);
   }

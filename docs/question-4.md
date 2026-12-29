@@ -18,11 +18,11 @@ Months: September 2025 to August 2026.
 - **42.1%** of its passengers flew on a route in a month when 85% or more of the seats were filled.
 - The fullest large route was Newark: 873,506 passengers, 90.2% of seats filled, 85% or more in all 12 months.
 
-**Estimate, an upper limit**
+**Estimate, a rough model result**
 
 About **840,000 to 3,900,000 passengers a year** did not get a seat on their first-choice flight. That is
-**3.2% to 15.1%** of passengers. Most of them took another flight and are already counted. **They are not lost
-passengers.**
+**3.2% to 15.1%** of passengers. It depends on our assumption, so the real number can be lower or higher. We assume
+that many of them took another flight. **Do not read them as lost passengers.**
 
 At a typical large airport it is about 2.5% to 12.4%, so SFO is higher than typical.
 
@@ -60,7 +60,7 @@ At a typical large airport it is about 2.5% to 12.4%, so SFO is higher than typi
 
 There is no score and there are no weights.
 
-The view `q4_route_months` holds the flights of step 1. The route limit of 20 flights and all other limits stay
+The view `route_monthly_passengers` holds the flights of step 1. The route limit of 20 flights and all other limits stay
 in the code. For the comparison, the database first groups each large airport's route months by their fill in
 whole percent, so only about 30 airports x 50 groups are read. Measured on this data, the grouping changes an
 airport's estimate by at most 0.14% of the estimate, and the median by at most 0.13%.
@@ -84,7 +84,8 @@ All of these are our own choice:
 
 ## Limits
 
-- The estimate is an upper limit and cannot be checked directly.
+- The estimate is a rough model result that depends on our assumption. The real number can be lower or higher, and
+  it cannot be checked directly.
 - It does not see high prices, routes that do not exist, or airline limits such as crews and planes.
 - A clue shows what happened at the same time. It is not proof of a cause.
 - Delay data comes only from the larger US airlines.

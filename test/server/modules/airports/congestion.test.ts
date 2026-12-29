@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { MeasureValue } from '@/common/types/congestion';
 import { compareCongestion, setCongestionWeights } from '@/server/modules/airports/action';
 import { compareCongestion as calculate } from '@/server/modules/airports/service';
-import { chooseCongestionWeights, congestionAirport, higherScore, moreCongested, scoreCongestion } from '@/server/modules/airports/utils';
+import { chooseCongestionWeights, describeCongestionAirport, findHigherScore, findMoreCongested, scoreCongestion } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
   const { CONGESTION_AIRPORTS } = await import('../../../congestion-airports');
@@ -37,15 +37,15 @@ test('the other way round, the second airport is the more congested one', async 
 });
 
 test('a difference just under 10% of the larger number is about the same, 10% is not', () => {
-  expect(moreCongested(measured(1_000, 100), measured(901, 100))).toBe('same');
-  expect(moreCongested(measured(901, 100), measured(1_000, 100))).toBe('same');
-  expect(moreCongested(measured(1_000, 100), measured(900, 100))).toBe('first');
-  expect(moreCongested(measured(900, 100), measured(1_000, 100))).toBe('second');
-  expect(moreCongested(measured(18, 100), measured(20, 100))).toBe('second');
+  expect(findMoreCongested(measured(1_000, 100), measured(901, 100))).toBe('same');
+  expect(findMoreCongested(measured(901, 100), measured(1_000, 100))).toBe('same');
+  expect(findMoreCongested(measured(1_000, 100), measured(900, 100))).toBe('first');
+  expect(findMoreCongested(measured(900, 100), measured(1_000, 100))).toBe('second');
+  expect(findMoreCongested(measured(18, 100), measured(20, 100))).toBe('second');
 });
 
 test('two zeros are about the same', () => {
-  expect(moreCongested(measured(0, 100), measured(0, 50))).toBe('same');
+  expect(findMoreCongested(measured(0, 100), measured(0, 50))).toBe('same');
 });
 
 test('an airport without delay data is not measured next to a measured one, and only runways are compared', async () => {
@@ -73,7 +73,7 @@ test('a low share of measured flights is warned about, and missing months are ma
 
 test('the share of measured flights warns under 50% and is never above 100%', () => {
   const share = (measuredDepartures: number) =>
-    congestionAirport({ code: 'LAX', city: 'Los Angeles, CA' }, { measuredDepartures, passengerTakeoffs: 1_000, monthsWithDelayData: 12 } as Parameters<typeof congestionAirport>[1]);
+    describeCongestionAirport({ code: 'LAX', city: 'Los Angeles, CA' }, { measuredDepartures, passengerTakeoffs: 1_000, monthsWithDelayData: 12 } as Parameters<typeof describeCongestionAirport>[1]);
   expect(share(499)).toMatchObject({ coveragePercent: 49, isCoverageLow: true });
   expect(share(500)).toMatchObject({ coveragePercent: 50, isCoverageLow: false });
   expect(share(1_200)).toMatchObject({ coveragePercent: 100, isCoverageLow: false });
@@ -175,5 +175,5 @@ test('points are 0 below a scale and the whole weight above it', () => {
 });
 
 test('scores less than 5 points apart are about equal, 5 apart are not', () => {
-  expect([higherScore(41, 37), higherScore(42, 37), higherScore(37, 42), higherScore(undefined, 42)]).toEqual(['same', 'first', 'second', 'unknown']);
+  expect([findHigherScore(41, 37), findHigherScore(42, 37), findHigherScore(37, 42), findHigherScore(undefined, 42)]).toEqual(['same', 'first', 'second', 'unknown']);
 });

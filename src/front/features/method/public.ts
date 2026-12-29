@@ -1,5 +1,7 @@
+export { SOURCES } from './constants';
 export { MethodIntro } from './components/method-intro';
-export { MethodList } from './components/method-list';
+export { MethodNav } from './components/method-nav';
+export { MethodQuestion } from './components/method-question';
 export { MethodSection } from './components/method-section';
 export { MethodSources } from './components/method-sources';
 export { ScoringTable } from './components/scoring-table';

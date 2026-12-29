@@ -94,7 +94,7 @@ export const runways = pgTable(
   (table) => [primaryKey({ columns: [table.airportCode, table.name] })],
 );
 
-export const q1Expansion = pgMaterializedView('q1_expansion', {
+export const airportAnnualTraffic = pgMaterializedView('airport_annual_traffic', {
   airportCode: text('airport_code').notNull(),
   months: integer('months').notNull(),
   firstMonth: date('first_month').notNull(),
@@ -107,7 +107,7 @@ export const q1Expansion = pgMaterializedView('q1_expansion', {
   busiestMonthSeats: integer('busiest_month_seats').notNull(),
 }).existing();
 
-export const q2Congestion = pgMaterializedView('q2_congestion', {
+export const airportCongestion = pgMaterializedView('airport_congestion', {
   airportCode: text('airport_code').notNull(),
   firstMonth: date('first_month').notNull(),
   newestMonth: date('newest_month').notNull(),
@@ -123,7 +123,7 @@ export const q2Congestion = pgMaterializedView('q2_congestion', {
   runwayLengths: integer('runway_lengths').array(),
 }).existing();
 
-export const q3LongFlights = pgMaterializedView('q3_long_flights', {
+export const routeAnnualTotals = pgMaterializedView('route_annual_totals', {
   airportCode: text('airport_code').notNull(),
   destinationCode: text('destination_code').notNull(),
   flightType: text('flight_type').$type<FlightType>().notNull(),
@@ -134,7 +134,7 @@ export const q3LongFlights = pgMaterializedView('q3_long_flights', {
   newestMonth: date('newest_month').notNull(),
 }).existing();
 
-export const q4RouteMonths = pgMaterializedView('q4_route_months', {
+export const routeMonthlyPassengers = pgMaterializedView('route_monthly_passengers', {
   airportCode: text('airport_code').notNull(),
   destinationCode: text('destination_code').notNull(),
   month: date('month').notNull(),

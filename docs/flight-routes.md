@@ -1,7 +1,7 @@
 # Flight routes: the new table, and how it compares with the airport API
 
-`npm run load:routes` fills `flight_routes` and refreshes the views `q1_expansion`, `q2_congestion`, `q3_long_flights` and `q4_route_months`.
-[Question 3](question-3.md) reads `q3_long_flights` and [question 4](question-4.md) reads `q4_route_months`. Question 1 still uses `airport_traffic`.
+`npm run load:routes` fills `flight_routes` and refreshes the views `airport_annual_traffic`, `airport_congestion`, `route_annual_totals` and `route_monthly_passengers`.
+[Question 3](question-3.md) reads `route_annual_totals` and [question 4](question-4.md) reads `route_monthly_passengers`. Question 1 still uses `airport_traffic`.
 
 ## The table
 
@@ -31,7 +31,7 @@ changes PBI to DJT.
 
 ## Question 1 gives the same scores
 
-| Airport | From `airport_traffic` | From `q1_expansion` |
+| Airport | From `airport_traffic` | From `airport_annual_traffic` |
 |---|---|---|
 | New Haven | 85 | 85 |
 | Bangor | 70 | 70 |

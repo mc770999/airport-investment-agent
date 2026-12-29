@@ -38,6 +38,6 @@ export const UNMET_DEMAND = `
   insert into airport_gates values ${AIRPORTS.map((_, id) => `(${400 + id}, 10, 'test')`)};
   insert into flight_routes values ${ROUTES};
   insert into flight_delays values ${DELAYS.flatMap(([code, late]) => MONTHS.map((month) => `('${code}', 'SEA', '${month}-01', 100, ${late}, 0, 0, ${late * 30}, 100, ${late * 10})`))};
-  refresh materialized view q2_congestion;
-  refresh materialized view q4_route_months;
+  refresh materialized view airport_congestion;
+  refresh materialized view route_monthly_passengers;
 `;
