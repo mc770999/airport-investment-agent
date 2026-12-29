@@ -69,7 +69,7 @@ export function ChatInput({ example, exampleLeaving = false }: { example?: strin
           )}
         </InputGroupAddon>
       </InputGroup>
-      {ai.setup?.voiceNote && voice.readLevel && <VoicePanel note={ai.setup.voiceNote} readLevel={voice.readLevel} onCancel={voice.cancel} />}
+      {ai.setup?.voiceNote && voice.readVoice && <VoicePanel note={ai.setup.voiceNote} readVoice={voice.readVoice} onCancel={voice.cancel} />}
       {notice && <p role="alert" className="absolute inset-x-0 bottom-full mb-2 rounded-2xl bg-background px-5 py-3 text-start text-sm">{notice}</p>}
     </form>
   );
