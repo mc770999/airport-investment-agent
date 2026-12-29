@@ -1,4 +1,4 @@
-import { isStaticToolUIPart } from 'ai';
+import { type ChatStatus, isStaticToolUIPart } from 'ai';
 import { siteSettings } from '@/common/data/config';
 import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
@@ -23,4 +23,10 @@ export const hasShownPart = ({ parts }: AirportMessage) => parts.some((part) => 
 export function recordingTime(durationMs: number) {
   const seconds = Math.floor(durationMs / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+export function waitsForAnswer(messages: AirportMessage[], status: ChatStatus) {
+  if (status !== 'streaming') return status === 'submitted';
+  const last = messages[messages.length - 1];
+  return last.role === 'user' || !hasShownPart(last);
 }
