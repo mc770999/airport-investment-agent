@@ -10,7 +10,7 @@ export function AgentMessage({ message, isLast }: { message: AirportMessage; isL
 
   return (
     <Message align="start">
-      <MessageContent>
+      <MessageContent className="tail-start max-w-[92%]">
         {partsInShownOrder(message).map(({ part, key }) => <AgentMessagePart key={key} part={part} isLast={isLast} />)}
         <MessageFooter className="h-8 gap-0.5">
           <MessageActions message={message} />

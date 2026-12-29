@@ -20,7 +20,7 @@ export function ChoicesCard({ title, choices, openChoice, canChoose }: ChoicesRe
   };
 
   return (
-    <section aria-label={title} className="grid w-full max-w-xl grid-cols-1 gap-4 rounded-3xl border bg-card p-5 wrap-anywhere">
+    <section aria-label={title} className="grid w-full max-w-xl grid-cols-1 gap-4 surface rounded-3xl border bg-card p-5 wrap-anywhere">
       <h2 className="text-2xl leading-tight">{title}</h2>
       <div className="flex flex-wrap gap-2">
         {choices.map((choice) => <Button key={choice} variant="outline" className="h-auto min-h-11 max-w-full shrink rounded-3xl px-4 py-2 text-start text-base whitespace-normal" disabled={!canChoose} onClick={() => ask(choice)}>{choice}</Button>)}

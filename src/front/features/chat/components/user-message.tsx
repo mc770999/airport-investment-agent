@@ -26,7 +26,7 @@ export function UserMessage({ message }: { message: AirportMessage }) {
   return (
     <Message align="end">
       <MessageContent>
-        <Bubble variant="default"><BubbleContent className="text-base">{textOf(message)}</BubbleContent></Bubble>
+        <Bubble variant="default" className="tail-end"><BubbleContent className="rounded-2xl rounded-tr-none text-base">{textOf(message)}</BubbleContent></Bubble>
         <MessageFooter className="h-8 gap-0.5">
           <div className={cn('flex gap-0.5', !unanswered && SHOWN_ON_HOVER)}>
             <MessageActions message={message} onEdit={() => setEditing(true)} />
