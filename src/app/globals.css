@@ -126,6 +126,16 @@
     --scroll-end: 4rem;
     main:not([data-still]) > & { @apply h-16; }
   }
+  /* Tables of the tools: only the moving part of the scrollbar shows, and only while the mouse or keyboard is on the table. */
+  .tool-table > [data-slot='table-container'] {
+    @apply max-h-120 overflow-auto;
+    --thumb: transparent;
+    &:is(:hover, :focus-within) { --thumb: color-mix(in oklch, var(--foreground) 25%, transparent); }
+    &::-webkit-scrollbar { width: 6px; height: 6px; }
+    &::-webkit-scrollbar-track, &::-webkit-scrollbar-corner { background: transparent; }
+    &::-webkit-scrollbar-thumb { border-radius: 9999px; background: var(--thumb); }
+    @supports not selector(::-webkit-scrollbar) { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
+  }
   .markdown {
     @apply flex flex-col gap-3;
     & :is(h1, h2) { @apply mt-2 text-3xl leading-tight; }
