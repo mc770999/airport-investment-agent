@@ -53,17 +53,19 @@ alter role airport_app login password '<password>';
 alter role airport_loader login password '<another password>';
 ```
 
-Then load the airports, their gates and the traffic, in this order. On Vercel the new months are added every
-Monday at 06:00 UTC (`vercel.json`):
+Then load the airports, their gates and the routes, in this order:
 
 ```bash
 npm run load:airports
 npm run load:gates
-npm run load:traffic
+npm run load:routes
 ```
 
-`npm run load:routes` loads the traffic of each route. Questions 3 and 4 need it. See
-[Flight routes](docs/flight-routes.md).
+`load:routes` loads the traffic of each route from the BTS T-100 Segment file, and checks it against the BTS traffic
+API. Questions 1, 3 and 4 need it. It runs only by hand. See [Flight routes](docs/flight-routes.md).
+
+`npm run load:traffic` saves the figures of the traffic API in `airport_traffic`, and on Vercel a job adds the new
+months every Monday at 06:00 UTC (`vercel.json`). No answer reads that table now.
 
 `load:delays` and `load:runways` load the delays and runways. Question 2 needs them. Run
 `load:routes` before `load:delays`. See [Congestion data](docs/congestion-data.md).

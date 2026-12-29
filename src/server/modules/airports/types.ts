@@ -2,7 +2,7 @@ import type { InferSelectViewModel } from 'drizzle-orm';
 import type { z } from 'zod';
 import type { Airport } from '@/common/types/ranking';
 import type { compareCongestionSchema, calculateLongFlightShareSchema, rankExpansionCandidatesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, estimateUnmetDemandSchema, updateTrafficSchema } from './schemas';
-import type { airportTraffic, airportCongestion, routeAnnualTotals, routeMonthlyPassengers } from './tables';
+import type { airportTraffic, airportAnnualTraffic, airportCongestion, routeAnnualTotals, routeMonthlyPassengers } from './tables';
 
 export type TrafficMonth = typeof airportTraffic.$inferSelect;
 export type RankExpansionCandidatesInput = z.infer<typeof rankExpansionCandidatesSchema.input>;
@@ -18,7 +18,8 @@ export type AirportTotal = { code: string; passengers: number; seats: number };
 export type FillLevel = AirportTotal;
 type Period = { firstMonth: string | null; newestMonth: string | null };
 type FoundAirport = { code: string; city: string } | undefined;
-export type ExpansionData = { airports: Airport[]; traffic: TrafficMonth[] };
+export type AnnualTraffic = InferSelectViewModel<typeof airportAnnualTraffic>;
+export type ExpansionData = (Airport & { traffic: AnnualTraffic | null })[];
 export type CongestionData = { code: string; city: string; congestion: CongestionRow | null }[];
 export type LongFlightData = { airport: FoundAirport; routes: LongFlightRoute[]; period: { firstMonth: string; newestMonth: string }; cities: Map<string, string> };
 export type UnmetDemandData = {
@@ -26,7 +27,7 @@ export type UnmetDemandData = {
   congestion: CongestionRow[]; largeAirportLevels: FillLevel[]; cities: Map<string, string>;
 };
 export type TrafficLoadData = { codes: string[]; newestSaved: string | null };
-export type DataPeriodsData = { traffic: Period; routes: Period; delays: Period };
+export type DataPeriodsData = { expansion: Period; routes: Period; delays: Period };
 export type AirportPlace = { code: string; city: string; latitude: number | null; longitude: number | null };
 export type SetVeryFullLimitInput = z.infer<typeof setVeryFullLimitSchema.input>;
 export type EstimateUnmetDemandInput = z.infer<typeof estimateUnmetDemandSchema.input>;

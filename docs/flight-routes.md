@@ -1,7 +1,8 @@
 # Flight routes: the new table, and how it compares with the airport API
 
 `npm run load:routes` fills `flight_routes` and refreshes the views `airport_annual_traffic`, `airport_congestion`, `route_annual_totals` and `route_monthly_passengers`.
-[Question 3](question-3.md) reads `route_annual_totals` and [question 4](question-4.md) reads `route_monthly_passengers`. Question 1 still uses `airport_traffic`.
+[Question 1](question-1.md) reads `airport_annual_traffic`, [question 3](question-3.md) reads `route_annual_totals` and [question 4](question-4.md) reads `route_monthly_passengers`.
+The command runs only by hand. The airport API is used to check the route file.
 
 ## The table
 
@@ -31,6 +32,8 @@ changes PBI to DJT.
 
 ## Question 1 gives the same scores
 
+Checked in December 2026, before question 1 moved from `airport_traffic` to the view.
+
 | Airport | From `airport_traffic` | From `airport_annual_traffic` |
 |---|---|---|
 | New Haven | 85 | 85 |
@@ -49,15 +52,14 @@ Boston moves by 0.02 because of the 2,431 Austrian Airlines passengers.
 
 ## The allowed difference
 
-Not decided yet. Until then the loader prints every difference and still saves. It already stops, and saves
-nothing, when one source has an airport or a month that the other does not have.
-
-**Suggestion**
-
 | Months | Allowed difference for each airport and month | Why |
 |---|---|---|
-| All months except the newest | 0 | All of them are equal today, so any difference is a mistake or a changed source |
-| The newest month | 1% of flights, passengers and seats | Airlines can report late. The largest difference today is 0.48% |
+| All months except the newest | 0% | In December 2026 all of them were equal, so any difference is a mistake or a changed source |
+| The newest month | 1% of flights, passengers and seats | Airlines can report late. The largest difference in December 2026 was 0.48% |
+
+The newest month is the newest month of the airport API. The loader prints every difference. When one is larger
+than allowed, it names the airport, month, measure and percentage, and saves nothing. It also saves nothing when
+one source has an airport or a month that the other does not have. The two numbers are in `scripts/lib/config.ts`.
 
 ## Rules
 
