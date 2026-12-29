@@ -6,4 +6,9 @@ export const airportSettings = {
     closeBelowPoints: 5,
   },
   gateCheck: { fewGates: 5, extraGates: 2 },
+  longFlight: {
+    rules: { defaultMiles: 3000, defaultFlights: 'passenger', minMiles: 500, maxMiles: 9000 },
+    time: { milesPerHour: 500 },
+    notes: { comparedMiles: 2500, namedDestinations: 5 },
+  },
 } as const;

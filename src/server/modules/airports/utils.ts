@@ -2,16 +2,17 @@ import { FACTS } from '@/common/data/scoring-facts';
 import { figureText } from '@/common/lib/figure-text';
 import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
+import type { FlightChoice, LongFlightCount, LongFlightRules, LongFlightSettings } from '@/common/types/long-flight';
 import type { Weights } from '@/common/types/weights';
 import type { Airport, Candidate, Fact, Figures, YearTotal } from '@/common/types/ranking';
 import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
-import type { TrafficMonth } from './types';
+import type { LongFlightRoute, TrafficMonth } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
 const MONTHS_IN_YEAR = 12;
 
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 const mapFacts = (valueOf: (fact: Fact) => number) => Object.fromEntries(FACTS.map((fact) => [fact, valueOf(fact)])) as Figures;
 const monthNumber = (month: string) => Number(month.slice(0, 4)) * MONTHS_IN_YEAR + Number(month.slice(5, 7));
 const percentChange = (from: number, to: number, years = 1) => ((to / from) ** (1 / years) - 1) * 100;
@@ -70,3 +71,26 @@ export function scoreCandidate(airport: Airport, years: YearTotal[], weights: We
 
 export const scoringRules = (weights: Weights = weightsPercent): ScoringRule[] =>
   FACTS.map((fact) => ({ ...messages.tools.facts[fact], weight: percent(weights[fact]), noPoints: figureText(fact, scales[fact].from), allPoints: figureText(fact, scales[fact].to) }));
+
+export function longFlightSettings(): LongFlightSettings {
+  const { defaultMiles, defaultFlights, minMiles, maxMiles } = airportSettings.longFlight.rules;
+  return { ourRules: { minMiles: defaultMiles, flights: defaultFlights }, minMiles, maxMiles, milesPerHour: airportSettings.longFlight.time.milesPerHour };
+}
+
+export const isSameRules = (rules: LongFlightRules, others: LongFlightRules) => rules.minMiles === others.minMiles && rules.flights === others.flights;
+
+export const flightsOfType = (routes: LongFlightRoute[], choice: FlightChoice) =>
+  routes.filter(({ flightType }) => flightType !== 'without_seats' && (choice === 'all' || flightType === choice));
+
+const longRoutes = (routes: LongFlightRoute[], { flights, minMiles }: LongFlightRules) => flightsOfType(routes, flights).filter(({ miles }) => miles >= minMiles);
+
+export function countLongFlights(routes: LongFlightRoute[], rules: LongFlightRules): LongFlightCount {
+  const total = sum(flightsOfType(routes, rules.flights).map(({ flights }) => flights));
+  const long = sum(longRoutes(routes, rules).map(({ flights }) => flights));
+  return { flights: rules.flights, total, long, percent: total > 0 ? (long / total) * 100 : undefined };
+}
+
+export const longFlightDestinations = (routes: LongFlightRoute[], rules: LongFlightRules) =>
+  [...Map.groupBy(longRoutes(routes, rules), ({ destinationCode }) => destinationCode)]
+    .map(([code, toOne]) => ({ code, miles: Math.max(...toOne.map(({ miles }) => miles)), flights: sum(toOne.map(({ flights }) => flights)) }))
+    .sort((a, b) => b.flights - a.flights || a.code.localeCompare(b.code));
