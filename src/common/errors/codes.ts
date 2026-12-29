@@ -9,6 +9,8 @@ export const ERROR_CODES = {
   FILES_NOT_CONNECTED: 'internal',
   FILE_NOT_SAVED: 'internal',
   FILE_NOT_FOUND: 'notFound',
+  FILE_LIMIT_REACHED: 'validation',
+  RESULT_NOT_FOUND: 'notFound',
   NO_SPEECH_HEARD: 'validation',
   VOICE_LIMIT: 'validation',
   VOICE_DAILY_LIMIT: 'validation',

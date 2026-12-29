@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import type { messageFolderSchema, reportFileSchema, tableFileSchema } from '../schemas/file-schema';
+import type { messageFolderSchema, resultFileSchema, shownTableSchema } from '../schemas/file-schema';
 
 export type MessageFolder = z.infer<typeof messageFolderSchema>;
-export type TableFile = z.infer<typeof tableFileSchema>;
-export type ReportFile = z.infer<typeof reportFileSchema>;
+export type ResultFile = z.infer<typeof resultFileSchema>;
+export type ShownTable = z.infer<typeof shownTableSchema>;

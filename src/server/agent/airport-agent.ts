@@ -4,7 +4,7 @@ import type { MessageFolder } from '@/common/types/file';
 import { getLongFlightSettings, getRegions, getScoringRules } from '@/server/modules/airports/action';
 import { agentSettings } from './config';
 import { agentInstructions } from './instructions';
-import { type AgentState, stateChangeIn, TOOLS_USING_STATE, toolsContextFrom } from './state';
+import { type AgentState, shownTable, stateChangeIn, TOOLS_USING_STATE, toolsContextFrom } from './state';
 import { airportTools } from './tools';
 
 type AirportTools = ReturnType<typeof airportTools>;
@@ -14,6 +14,9 @@ const waitsForChoice = ({ steps }: { steps: Step[] }) => steps[steps.length - 1]
 
 const stateChangesIn = (results: Step['toolResults']): AgentState =>
   Object.assign({}, ...results.map((result) => (!result.dynamic && (result.toolName === 'setWeights' || result.toolName === 'setLongFlightRules' || result.toolName === 'setCongestionWeights') ? stateChangeIn(result.output) : {})));
+
+const tablesFrom = (results: Step['toolResults']) =>
+  results.flatMap((result) => (!result.dynamic && (result.toolName === 'rankCandidates' || result.toolName === 'longFlightShare' || result.toolName === 'compareCongestion') ? shownTable(result.toolName, result.output) : []));
 
 const called = ({ toolResults }: Step, name: string) => toolResults.some(({ toolName }) => toolName === name);
 const changedBy = ({ toolResults }: Step, setter: string) => Object.keys(stateChangesIn(toolResults.filter(({ toolName }) => toolName === setter))).length > 0;
@@ -26,7 +29,8 @@ function toolWithOldState(steps: Step[]) {
 }
 
 function prepareStep({ steps, stepNumber, runtimeContext }: { steps: Step[]; stepNumber: number; runtimeContext: AgentState }) {
-  const state = { ...runtimeContext, ...stateChangesIn(steps.at(-1)?.toolResults ?? []) };
+  const results = steps.at(-1)?.toolResults ?? [];
+  const state = { ...runtimeContext, ...stateChangesIn(results), tables: [...(runtimeContext.tables ?? []), ...tablesFrom(results)] };
   return { runtimeContext: state, toolsContext: toolsContextFrom(state), ...toolChoiceFor(stepNumber, toolWithOldState(steps)) };
 }
 

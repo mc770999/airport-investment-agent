@@ -92,7 +92,7 @@ test('the ranking weights and the congestion weights do not affect each other', 
   const ranking = { passengersPerGate: 0, growth: 100, seatsFilled: 0, lastYear: 0 };
   const rankingMessage = messageWith({ ok: true, data: { kind: 'weights', weights: ranking, text: '' } }, 'tool-setWeights');
   expect(await summaryAfter([rankingMessage])).toContain(OURS);
-  expect(stateFrom([rankingMessage])).toEqual({ weights: ranking });
+  expect(stateFrom([rankingMessage])).toEqual({ weights: ranking, tables: [] });
 
   const congestionMessage = await choose(AI_WEIGHTS);
   expect(toolsContextFrom(stateFrom([congestionMessage])).rankCandidates).toEqual({ weights: undefined });

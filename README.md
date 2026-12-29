@@ -39,6 +39,7 @@ The site's key can be used 20 times a day from one network address. The table `v
 The agent can create Excel, CSV, PDF and Markdown files. For this, create a **private** bucket named
 `agent-files` in Supabase Storage. Files are saved as `<conversation id>/<message id>/<file id>_<name>` and
 are deleted with their answer or conversation. Without the two variables the agent says it cannot save files.
+For airport figures the agent only chooses a result, and the server fills in the file. Files that the AI writes itself are marked.
 
 With a database admin user, run the files in `src/server/db/migrations` in number order, once each.
 They create two roles without a login, so give each one a login and put their addresses in `.env.local`:

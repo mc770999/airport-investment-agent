@@ -125,3 +125,15 @@ export class SameAirportError extends AppError {
     super('SAME_AIRPORT', options);
   }
 }
+
+export class FileLimitReachedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('FILE_LIMIT_REACHED', options);
+  }
+}
+
+export class ResultNotFoundError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('RESULT_NOT_FOUND', options);
+  }
+}

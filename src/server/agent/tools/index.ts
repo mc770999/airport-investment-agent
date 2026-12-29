@@ -1,7 +1,7 @@
 import type { MessageFolder } from '@/common/types/file';
 import type { Region } from '@/common/types/region';
 import { compareCongestionTool } from './compare-congestion';
-import { createReportFileTool, createTableFileTool } from './create-files';
+import { fileTools } from './create-files';
 import { longFlightShareTool } from './long-flight-share';
 import { offerChoicesTool } from './offer-choices';
 import { rankCandidatesTool } from './rank-candidates';
@@ -17,6 +17,5 @@ export const airportTools = (regions: Region[], folder: MessageFolder) => ({
   setCongestionWeights: setCongestionWeightsTool,
   compareCongestion: compareCongestionTool,
   offerChoices: offerChoicesTool,
-  createTableFile: createTableFileTool(folder),
-  createReportFile: createReportFileTool(folder),
+  ...fileTools(folder),
 });

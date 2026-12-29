@@ -64,5 +64,5 @@ function blocks(tokens: Token[]): ReactNode[] {
   });
 }
 
-export const pdfDocument = (title: string, markdown: string): Promise<Buffer> =>
-  renderToBuffer(<Document title={title}><Page size="LETTER" style={styles.page}>{blocks(lexer(withPlainCharacters(markdown)))}</Page></Document>);
+export const pdfDocument = (title: string, markdown: string, { wide = false } = {}): Promise<Buffer> =>
+  renderToBuffer(<Document title={title}><Page size="LETTER" orientation={wide ? 'landscape' : 'portrait'} style={styles.page}>{blocks(lexer(withPlainCharacters(markdown)))}</Page></Document>);
