@@ -2,10 +2,12 @@ import { FACTS } from '@/common/data/scoring-facts';
 import { congestionMeasureSchema } from '@/common/schemas/congestion-schema';
 import { delayMeasureSchema } from '@/common/schemas/unmet-demand-schema';
 import { figureText } from '@/common/lib/figure-text';
-import { percent } from '@/common/lib/number-text';
+import { fillText } from '@/common/lib/fill-text';
+import { decimal, percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { CongestionAirport, CongestionMeasure, CongestionVerdict, CongestionWeights, MeasureValue, RememberedCongestionWeights } from '@/common/types/congestion';
 import type { FlightChoice, LongFlightCount, LongFlightRules, LongFlightSettings } from '@/common/types/long-flight';
+import type { MethodSettings } from '@/common/types/method';
 import type { Weights } from '@/common/types/weights';
 import type { ComparedTo, DelayClue, EstimatedRoute, LargeRoute, NearbyAirport, VeryFullSettings } from '@/common/types/unmet-demand';
 import type { Airport, Candidate, Figures, YearTotal } from '@/common/types/ranking';
@@ -172,6 +174,39 @@ const EARTH_RADIUS_MILES = 3958.8;
 export function veryFullSettings(): VeryFullSettings {
   const { defaultPercent, minPercent, maxPercent } = airportSettings.unmetDemand.veryFull;
   return { ourPercent: defaultPercent, minPercent, maxPercent };
+}
+
+export function unmetDemandRules() {
+  const { route, estimate, largeRoute, comparison, nearby } = airportSettings.unmetDemand;
+  return {
+    minMonthlyFlights: route.minMonthlyFlights, lowSpreadPercent: estimate.lowSpreadShare * 100, highSpreadPercent: estimate.highSpreadShare * 100,
+    maxFilledPercent: estimate.maxFilledShare * 100, largeRoutePassengers: largeRoute.minPassengersAYear, largeAirportPassengers: comparison.minPassengersAYear,
+    nearbyMiles: nearby.maxDistanceMiles, nearbyPassengers: nearby.minPassengersAYear, sameBelowPercent: comparison.sameBelowPercent,
+  };
+}
+
+function congestionRules(): ScoringRule[] {
+  const { weightsPercent: ours, scales: onScales } = airportSettings.congestion.score;
+  const { values } = messages.tools.compareCongestion;
+  return congestionMeasureSchema.options.map((measure) => {
+    const inUnits = (figure: number) => fillText(values[measure], { value: decimal(figure) });
+    return { ...messages.method.congestionFacts[measure], weight: percent(ours[measure]), noPoints: inUnits(onScales[measure].from), allPoints: inUnits(onScales[measure].to) };
+  });
+}
+
+export function methodSettings(): MethodSettings {
+  const { traffic, score, gateCheck, longFlight, congestion, unmetDemand } = airportSettings;
+  return {
+    monthsInPeriod: MONTHS_IN_YEAR,
+    expansion: { comparedYears: traffic.comparedYears, closeBelowPoints: score.closeBelowPoints, ...gateCheck },
+    congestion: {
+      rules: congestionRules(), closeBelowPoints: congestion.score.closeBelowPoints, sameBelowPercent: congestion.comparison.sameBelowPercent,
+      minRunwayFeet: congestion.runway.minLengthFeet, warnBelowPercent: congestion.coverage.warnBelowPercent, quietPercentile: congestion.waiting.quietPercentile,
+    },
+    longFlight: longFlight.notes,
+    unmetDemand: { ...unmetDemandRules(), shownRoutes: unmetDemand.shown.maxRoutes },
+    closures: Object.entries(RUNWAY_CLOSURES).map(([airport, closure]) => ({ airport, ...closure })),
+  };
 }
 
 export const percentOf = (part: number, whole: number) => (part / whole) * 100;

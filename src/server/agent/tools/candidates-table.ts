@@ -1,11 +1,12 @@
 import { FACTS, MEASURED_FACTS } from '@/common/data/scoring-facts';
 import { figureText } from '@/common/lib/figure-text';
+import { monthOf } from '@/common/lib/date-text';
 import { fillText } from '@/common/lib/fill-text';
 import { count, decimal } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { TableResult } from '@/common/types/tool-result';
 import type { Candidate, Fact, Ranking } from '@/common/types/ranking';
-import { labelOf, listOf, monthOf, weightsText } from './words';
+import { labelOf, listOf, weightsText } from './words';
 
 type Column = { label: string; cell: (candidate: Candidate) => string };
 

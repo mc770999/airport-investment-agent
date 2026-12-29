@@ -1,10 +1,14 @@
 'use server';
 import { runAction } from '@/server/infra/run-action';
-import { compareCongestionSchema, longFlightSettingsActionSchema, longFlightShareSchema, rankCandidatesSchema, regionsSchema, scoringRulesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, setWeightsSchema, unmetDemandActionSchema, veryFullSettingsActionSchema } from './schemas';
+import { compareCongestionSchema, dataPeriodsActionSchema, methodSettingsActionSchema, longFlightSettingsActionSchema, longFlightShareSchema, rankCandidatesSchema, regionsSchema, scoringRulesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, setWeightsSchema, unmetDemandActionSchema, veryFullSettingsActionSchema } from './schemas';
 import * as service from './service';
-import { chooseCongestionWeights, chooseWeights, longFlightSettings, scoringRules, veryFullSettings } from './utils';
+import { chooseCongestionWeights, chooseWeights, longFlightSettings, methodSettings, scoringRules, veryFullSettings } from './utils';
 
 export const getScoringRules = runAction('getScoringRules', scoringRulesSchema, async () => scoringRules());
+
+export const getMethodSettings = runAction('getMethodSettings', methodSettingsActionSchema, async () => methodSettings());
+
+export const getDataPeriods = runAction('getDataPeriods', dataPeriodsActionSchema, service.dataPeriods);
 
 export const getRegions = runAction('getRegions', regionsSchema, service.listRegions);
 

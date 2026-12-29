@@ -1,9 +1,10 @@
+import { monthOf } from '@/common/lib/date-text';
 import { fillText } from '@/common/lib/fill-text';
 import { count, decimal, percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { Congestion, CongestionAirport, CongestionMeasure, CongestionVerdict, MeasureComparison, MeasureValue } from '@/common/types/congestion';
 import type { TableResult } from '@/common/types/tool-result';
-import { congestionWeightsText, labelOf, listOf, monthOf } from './words';
+import { congestionWeightsText, labelOf, listOf } from './words';
 
 const text = messages.tools.compareCongestion;
 

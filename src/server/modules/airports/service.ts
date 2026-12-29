@@ -3,13 +3,23 @@ import { congestionMeasureSchema } from '@/common/schemas/congestion-schema';
 import { flightChoiceSchema } from '@/common/schemas/long-flight-schema';
 import type { Congestion } from '@/common/types/congestion';
 import type { LongFlightRulesChange, LongFlights } from '@/common/types/long-flight';
+import type { DataPeriods } from '@/common/types/method';
 import type { Ranking } from '@/common/types/ranking';
 import type { Region } from '@/common/types/region';
 import type { UnmetDemand } from '@/common/types/unmet-demand';
 import { airportSettings } from './config';
-import { findAirport, findAirportPlaces, findAirports, findAirportTotals, findAllCongestion, findCities, findCongestion, findFillLevels, findLongFlightPeriod, findLongFlightRoutes, findRouteMonthPeriod, findRouteMonths, findStatesWithRegion, findTraffic } from './repository';
+import { findAirport, findAirportPlaces, findAirports, findAirportTotals, findAllCongestion, findCities, findCongestion, findDelayPeriod, findFillLevels, findLongFlightPeriod, findLongFlightRoutes, findRouteMonthPeriod, findRouteMonths, findStatesWithRegion, findTraffic, findTrafficPeriod } from './repository';
 import type { CompareCongestionInput, LongFlightShareInput, RankCandidatesInput, SetLongFlightRulesInput, SetVeryFullLimitInput, UnmetDemandInput } from './types';
-import { congestionAirport, countLongFlights, flightsOfType, higherScore, isOurWeights, isSameRules, isSameWeights, longFlightDestinations, longFlightSettings, measureCongestion, MONTHS_IN_YEAR, moreCongested, ourWeights, scoreCandidate, scoreCongestion, scoringRules, shareWeights, sum, weightsForCompared, yearTotals, closureDuring, compareWithLargeAirports, delayClues, estimateTurnedAway, fullestLargeRoutes, fullestMonthOf, largeAirportsBesides, largestEstimates, nearbyAirports, percentOf, routesOf, totalsOf, veryFullSettings, veryFullShare } from './utils';
+import { congestionAirport, countLongFlights, flightsOfType, higherScore, isOurWeights, isSameRules, isSameWeights, longFlightDestinations, longFlightSettings, measureCongestion, MONTHS_IN_YEAR, moreCongested, ourWeights, scoreCandidate, scoreCongestion, scoringRules, shareWeights, sum, weightsForCompared, yearTotals, closureDuring, compareWithLargeAirports, delayClues, estimateTurnedAway, fullestLargeRoutes, fullestMonthOf, largeAirportsBesides, largestEstimates, nearbyAirports, percentOf, routesOf, totalsOf, unmetDemandRules, veryFullSettings, veryFullShare } from './utils';
+
+export async function dataPeriods(): Promise<DataPeriods> {
+  const [[traffic], [routes], [delays]] = await Promise.all([findTrafficPeriod(airportSettings.traffic.comparedYears), findRouteMonthPeriod(), findDelayPeriod()]);
+  const loaded = ({ firstMonth, newestMonth }: { firstMonth: string | null; newestMonth: string | null }) => {
+    if (!firstMonth || !newestMonth) throw new AirportDataMissingError();
+    return { firstMonth, newestMonth };
+  };
+  return { traffic: loaded(traffic), routes: loaded(routes), delays: loaded(delays) };
+}
 
 export async function listRegions(): Promise<Region[]> {
   const states = await findStatesWithRegion();
@@ -114,7 +124,7 @@ export function chooseVeryFullLimit({ percent }: SetVeryFullLimitInput) {
 }
 
 export async function unmetDemand({ airport: code, veryFullPercent }: UnmetDemandInput): Promise<UnmetDemand> {
-  const { route, estimate: estimateSettings, largeRoute, comparison, nearby } = airportSettings.unmetDemand;
+  const { route } = airportSettings.unmetDemand;
   const { ourPercent } = veryFullSettings();
   const percent = veryFullPercent ?? ourPercent;
   const [airport] = await findAirport(code);
@@ -153,10 +163,6 @@ export async function unmetDemand({ airport: code, veryFullPercent }: UnmetDeman
     },
     closure: closureDuring(code, firstMonth, newestMonth),
     nearby: nearbyAirports(code, places, totals),
-    rules: {
-      minMonthlyFlights: route.minMonthlyFlights, lowSpreadPercent: estimateSettings.lowSpreadShare * 100, highSpreadPercent: estimateSettings.highSpreadShare * 100,
-      maxFilledPercent: estimateSettings.maxFilledShare * 100, largeRoutePassengers: largeRoute.minPassengersAYear, largeAirportPassengers: comparison.minPassengersAYear,
-      nearbyMiles: nearby.maxDistanceMiles, nearbyPassengers: nearby.minPassengersAYear, sameBelowPercent: comparison.sameBelowPercent,
-    },
+    rules: unmetDemandRules(),
   };
 }

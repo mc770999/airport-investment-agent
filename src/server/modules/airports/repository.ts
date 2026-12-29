@@ -15,6 +15,12 @@ export const findAirports = (region: string): Promise<Airport[]> =>
 export const findTraffic = (codes: string[], years: number): Promise<TrafficMonth[]> =>
   db.select().from(airportTraffic).where(and(inArray(airportTraffic.airportCode, codes), gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`)));
 
+export const findTrafficPeriod = (years: number) =>
+  db.select({ firstMonth: sql<string | null>`min(${airportTraffic.month})::text`, newestMonth: sql<string | null>`max(${airportTraffic.month})::text` }).from(airportTraffic)
+    .where(gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`));
+
+export const findDelayPeriod = () => db.select({ firstMonth: sql<string | null>`min(${q2Congestion.firstMonth})::text`, newestMonth: sql<string | null>`max(${q2Congestion.newestMonth})::text` }).from(q2Congestion);
+
 export const findAirport = (code: string) =>
   db.select({ code: airports.code, city: airports.city }).from(airports)
     .innerJoin(states, eq(states.code, airports.stateCode)).innerJoin(airportGates, eq(airportGates.airportId, airports.id))

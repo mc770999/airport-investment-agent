@@ -13,6 +13,7 @@ export const airportSettings = {
   },
   congestion: {
     runway: { minLengthFeet: 5000 },
+    waiting: { quietPercentile: 10 },
     comparison: { sameBelowPercent: 10 },
     score: {
       weightsPercent: { lateFlights: 25, waiting: 25, airTrafficDelay: 25, takeoffsPerRunway: 25 },
