@@ -60,7 +60,7 @@ At a typical large airport it is about 2.5% to 12.4%, so SFO is higher than typi
 
 There is no score and there are no weights.
 
-The view `q4_route_months` holds the flights of step 1. The route limit of 20 flights and all other limits stay
+The view `route_monthly_passengers` holds the flights of step 1. The route limit of 20 flights and all other limits stay
 in the code. For the comparison, the database first groups each large airport's route months by their fill in
 whole percent, so only about 30 airports x 50 groups are read. Measured on this data, the grouping changes an
 airport's estimate by at most 0.14% of the estimate, and the median by at most 0.13%.

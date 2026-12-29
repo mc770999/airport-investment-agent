@@ -2,7 +2,7 @@ import 'server-only';
 import { and, eq, gt, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { Airport } from '@/common/types/ranking';
 import { db } from '@/server/db';
-import { airportGates, airports, airportTraffic, q2Congestion, q3LongFlights, q4RouteMonths, states } from './tables';
+import { airportGates, airports, airportTraffic, airportCongestion, routeAnnualTotals, routeMonthlyPassengers, states } from './tables';
 import type { AirportPlace, AirportTotal, CongestionRow, FillLevel, LongFlightRoute, RouteMonth, TrafficMonth } from './types';
 
 export const findStatesWithRegion = () => db.select({ code: states.code, region: sql<string>`${states.region}` }).from(states).where(isNotNull(states.region)).orderBy(states.region, states.code);
@@ -19,7 +19,7 @@ export const findTrafficPeriod = (years: number) =>
   db.select({ firstMonth: sql<string | null>`min(${airportTraffic.month})::text`, newestMonth: sql<string | null>`max(${airportTraffic.month})::text` }).from(airportTraffic)
     .where(gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`));
 
-export const findDelayPeriod = () => db.select({ firstMonth: sql<string | null>`min(${q2Congestion.firstMonth})::text`, newestMonth: sql<string | null>`max(${q2Congestion.newestMonth})::text` }).from(q2Congestion);
+export const findDelayPeriod = () => db.select({ firstMonth: sql<string | null>`min(${airportCongestion.firstMonth})::text`, newestMonth: sql<string | null>`max(${airportCongestion.newestMonth})::text` }).from(airportCongestion);
 
 export const findAirport = (code: string) =>
   db.select({ code: airports.code, city: airports.city }).from(airports)
@@ -28,13 +28,13 @@ export const findAirport = (code: string) =>
 
 export const findCities = (codes: string[]) => db.select({ code: airports.code, city: airports.city }).from(airports).where(and(inArray(airports.code, codes), eq(airports.closed, false)));
 
-export const findLongFlightRoutes = (code: string): Promise<LongFlightRoute[]> => db.select().from(q3LongFlights).where(eq(q3LongFlights.airportCode, code));
+export const findLongFlightRoutes = (code: string): Promise<LongFlightRoute[]> => db.select().from(routeAnnualTotals).where(eq(routeAnnualTotals.airportCode, code));
 
-export const findLongFlightPeriod = () => db.select({ firstMonth: sql<string>`min(${q3LongFlights.firstMonth})::text`, newestMonth: sql<string>`max(${q3LongFlights.newestMonth})::text` }).from(q3LongFlights);
+export const findLongFlightPeriod = () => db.select({ firstMonth: sql<string>`min(${routeAnnualTotals.firstMonth})::text`, newestMonth: sql<string>`max(${routeAnnualTotals.newestMonth})::text` }).from(routeAnnualTotals);
 
-export const findCongestion = (codes: string[]): Promise<CongestionRow[]> => db.select().from(q2Congestion).where(inArray(q2Congestion.airportCode, codes));
+export const findCongestion = (codes: string[]): Promise<CongestionRow[]> => db.select().from(airportCongestion).where(inArray(airportCongestion.airportCode, codes));
 
-export const findAllCongestion = (): Promise<CongestionRow[]> => db.select().from(q2Congestion);
+export const findAllCongestion = (): Promise<CongestionRow[]> => db.select().from(airportCongestion);
 
 export const findAirportPlaces = (): Promise<AirportPlace[]> =>
   db.select({ code: airports.code, city: airports.city, latitude: airports.latitude, longitude: airports.longitude }).from(airports)
@@ -42,19 +42,19 @@ export const findAirportPlaces = (): Promise<AirportPlace[]> =>
     .where(and(isNotNull(states.region), eq(airports.closed, false)));
 
 export const findRouteMonths = (code: string, minFlights: number): Promise<RouteMonth[]> =>
-  db.select().from(q4RouteMonths).where(and(eq(q4RouteMonths.airportCode, code), gte(q4RouteMonths.flights, minFlights)));
+  db.select().from(routeMonthlyPassengers).where(and(eq(routeMonthlyPassengers.airportCode, code), gte(routeMonthlyPassengers.flights, minFlights)));
 
-export const findRouteMonthPeriod = () => db.select({ firstMonth: sql<string | null>`min(${q4RouteMonths.month})::text`, newestMonth: sql<string | null>`max(${q4RouteMonths.month})::text` }).from(q4RouteMonths);
+export const findRouteMonthPeriod = () => db.select({ firstMonth: sql<string | null>`min(${routeMonthlyPassengers.month})::text`, newestMonth: sql<string | null>`max(${routeMonthlyPassengers.month})::text` }).from(routeMonthlyPassengers);
 
-const passengerSum = sql<number>`sum(${q4RouteMonths.passengers})::integer`;
-const seatSum = sql<number>`sum(${q4RouteMonths.seats})::integer`;
+const passengerSum = sql<number>`sum(${routeMonthlyPassengers.passengers})::integer`;
+const seatSum = sql<number>`sum(${routeMonthlyPassengers.seats})::integer`;
 
 export const findAirportTotals = (minFlights: number): Promise<AirportTotal[]> =>
-  db.select({ code: q4RouteMonths.airportCode, passengers: passengerSum, seats: seatSum }).from(q4RouteMonths)
-    .where(gte(q4RouteMonths.flights, minFlights)).groupBy(q4RouteMonths.airportCode);
+  db.select({ code: routeMonthlyPassengers.airportCode, passengers: passengerSum, seats: seatSum }).from(routeMonthlyPassengers)
+    .where(gte(routeMonthlyPassengers.flights, minFlights)).groupBy(routeMonthlyPassengers.airportCode);
 
 export const findFillLevels = (codes: string[], minFlights: number): Promise<FillLevel[]> => {
-  const fillPercent = sql<number>`${q4RouteMonths.passengers} * 100 / ${q4RouteMonths.seats}`;
-  return db.select({ code: q4RouteMonths.airportCode, passengers: passengerSum, seats: seatSum }).from(q4RouteMonths)
-    .where(and(inArray(q4RouteMonths.airportCode, codes), gte(q4RouteMonths.flights, minFlights))).groupBy(q4RouteMonths.airportCode, fillPercent);
+  const fillPercent = sql<number>`${routeMonthlyPassengers.passengers} * 100 / ${routeMonthlyPassengers.seats}`;
+  return db.select({ code: routeMonthlyPassengers.airportCode, passengers: passengerSum, seats: seatSum }).from(routeMonthlyPassengers)
+    .where(and(inArray(routeMonthlyPassengers.airportCode, codes), gte(routeMonthlyPassengers.flights, minFlights))).groupBy(routeMonthlyPassengers.airportCode, fillPercent);
 };

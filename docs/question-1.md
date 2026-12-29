@@ -109,7 +109,7 @@ are missing, the month is not fully published yet, so it saves nothing. An airpo
 We save the traffic because the API often answers "unavailable", and new months come only once a month.
 
 **The next way to load it.** `npm run load:routes` saves the traffic of each route in `flight_routes`, from the
-T-100 route file, and compares it with the API above. The view `q1_expansion` then has the four years of each
+T-100 route file, and compares it with the API above. The view `airport_annual_traffic` then has the four years of each
 airport ready. It covers the same 227 airports and gives New England the same scores, but the app does not read it yet: the allowed
 difference between the two sources is not decided. See [Flight routes](flight-routes.md).
 
