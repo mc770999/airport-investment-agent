@@ -21,7 +21,7 @@ export const AI_PROVIDERS = [
     id: 'anthropic',
     name: 'Anthropic',
     company: 'Anthropic',
-    models: [{ id: 'anthropic:claude-opus-5-6', name: 'Claude Opus 5.6', cost: 'higher' }, { id: 'anthropic:claude-sonnet-5-6', name: 'Claude Sonnet 5.6', cost: 'lower' }],
+    models: [{ id: 'anthropic:claude-opus-5-6', name: 'Opus 5.6', cost: 'higher' }, { id: 'anthropic:claude-sonnet-5-6', name: 'Sonnet 5.6', cost: 'lower' }],
     transcriptionModel: null,
     keyPageUrl: 'https://platform.claude.com/settings/keys',
     keyPattern: /sk-ant-[\w-]{20,}/,
