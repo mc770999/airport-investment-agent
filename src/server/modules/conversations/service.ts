@@ -15,6 +15,8 @@ const findFinishedMessages = async (id: string) => finishedMessages(await reposi
 
 export const listConversations = repository.findUserConversations;
 
+export const rememberUser = repository.saveUser;
+
 async function checkCanRead(id: string, userId?: string) {
   const conversation = await repository.findConversation(id);
   const isOwner = conversation !== undefined && conversation.userId === userId;

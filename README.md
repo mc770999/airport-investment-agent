@@ -37,7 +37,7 @@ The site has no AI key of its own for answers. The chat asks each person for a G
 
 A question can also be spoken: the recording becomes text in the question box, to check before sending.
 It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.
-The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this without saving the address.
+The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this for each user, without saving the address.
 
 The agent can create Excel, CSV, PDF and Markdown files. For this, create a **private** bucket named
 `agent-files` in Supabase Storage. Files are saved as `<conversation id>/<message id>/<file id>_<name>` and

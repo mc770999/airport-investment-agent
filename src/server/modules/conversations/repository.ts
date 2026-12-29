@@ -28,8 +28,12 @@ export async function findMessages(conversationId: string): Promise<(AirportMess
     .orderBy(asc(messages.position));
 }
 
+export async function saveUser(id: string) {
+  await db.insert(users).values({ id }).onConflictDoUpdate({ target: users.id, set: { lastSeenAt: sql`now()` } });
+}
+
 export async function createConversation({ id, userId, title }: { id: string; userId: string; title: string }) {
-  await db.insert(users).values({ id: userId }).onConflictDoUpdate({ target: users.id, set: { lastSeenAt: sql`now()` } });
+  await saveUser(userId);
   const created = await db.insert(conversations).values({ id, userId, title }).onConflictDoNothing().returning({ id: conversations.id });
   return created.length > 0;
 }

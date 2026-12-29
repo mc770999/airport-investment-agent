@@ -7,6 +7,8 @@ import { readApiKeys } from '@/server/infra/ai/api-key-cookie';
 import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
 import { createTranscriptionModel } from '@/server/infra/ai/models';
 import { voiceKey } from '@/server/infra/ai/voice-key';
+import { ensureVisitorId } from '@/server/infra/visitor-cookie';
+import { rememberUser } from '../conversations/public';
 import { voiceServiceSettings } from './config';
 import * as repository from './repository';
 import type { TranscribeRecordingInput } from './types';
@@ -15,9 +17,10 @@ import { today, visitorCode } from './utils';
 const { transcription, siteKey } = voiceServiceSettings;
 
 async function countSiteKeyUse(address: string, secret: string) {
+  const userId = await ensureVisitorId();
+  await rememberUser(userId);
   const day = today();
-  await repository.removeUsesBefore(day);
-  if (!(await repository.countUse(day, visitorCode(address, day, secret), siteKey.maxUsesPerDay))) throw new VoiceDailyLimitError();
+  if (!(await repository.countUse({ day, visitor: visitorCode(address, day, secret), userId, maxUses: siteKey.maxUsesPerDay }))) throw new VoiceDailyLimitError();
 }
 
 export async function transcribeRecording({ audio, address, signal }: TranscribeRecordingInput): Promise<SpokenQuestion> {
