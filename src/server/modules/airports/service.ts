@@ -1,12 +1,14 @@
-import { AirportDataMissingError, AirportNotFoundError, LongFlightDistanceNotAllowedError } from '@/common/errors/errors';
+import { AirportDataMissingError, AirportNotFoundError, CongestionDataMissingError, LongFlightDistanceNotAllowedError, SameAirportError } from '@/common/errors/errors';
+import { congestionMeasureSchema } from '@/common/schemas/congestion-schema';
 import { flightChoiceSchema } from '@/common/schemas/long-flight-schema';
+import type { Congestion } from '@/common/types/congestion';
 import type { LongFlightRulesChange, LongFlights } from '@/common/types/long-flight';
 import type { Ranking } from '@/common/types/ranking';
 import type { Region } from '@/common/types/region';
 import { airportSettings } from './config';
-import { findAirport, findAirports, findCities, findLongFlightPeriod, findLongFlightRoutes, findStatesWithRegion, findTraffic } from './repository';
-import type { LongFlightShareInput, RankCandidatesInput, SetLongFlightRulesInput } from './types';
-import { countLongFlights, flightsOfType, isOurWeights, isSameRules, longFlightDestinations, longFlightSettings, ourWeights, scoreCandidate, scoringRules, sum, yearTotals } from './utils';
+import { findAirport, findAirports, findCities, findCongestion, findLongFlightPeriod, findLongFlightRoutes, findStatesWithRegion, findTraffic } from './repository';
+import type { CompareCongestionInput, LongFlightShareInput, RankCandidatesInput, SetLongFlightRulesInput } from './types';
+import { congestionAirport, countLongFlights, flightsOfType, higherScore, isOurWeights, isSameRules, isSameWeights, longFlightDestinations, longFlightSettings, measureCongestion, MONTHS_IN_YEAR, moreCongested, ourWeights, scoreCandidate, scoreCongestion, scoringRules, shareWeights, sum, weightsForCompared, yearTotals } from './utils';
 
 export async function listRegions(): Promise<Region[]> {
   const states = await findStatesWithRegion();
@@ -65,5 +67,40 @@ export async function longFlightShare({ airport: code, rules: chosen }: LongFlig
     destinations: destinations.map((destination) => ({ ...destination, city: cities.get(destination.code) })),
     withoutSeatsFlights: sum(routes.filter(({ flightType }) => flightType === 'without_seats').map(({ flights }) => flights)),
     unknownDistanceFlights: sum(flightsOfType(routes, rules.flights).filter(({ miles }) => miles === 0).map(({ flights }) => flights)),
+  };
+}
+
+export async function compareCongestion({ firstAirport, secondAirport, measures = congestionMeasureSchema.options, chosenWeights }: CompareCongestionInput): Promise<Congestion> {
+  if (firstAirport === secondAirport) throw new SameAirportError();
+  const codes = [firstAirport, secondAirport];
+  const [[first], [second]] = await Promise.all(codes.map(findAirport));
+  if (!first || !second) throw new AirportNotFoundError();
+  const rows = await findCongestion(codes);
+  const firstRow = rows.find(({ airportCode }) => airportCode === firstAirport);
+  const secondRow = rows.find(({ airportCode }) => airportCode === secondAirport);
+  if (!firstRow || !secondRow) throw new CongestionDataMissingError();
+
+  const { weightsPercent, scales, closeBelowPoints } = airportSettings.congestion.score;
+  const compared = congestionMeasureSchema.options.filter((measure) => measures.includes(measure));
+  const ourWeights = shareWeights(compared, weightsPercent, {});
+  const { weights, chosenByAi, zeroWeightsReplaced } = weightsForCompared(compared, ourWeights, chosenWeights);
+  const values = compared.map((measure) => ({ measure, first: measureCongestion(firstRow, measure), second: measureCongestion(secondRow, measure) }));
+  const firstScore = scoreCongestion(values.map(({ measure, first }) => [measure, first]), weights, ourWeights);
+  const secondScore = scoreCongestion(values.map(({ measure, second }) => [measure, second]), weights, ourWeights);
+
+  return {
+    first: congestionAirport(first, firstRow),
+    second: congestionAirport(second, secondRow),
+    measures: values.map((found) => ({
+      ...found, more: moreCongested(found.first, found.second), weight: weights[found.measure], ourWeight: ourWeights[found.measure], scale: scales[found.measure],
+      firstPoints: firstScore?.points[found.measure], secondPoints: secondScore?.points[found.measure],
+    })),
+    score: {
+      first: firstScore, second: secondScore, more: higherScore(firstScore?.score, secondScore?.score),
+      moreWithOurWeights: higherScore(firstScore?.scoreWithOurWeights, secondScore?.scoreWithOurWeights),
+      usesOurWeights: isSameWeights(compared, weights, ourWeights), chosenByAi, zeroWeightsReplaced, closeBelowPoints,
+    },
+    firstMonth: firstRow.firstMonth, newestMonth: firstRow.newestMonth, monthsInPeriod: MONTHS_IN_YEAR,
+    minRunwayFeet: airportSettings.congestion.runway.minLengthFeet, sameBelowPercent: airportSettings.congestion.comparison.sameBelowPercent,
   };
 }

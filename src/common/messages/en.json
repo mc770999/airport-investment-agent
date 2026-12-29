@@ -125,6 +125,8 @@
     "AIRPORT_DATA_MISSING": "The airport data is not available right now. Try again later.",
     "AIRPORT_NOT_FOUND": "We do not have this airport. We cover US airports with a known gate count.",
     "LONG_FLIGHT_DISTANCE_NOT_ALLOWED": "That distance for a long flight is too short or too long. Choose another distance.",
+    "CONGESTION_DATA_MISSING": "The congestion data for these airports is not available right now. Try again later.",
+    "SAME_AIRPORT": "Those are the same airport. Choose two different airports.",
     "INVALID_RESULT": "The app got a result it cannot show. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
     "ANSWER_FAILED": "The answer could not be completed. Try again."
@@ -295,6 +297,144 @@
       },
       "sourcesTitle": "Sources",
       "source": "Flights: US Department of Transportation, T-100 Segment, data until {until}."
+    },
+    "setCongestionWeights": {
+      "description": "Sets how much each of the four congestion measures counts in the total score. It replaces the earlier congestion weights, and the app remembers it for the rest of the conversation. Send every weight the user wants now. Weights that are left out share the rest of the 100 in the same proportion as ours. Send no weights to go back to ours. It has nothing to do with setWeights. Call it alone, before compareCongestion.",
+      "input": {
+        "lateFlights": "Weight in percent for late flights.",
+        "waiting": "Weight in percent for waiting for takeoff.",
+        "airTrafficDelay": "Weight in percent for air traffic delay.",
+        "takeoffsPerRunway": "Weight in percent for takeoffs per runway.",
+        "weightsChosenByAi": "True only when the user explicitly asked you to choose the weights and you chose them. Then give all four weights.",
+        "weightsTotal": "The four weights must add up to 100. If only some are given, they cannot add up to more than 100.",
+        "aiNeedsWeights": "weightsChosenByAi needs all four weights that you chose."
+      },
+      "result": "Congestion weights: {weights}.",
+      "aiResult": "Congestion weights chosen by AI: {weights}."
+    },
+    "compareCongestion": {
+      "description": "Compares how congested two US airports are, on four fixed measures over the last 12 months: late flights, waiting for takeoff, air traffic delay and takeoffs per runway, with their real numbers. It also gives an estimated total score from 0 to 100, higher is more congested. The user may choose measures, never formulas or scales. It uses the weights from setCongestionWeights, or our own weights, and never the weights of setWeights.",
+      "input": {
+        "firstAirport": "The three-letter code of the first airport, such as LAX for Los Angeles. Turn a city name into its code.",
+        "secondAirport": "The three-letter code of the second airport, such as SNA for Santa Ana. It must be another airport.",
+        "measures": "The measures to compare: lateFlights, waiting, airTrafficDelay or takeoffsPerRunway. Leave out to compare all four."
+      },
+      "title": "Congestion compared",
+      "rowLabel": "Measure",
+      "moreColumn": "More congested",
+      "same": "About the same",
+      "unknown": "Cannot be compared",
+      "notMeasured": "Not measured",
+      "noData": "No data",
+      "names": {
+        "lateFlights": "Late flights",
+        "waiting": "Waiting for takeoff",
+        "airTrafficDelay": "Air traffic delay",
+        "takeoffsPerRunway": "Takeoffs per runway (estimate)"
+      },
+      "namesInText": {
+        "lateFlights": "late flights",
+        "waiting": "waiting for takeoff",
+        "airTrafficDelay": "air traffic delay",
+        "takeoffsPerRunway": "takeoffs per runway (an estimate)"
+      },
+      "weightNames": {
+        "lateFlights": "late flights",
+        "waiting": "waiting for takeoff",
+        "airTrafficDelay": "air traffic delay",
+        "takeoffsPerRunway": "takeoffs per runway"
+      },
+      "score": {
+        "row": "Total score (estimate)",
+        "ourRow": "Score with our weights (estimate)",
+        "none": "No score",
+        "equal": "About equal",
+        "title": "How the score works",
+        "rule": "{name}, {weight} of the score: from {noPoints} (no points) to {allPoints} (all points).",
+        "scale": "In the score: {weight}, from {noPoints} or less (no points) to {allPoints} or more (all points).",
+        "points": "Estimate. Points out of {weight}: {points}.",
+        "sum": "Estimate. {airport}: {parts} = {score}, rounded once at the end.",
+        "weights": "Weights used: {weights}.",
+        "close": "Scores less than {points} points apart count as about equal.",
+        "ownJudgment": "The weights and the scales are our own judgment, not an industry standard.",
+        "ourWeights": "Our weights are {weights}.",
+        "suggestion": "The AI chose these weights. They are a suggestion and you can change them. Another run may choose different ones.",
+        "about": "Total score, an estimate: {scores} out of 100, about equal.",
+        "higher": "Total score, an estimate: {scores} out of 100, higher at {airport}.",
+        "one": "Total score, an estimate: {scores} out of 100.",
+        "noScore": "{airport} has no total score, because a number is missing: {measures}.",
+        "chosenByAi": "Weights chosen by AI: {weights}.",
+        "yourWeights": "Your weights: {weights}.",
+        "withOurs": "With our weights: {scores}.",
+        "zeroWeights": "The remembered weights give 0% to every compared measure, so our weights are used for them."
+      },
+      "values": {
+        "lateFlights": "{value}%",
+        "waiting": "{value} min a flight",
+        "airTrafficDelay": "{value} min a flight",
+        "takeoffsPerRunway": "{value}"
+      },
+      "reasons": {
+        "lateFlights": {
+          "meaning": "A late flight left the gate 15 minutes late or more.",
+          "numbers": "{airport}: {amount} of {per} measured departures were late."
+        },
+        "waiting": {
+          "meaning": "Extra minutes from leaving the gate to takeoff, compared with a quiet time at the same airport.",
+          "numbers": "{airport}: {amount} extra minutes over {per} measured departures."
+        },
+        "airTrafficDelay": {
+          "meaning": "Delay of arriving flights that the airline put down to air traffic, such as a crowded airport or sky.",
+          "numbers": "{airport}: {amount} minutes of delay over {per} arriving flights."
+        },
+        "takeoffsPerRunway": {
+          "meaning": "Estimate. All takeoffs in these months, cargo planes too, divided by the runways of at least {feet} feet.",
+          "numbers": "{airport}: {amount} takeoffs on {per} runways.",
+          "onePer": "{airport}: {amount} takeoffs on 1 runway."
+        },
+        "notMeasured": "{airport}: not measured, because there is no delay data for its flights.",
+        "noData": "{airport}: no data. Our data has no runway of at least {feet} feet, or no takeoffs, for it.",
+        "same": "About the same, because the difference is below {percent} of the larger number."
+      },
+      "summary": {
+        "nothing": "{first} and {second} cannot be compared on these measures.",
+        "oneSide": "{airport} is more congested on {worse} of the {compared} compared measures: {measures}.",
+        "onlyOne": "{airport} is more congested on the only compared measure, {measures}.",
+        "mixed": "It is mixed. Of the {compared} compared measures, {first} is more congested on {firstCount} ({firstMeasures}) and {second} on {secondCount} ({secondMeasures}).",
+        "alsoSame": "They are about the same on {measures}.",
+        "allSame": "{first} and {second} are about the same on all {compared} compared measures.",
+        "oneSame": "{first} and {second} are about the same on the only compared measure, {measures}.",
+        "notCompared": "Not compared, because a number is missing: {measures}.",
+        "lowCoverage": "Check first: delay data covers only {percent} of the passenger flights at {airport}.",
+        "period": "Months: {from} to {until}."
+      },
+      "coverageTitle": "How much of the flights is measured",
+      "coverage": {
+        "share": "{airport}: delay data covers {percent} of its passenger flights.",
+        "low": "{airport}: delay data covers only {percent} of its passenger flights, so its delay numbers may not stand for the whole airport.",
+        "none": "{airport}: not measured. It has no delay data.",
+        "unknown": "{airport}: the share of its flights with delay data is not known.",
+        "months": "{airport}: delay data is there for only {months} of the {total} months."
+      },
+      "assumptionsTitle": "Assumptions",
+      "assumptions": {
+        "runway": "Only runways of at least {feet} feet are counted. This is our own number.",
+        "same": "A difference below {percent} counts as about the same. This is our own number.",
+        "quietTime": "A quiet time is what the fastest 10% of flights needed from gate to takeoff, at the same airport and month. This is our own number."
+      },
+      "limitsTitle": "Limits",
+      "limits": {
+        "reportingAirlines": "Delay data comes only from the reporting airlines, the larger US airlines. Foreign, cargo and small airlines are not in it.",
+        "weather": "Some delay from bad weather is counted as air traffic delay.",
+        "crossingRunways": "Runways that cross cannot all be used at once, so airports with many runways look less busy than they are.",
+        "size": "Airports can differ very much in size, and takeoffs per runway mostly shows size."
+      },
+      "sourcesTitle": "Sources",
+      "sources": {
+        "delays": "Delays: US Department of Transportation, On-Time Performance, data until {until}.",
+        "flights": "Flights: US Department of Transportation, T-100 Segment, data until {until}.",
+        "runways": "Runways: Federal Aviation Administration (FAA)."
+      }
     }
   },
   "method": {

@@ -2,8 +2,8 @@ import 'server-only';
 import { and, eq, gt, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { Airport } from '@/common/types/ranking';
 import { db } from '@/server/db';
-import { airportGates, airports, airportTraffic, q3LongFlights, states } from './tables';
-import type { LongFlightRoute, TrafficMonth } from './types';
+import { airportGates, airports, airportTraffic, q2Congestion, q3LongFlights, states } from './tables';
+import type { CongestionRow, LongFlightRoute, TrafficMonth } from './types';
 
 export const findStatesWithRegion = () => db.select({ code: states.code, region: sql<string>`${states.region}` }).from(states).where(isNotNull(states.region)).orderBy(states.region, states.code);
 
@@ -25,3 +25,5 @@ export const findCities = (codes: string[]) => db.select({ code: airports.code, 
 export const findLongFlightRoutes = (code: string): Promise<LongFlightRoute[]> => db.select().from(q3LongFlights).where(eq(q3LongFlights.airportCode, code));
 
 export const findLongFlightPeriod = () => db.select({ firstMonth: sql<string>`min(${q3LongFlights.firstMonth})::text`, newestMonth: sql<string>`max(${q3LongFlights.newestMonth})::text` }).from(q3LongFlights);
+
+export const findCongestion = (codes: string[]): Promise<CongestionRow[]> => db.select().from(q2Congestion).where(inArray(q2Congestion.airportCode, codes));
