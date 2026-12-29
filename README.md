@@ -30,7 +30,7 @@ The site has no AI key of its own for answers. The chat asks each person for a G
 
 A question can also be spoken: the recording becomes text in the question box, to check before sending.
 It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.
-The site's key can be used 50 times a day from one network address. The table `voice_uses` counts this without saving the address.
+The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this without saving the address.
 
 With a database admin user, run the files in `src/server/db/migrations` in number order, once each.
 They create two roles without a login, so give each one a login and put their addresses in `.env.local`:
