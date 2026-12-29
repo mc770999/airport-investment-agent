@@ -1,15 +1,18 @@
 import { FACTS } from '@/common/data/scoring-facts';
 import { congestionMeasureSchema } from '@/common/schemas/congestion-schema';
+import { delayMeasureSchema } from '@/common/schemas/unmet-demand-schema';
 import { figureText } from '@/common/lib/figure-text';
 import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { CongestionAirport, CongestionMeasure, CongestionVerdict, CongestionWeights, MeasureValue, RememberedCongestionWeights } from '@/common/types/congestion';
 import type { FlightChoice, LongFlightCount, LongFlightRules, LongFlightSettings } from '@/common/types/long-flight';
 import type { Weights } from '@/common/types/weights';
+import type { ComparedTo, DelayClue, EstimatedRoute, LargeRoute, NearbyAirport, VeryFullSettings } from '@/common/types/unmet-demand';
 import type { Airport, Candidate, Figures, YearTotal } from '@/common/types/ranking';
 import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
-import type { CongestionRow, LongFlightRoute, SetCongestionWeightsInput, TrafficMonth } from './types';
+import { RUNWAY_CLOSURES } from './constants';
+import type { AirportPlace, AirportTotal, CongestionRow, FillLevel, LongFlightRoute, RouteMonth, SetCongestionWeightsInput, TrafficMonth } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
 export const MONTHS_IN_YEAR = 12;
@@ -162,4 +165,145 @@ export function congestionAirport(airport: Pick<CongestionAirport, 'code' | 'cit
     ...airport, monthsWithDelayData, hasMissingMonths: monthsWithDelayData < MONTHS_IN_YEAR, isCoverageLow,
     coveragePercent: covered === undefined ? undefined : (isCoverageLow ? Math.floor : Math.round)(covered),
   };
+}
+
+const EARTH_RADIUS_MILES = 3958.8;
+
+export function veryFullSettings(): VeryFullSettings {
+  const { defaultPercent, minPercent, maxPercent } = airportSettings.unmetDemand.veryFull;
+  return { ourPercent: defaultPercent, minPercent, maxPercent };
+}
+
+export const percentOf = (part: number, whole: number) => (part / whole) * 100;
+
+const density = (z: number) => Math.exp((-z * z) / 2) / Math.sqrt(2 * Math.PI);
+
+function shareBelow(z: number) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const tail = density(z) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return z > 0 ? 1 - tail : tail;
+}
+
+function filledShare(demand: number, spreadShare: number) {
+  const spread = spreadShare * demand;
+  const z = (1 - demand) / spread;
+  return demand - spread * (density(z) - z * (1 - shareBelow(z)));
+}
+
+export function turnedAwayPerSeat(filled: number, spreadShare: number) {
+  const { maxFilledShare, maxSearchedDemandPerSeat, searchRounds } = airportSettings.unmetDemand.estimate;
+  const counted = Math.min(filled, maxFilledShare);
+  let [low, high]: [number, number] = [counted, maxSearchedDemandPerSeat];
+  for (let round = 0; round < searchRounds; round++) {
+    const middle = (low + high) / 2;
+    if (filledShare(middle, spreadShare) < counted) low = middle;
+    else high = middle;
+  }
+  return Math.max((low + high) / 2 - counted, 0);
+}
+
+export function estimateTurnedAway(flown: { passengers: number; seats: number }[]) {
+  const { lowSpreadShare, highSpreadShare } = airportSettings.unmetDemand.estimate;
+  const total = (spreadShare: number) => sum(flown.map(({ passengers, seats }) => turnedAwayPerSeat(passengers / seats, spreadShare) * seats));
+  return { low: total(lowSpreadShare), high: total(highSpreadShare) };
+}
+
+export const totalsOf = (months: { passengers: number; seats: number }[]) => {
+  const passengers = sum(months.map((month) => month.passengers));
+  const seats = sum(months.map((month) => month.seats));
+  return { passengers, seats, seatsFilled: percentOf(passengers, seats) };
+};
+
+const isVeryFull = ({ passengers, seats }: { passengers: number; seats: number }, percent: number) => passengers * 100 >= percent * seats;
+
+export const veryFullShare = (months: RouteMonth[], percent: number) =>
+  percentOf(sum(months.filter((month) => isVeryFull(month, percent)).map(({ passengers }) => passengers)), totalsOf(months).passengers);
+
+export const fullestMonthOf = (months: RouteMonth[]) =>
+  [...Map.groupBy(months, ({ month }) => month)]
+    .map(([month, routes]) => ({ month, seatsFilled: totalsOf(routes).seatsFilled }))
+    .sort((a, b) => b.seatsFilled - a.seatsFilled || a.month.localeCompare(b.month))[0];
+
+export function routesOf(months: RouteMonth[], veryFullPercent: number): EstimatedRoute[] {
+  return [...Map.groupBy(months, ({ destinationCode }) => destinationCode)].map(([code, flown]) => {
+    const { passengers, seatsFilled } = totalsOf(flown);
+    const fullMonths = flown.filter((month) => isVeryFull(month, veryFullPercent)).length;
+    return { code, passengers, seatsFilled, turnedAway: estimateTurnedAway(flown), fullMonths, months: flown.length, isMostlyFull: fullMonths * 2 > flown.length };
+  });
+}
+
+export const fullestLargeRoutes = (routes: EstimatedRoute[]): LargeRoute[] =>
+  routes.filter(({ passengers }) => passengers >= airportSettings.unmetDemand.largeRoute.minPassengersAYear)
+    .sort((a, b) => b.seatsFilled - a.seatsFilled || b.passengers - a.passengers)
+    .slice(0, airportSettings.unmetDemand.shown.maxRoutes)
+    .map(({ code, passengers, seatsFilled }) => ({ code, passengers, seatsFilled }));
+
+export const largestEstimates = (routes: EstimatedRoute[]) =>
+  routes.filter(({ turnedAway }) => Math.round(turnedAway.high) > 0).sort((a, b) => b.turnedAway.high - a.turnedAway.high || a.code.localeCompare(b.code)).slice(0, airportSettings.unmetDemand.shown.maxRoutes);
+
+export function median(values: number[]) {
+  if (values.length === 0) return undefined;
+  const sorted = values.toSorted((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function comparedToTypical(value: number, typical: number): ComparedTo {
+  const larger = Math.max(value, typical);
+  if (larger === 0 || Math.abs(value - typical) * 100 < airportSettings.unmetDemand.comparison.sameBelowPercent * larger) return 'same';
+  return value > typical ? 'higher' : 'lower';
+}
+
+export const largeAirportsBesides = (totals: AirportTotal[], code: string) =>
+  totals.filter((total) => total.code !== code && total.passengers >= airportSettings.unmetDemand.comparison.minPassengersAYear).map((total) => total.code);
+
+export function compareWithLargeAirports(own: { low: number; high: number }, levels: FillLevel[]) {
+  const shares = [...Map.groupBy(levels, ({ code }) => code).values()].map((airport) => {
+    const { low, high } = estimateTurnedAway(airport);
+    const { passengers } = totalsOf(airport);
+    return { low: percentOf(low, passengers), high: percentOf(high, passengers) };
+  });
+  const [low, high] = [median(shares.map((share) => share.low)), median(shares.map((share) => share.high))];
+  if (low === undefined || high === undefined) return { airports: 0 };
+  return { airports: shares.length, share: { low, high }, comparedTo: comparedToTypical(own.high, high) };
+}
+
+export function delayClues(own: CongestionRow, all: CongestionRow[]): DelayClue[] {
+  return delayMeasureSchema.options.map((measure) => {
+    const value = measureCongestion(own, measure);
+    const typical = median(all.flatMap((row) => {
+      const found = measureCongestion(row, measure);
+      return found.status === 'measured' ? [found.value] : [];
+    }));
+    if (value.status !== 'measured' || typical === undefined) return { measure, value, median: typical };
+    const verdict = moreCongested({ ...value, amount: value.value, per: 1 }, { status: 'measured', amount: typical, per: 1, value: typical });
+    return { measure, value, median: typical, comparedTo: verdict === 'first' ? 'higher' : verdict === 'second' ? 'lower' : 'same' };
+  });
+}
+
+export function closureDuring(code: string, firstMonth: string, newestMonth: string) {
+  const closure = RUNWAY_CLOSURES[code];
+  const monthOfDay = (day: string) => day.slice(0, 7);
+  return closure && monthOfDay(closure.from) <= monthOfDay(newestMonth) && monthOfDay(closure.until) >= monthOfDay(firstMonth) ? closure : undefined;
+}
+
+function milesBetween(from: { latitude: number; longitude: number }, to: { latitude: number; longitude: number }) {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const halfChord = Math.sin(radians(to.latitude - from.latitude) / 2) ** 2
+    + Math.cos(radians(from.latitude)) * Math.cos(radians(to.latitude)) * Math.sin(radians(to.longitude - from.longitude) / 2) ** 2;
+  return 2 * EARTH_RADIUS_MILES * Math.asin(Math.sqrt(halfChord));
+}
+
+export function nearbyAirports(code: string, places: AirportPlace[], totals: AirportTotal[]): NearbyAirport[] | undefined {
+  const { maxDistanceMiles, minPassengersAYear } = airportSettings.unmetDemand.nearby;
+  const located = (place: AirportPlace) => (place.latitude === null || place.longitude === null ? [] : [{ ...place, latitude: place.latitude, longitude: place.longitude }]);
+  const [own] = places.filter((place) => place.code === code).flatMap(located);
+  if (!own) return undefined;
+  const flown = new Map(totals.map((total) => [total.code, total]));
+  return places.flatMap(located).flatMap((place) => {
+    const total = flown.get(place.code);
+    const miles = milesBetween(own, place);
+    if (place.code === code || !total || total.passengers < minPassengersAYear || miles > maxDistanceMiles) return [];
+    return [{ code: place.code, city: place.city, miles, passengers: total.passengers, seatsFilled: percentOf(total.passengers, total.seats) }];
+  }).sort((a, b) => a.miles - b.miles);
 }

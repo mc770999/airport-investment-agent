@@ -9,7 +9,7 @@ import { candidatesTable } from '@/server/agent/tools/candidates-table';
 import { listRegions, rankCandidates } from '@/server/modules/airports/service';
 import { db } from '@/server/db';
 import { states } from '@/server/modules/airports/tables';
-import { chooseWeights, longFlightSettings, scoringRules } from '@/server/modules/airports/utils';
+import { chooseWeights, longFlightSettings, scoringRules, veryFullSettings } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
   const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
@@ -51,7 +51,7 @@ test('with other weights both scores are shown', async () => {
 });
 
 test('the AI knows our weights', () => {
-  expect(agentInstructions(scoringRules(), longFlightSettings())).toContain('passengers per gate 40%, growth a year 25%, seats filled 20%, last 12 months 15%');
+  expect(agentInstructions(scoringRules(), longFlightSettings(), veryFullSettings())).toContain('passengers per gate 40%, growth a year 25%, seats filled 20%, last 12 months 15%');
 });
 
 test('an AI that always wants a tool still ends with a text in the last step', async () => {

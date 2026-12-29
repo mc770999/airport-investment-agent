@@ -4,6 +4,7 @@ import { airportCodeSchema, chosenLongFlightRulesSchema, longFlightRulesChangeSc
 import { rankingSchema } from '@/common/schemas/ranking-schema';
 import { regionSchema } from '@/common/schemas/region-schema';
 import { scoringRuleSchema } from '@/common/schemas/scoring-rule-schema';
+import { chosenVeryFullLimitSchema, unmetDemandSchema, veryFullPercentSchema, veryFullSettingsSchema } from '@/common/schemas/unmet-demand-schema';
 import { chosenWeightsSchema, weightsSchema } from '@/common/schemas/weights-schema';
 
 export const scoringRulesSchema = { input: z.void(), output: z.array(scoringRuleSchema) };
@@ -15,3 +16,6 @@ export const setLongFlightRulesSchema = { input: z.object({ asked: chosenLongFli
 export const longFlightShareSchema = { input: z.object({ airport: airportCodeSchema, rules: longFlightRulesSchema.optional() }), output: longFlightsSchema };
 export const setCongestionWeightsSchema = { input: chosenCongestionWeightsSchema, output: rememberedCongestionWeightsSchema };
 export const compareCongestionSchema = { input: congestionQuestionSchema.extend({ chosenWeights: rememberedCongestionWeightsSchema.optional() }), output: congestionSchema };
+export const veryFullSettingsActionSchema = { input: z.void(), output: veryFullSettingsSchema };
+export const setVeryFullLimitSchema = { input: chosenVeryFullLimitSchema, output: veryFullPercentSchema };
+export const unmetDemandActionSchema = { input: z.object({ airport: airportCodeSchema, veryFullPercent: veryFullPercentSchema.optional() }), output: unmetDemandSchema };
