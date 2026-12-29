@@ -2,6 +2,7 @@ import messages from '@/common/messages/en.json';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { useConversations } from '../hooks/use-conversations';
 import { ChoicesCard } from './choices-card';
+import { FileCard } from './file-card';
 import { ToolResultCard } from './tool-result-card';
 import { StatusText } from './status-text';
 
@@ -15,6 +16,7 @@ export function ToolMessage({ part: { state, output }, isLast }: { part: ToolPar
 
   switch (output.data.kind) {
     case 'table': return <ToolResultCard {...output.data} />;
+    case 'file': return <FileCard {...output.data} />;
     case 'weights':
     case 'congestionWeights':
     case 'longFlightRules':

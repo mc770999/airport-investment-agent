@@ -30,12 +30,19 @@ cp .env.example .env.local
 | `VOICE_GEMINI_API_KEY` | No | A Gemini key only for speech, so that everyone can speak a question |
 | `DATABASE_LOADER_URL` | To load data | Writing the airport data, as the `airport_loader` user |
 | `CRON_SECRET` | Only on Vercel | At least 16 random characters, so only Vercel can start the weekly load |
+| `SUPABASE_URL` | For files | Address of the Supabase project, `https://<project>.supabase.co` |
+| `SUPABASE_SECRET_KEY` | For files | A secret key (`sb_secret_...`) of that project. Only the server uses it |
 
 The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI or Anthropic key.
 
 A question can also be spoken: the recording becomes text in the question box, to check before sending.
 It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.
 The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this without saving the address.
+
+The agent can create Excel, CSV, PDF and Markdown files. For this, create a **private** bucket named
+`agent-files` in Supabase Storage. Files are saved as `<conversation id>/<message id>/<file id>_<name>` and
+are deleted with their answer or conversation. Without the two variables the agent says it cannot save files.
+For airport figures the agent only chooses a result, and the server fills in the file. Files that the AI writes itself are marked.
 
 With a database admin user, run the files in `src/server/db/migrations` in number order, once each.
 They create two roles without a login, so give each one a login and put their addresses in `.env.local`:
@@ -87,9 +94,9 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/app` | Pages and API routes |
 | `src/front` | Components and features of the pages |
 | `src/server/agent` | The agent, its instructions and the list of its tools |
-| `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats, `voice` spoken questions |
+| `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats, `files` the files that the agent creates, `voice` spoken questions |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
-| `src/server/infra` | AI providers, API keys, cookies |
+| `src/server/infra` | AI providers, API keys, cookies, file storage and document formats |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Loading the traffic, and the boundary check |
 | `test` | All tests, in the same folders as the code they test |

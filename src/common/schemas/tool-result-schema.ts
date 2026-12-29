@@ -13,6 +13,8 @@ export const tableResultSchema = z.object({
   notes: z.array(z.object({ title: z.string(), items: z.array(z.string()) })),
 });
 
+export const fileResultSchema = z.object({ kind: z.literal('file'), messageId: z.string(), storedName: z.string(), name: z.string(), details: z.string() });
+
 export const choicesResultSchema = z.object({ kind: z.literal('choices'), title: z.string(), choices: z.array(z.string()), openChoice: z.string().optional() });
 
 export const weightsResultSchema = z.object({

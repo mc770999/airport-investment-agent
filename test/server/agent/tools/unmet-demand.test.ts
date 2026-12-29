@@ -1,5 +1,6 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
+import { FOLDER } from '../../../message-folder';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { stateFrom } from '@/server/agent/state';
@@ -28,7 +29,7 @@ async function answer(messages: AirportMessage[], ...steps: Call[][]) {
       };
     },
   });
-  const result = await (await createAirportAgent(model, stateFrom(messages))).stream({ prompt: 'What is the unmet demand at SFO?' });
+  const result = await (await createAirportAgent(model, stateFrom(messages), FOLDER)).stream({ prompt: 'What is the unmet demand at SFO?' });
   await result.consumeStream();
   const results = (await result.steps).flatMap(({ toolResults }) => toolResults);
   const tables = results.flatMap((shown) => (shown.toolName === 'unmetDemand' && !shown.dynamic && shown.output.ok ? [shown.output.data] : []));
