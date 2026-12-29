@@ -7,7 +7,7 @@ export function ThinkingMessage() {
     <Message align="start">
       <MessageContent>
         <StatusText text={messages.chat.thinking} />
-        <MessageFooter className="h-6" />
+        <MessageFooter className="h-8" />
       </MessageContent>
     </Message>
   );

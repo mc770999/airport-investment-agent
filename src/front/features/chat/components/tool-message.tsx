@@ -1,5 +1,7 @@
 import messages from '@/common/messages/en.json';
 import type { AirportMessage } from '@/common/types/airport-message';
+import { cn } from '@/front/lib/utils';
+import { SURFACE } from '../constants';
 import { useConversations } from '../hooks/use-conversations';
 import { ChoicesCard } from './choices-card';
 import { ToolResultCard } from './tool-result-card';
@@ -11,7 +13,7 @@ export function ToolMessage({ part: { state, output }, isLast }: { part: ToolPar
   const { answering, isOwner } = useConversations();
   if (state === 'output-error') return null;
   if (state !== 'output-available') return answering ? <StatusText text={messages.tools.working} /> : null;
-  if (!output.ok) return <p role="alert" className="text-destructive">{messages.errors[output.code]}</p>;
+  if (!output.ok) return <p role="alert" className={cn(SURFACE, 'w-fit text-destructive')}>{messages.errors[output.code]}</p>;
 
   switch (output.data.kind) {
     case 'table': return <ToolResultCard {...output.data} />;
