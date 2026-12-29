@@ -4,11 +4,11 @@ import { createAirportAgent } from '@/server/agent/airport-agent';
 import { stateFrom } from '@/server/agent/state';
 import { agentInstructions } from '@/server/agent/instructions';
 import { airportTools } from '@/server/agent/tools';
-import { longFlightSettings, scoringRules, veryFullSettings } from '@/server/modules/airports/utils';
+import { buildLongFlightSettings, listScoringRules, buildVeryFullSettings } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => ({ db: await (await import('../../database')).createTestDatabase() }));
 
-const instructions = agentInstructions(scoringRules(), longFlightSettings(), veryFullSettings());
+const instructions = agentInstructions(listScoringRules(), buildLongFlightSettings(), buildVeryFullSettings());
 
 test('our instructions are the only system message, also when a user pretends to write one', async () => {
   const model = new MockLanguageModelV4({ doStream: { stream: convertArrayToReadableStream([]) } });

@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { FlightChoice } from '@/common/types/long-flight';
-import { longFlightShare, setLongFlightRules } from '@/server/modules/airports/action';
-import { chooseLongFlightRules, longFlightShare as calculate } from '@/server/modules/airports/service';
+import { calculateLongFlightShare, setLongFlightRules } from '@/server/modules/airports/action';
+import { chooseLongFlightRules, calculateLongFlightShare as calculate } from '@/server/modules/airports/service';
 
 vi.mock('@/server/db', async () => {
   const { ANCHORAGE } = await import('../../../long-flight-routes');
@@ -68,10 +68,10 @@ test('miles and hours together are refused', async () => {
 });
 
 test('an airport we do not have is a known failure, also when it is only a destination', async () => {
-  for (const airport of ['XXX', 'BET', 'NRT']) expect(await longFlightShare({ airport })).toEqual({ ok: false, code: 'AIRPORT_NOT_FOUND', canRetry: false });
+  for (const airport of ['XXX', 'BET', 'NRT']) expect(await calculateLongFlightShare({ airport })).toEqual({ ok: false, code: 'AIRPORT_NOT_FOUND', canRetry: false });
 });
 
 test('an airport without flight data is missing data, not 0%', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  expect(await longFlightShare({ airport: 'djt' })).toEqual({ ok: false, code: 'AIRPORT_DATA_MISSING', canRetry: true });
+  expect(await calculateLongFlightShare({ airport: 'djt' })).toEqual({ ok: false, code: 'AIRPORT_DATA_MISSING', canRetry: true });
 });

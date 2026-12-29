@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { expect, test, vi } from 'vitest';
 import messages from '@/common/messages/en.json';
 import { db } from '@/server/db';
-import { rankCandidates } from '@/server/modules/airports/action';
+import { rankExpansionCandidates } from '@/server/modules/airports/action';
 
 vi.mock('@/server/db', async () => {
   const { trafficRows } = await import('../../../airport-traffic');
@@ -10,7 +10,7 @@ vi.mock('@/server/db', async () => {
 });
 
 const failure = { ok: false, code: 'AIRPORT_DATA_MISSING', canRetry: true };
-const rank = () => rankCandidates({ region: 'New England' });
+const rank = () => rankExpansionCandidates({ region: 'New England' });
 
 test('missing airports or traffic have their own error, with a text for the user', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});

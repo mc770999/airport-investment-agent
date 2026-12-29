@@ -5,7 +5,7 @@ import { createAirportAgent } from '@/server/agent/airport-agent';
 import { agentInstructions } from '@/server/agent/instructions';
 import { stateFrom } from '@/server/agent/state';
 import { airportSettings } from '@/server/modules/airports/config';
-import { longFlightSettings, scoringRules, veryFullSettings } from '@/server/modules/airports/utils';
+import { buildLongFlightSettings, listScoringRules, buildVeryFullSettings } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
   const { CONGESTION_AIRPORTS } = await import('../../../congestion-airports');
@@ -106,7 +106,7 @@ test('a known failure reaches the AI with its code', async () => {
 });
 
 test('the texts and instructions never say taxi, and name the quiet time the loader uses', () => {
-  const shown = JSON.stringify([messages.tools.compareCongestion, messages.errors]) + agentInstructions(scoringRules(), longFlightSettings(), veryFullSettings());
+  const shown = JSON.stringify([messages.tools.compareCongestion, messages.errors]) + agentInstructions(listScoringRules(), buildLongFlightSettings(), buildVeryFullSettings());
   expect(shown.toLowerCase()).not.toContain('taxi');
   expect(messages.tools.compareCongestion.assumptions.quietTime).toContain(`fastest ${airportSettings.congestion.waiting.quietPercentile}%`);
 });
