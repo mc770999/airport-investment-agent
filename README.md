@@ -100,6 +100,6 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Loading the traffic, and the boundary check |
 | `test` | All tests, in the same folders as the code they test |
-| `docs` | [Question 1](docs/question-1.md), [question 2](docs/question-2.md), [question 3](docs/question-3.md), and research notes from before the build |
+| `docs` | [Question 1](docs/question-1.md), [question 2](docs/question-2.md), [question 3](docs/question-3.md), [database diagrams](docs/database.md), and research notes from before the build |
 
 Photo credits: [src/front/photos/CREDITS.md](src/front/photos/CREDITS.md).
