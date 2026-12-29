@@ -17,7 +17,7 @@ export function ToolResultCard({ title, summary, rowLabel = messages.tools.airpo
         <p className="mt-2">{summary}</p>
       </header>
       {rows.length > 0 && (
-        <div className="@container *:max-h-120">
+        <div className="tool-table @container">
           <Table className="tabular-nums">
             <TableHeader>
               <TableRow>

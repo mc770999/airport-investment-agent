@@ -25,11 +25,16 @@ cp .env.example .env.local
 | Variable | Needed | Used for |
 |---|---|---|
 | `DATABASE_URL` | Yes | Saved conversations and airport traffic, as the `airport_app` user |
+| `VOICE_GEMINI_API_KEY` | No | A Gemini key only for speech, so that everyone can speak a question |
 | `DATABASE_LOADER_URL` | To load data | Writing the airport data, as the `airport_loader` user |
 | `SUPABASE_URL` | For files | Address of the Supabase project, `https://<project>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | For files | A secret key (`sb_secret_...`) of that project. Only the server uses it |
 
-The site has no AI key of its own. The chat asks each person for a Gemini, OpenAI or Anthropic key.
+The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI or Anthropic key.
+
+A question can also be spoken: the recording becomes text in the question box, to check before sending.
+It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.
+The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this without saving the address.
 
 The agent can create Excel, CSV, PDF and Markdown files. For this, create a **private** bucket named
 `agent-files` in Supabase Storage. Files are saved as `<conversation id>/<message id>/<file id>_<name>` and
@@ -84,7 +89,7 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/app` | Pages and API routes |
 | `src/front` | Components and features of the pages |
 | `src/server/agent` | The agent, its instructions and the list of its tools |
-| `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats, `files` the files that the agent creates |
+| `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats, `files` the files that the agent creates, `voice` spoken questions |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
 | `src/server/infra` | AI providers, API keys, cookies, file storage and document formats |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |

@@ -66,6 +66,30 @@ export class FileNotFoundError extends AppError {
   }
 }
 
+export class NoSpeechHeardError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('NO_SPEECH_HEARD', options);
+  }
+}
+
+export class TranscriptionFailedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('TRANSCRIPTION_FAILED', options);
+  }
+}
+
+export class VoiceLimitError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VOICE_LIMIT', options);
+  }
+}
+
+export class VoiceDailyLimitError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VOICE_DAILY_LIMIT', options);
+  }
+}
+
 export class AirportDataMissingError extends AppError {
   constructor(options?: ErrorOptions) {
     super('AIRPORT_DATA_MISSING', options);
