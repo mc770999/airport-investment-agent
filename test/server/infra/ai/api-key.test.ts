@@ -4,10 +4,12 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { callError } from '../../../call-error';
 import { jar, setCookies } from '../../../cookies';
 import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY, OPENROUTER_KEY } from '../../../fake-keys';
+import { ANTHROPIC_BUSY_BODY, GOOGLE_BUSY_BODY, GOOGLE_NO_FREE_QUOTA_BODY, GOOGLE_REFUSED_KEYS, OPENAI_BUSY_BODY } from '../../../provider-errors';
+import { BUSY_MODEL_BODY, DAILY_LIMIT_BODY, openRouterError } from '../../../openrouter-errors';
 import { ensureVisitorId } from '@/server/infra/visitor-cookie';
 import { getAiSetup, removeApiKey, saveApiKey } from '@/server/infra/ai/api-key-actions';
 import { aiSettings } from '@/server/infra/ai/config';
-import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
+import { isKeyRefused, isLimitReached, isModelBusy } from '@/server/infra/ai/api-key-errors';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown }));
 
@@ -65,6 +67,12 @@ test.each([
   expect(result.data.keys.map(({ provider: id }) => id)).toEqual(order);
 });
 
+test('a saved model that is no longer offered gives way to the default model of a saved key', async () => {
+  jar.set('api-key-openrouter', OPENROUTER_KEY);
+  jar.set(aiSettings.modelCookie.name, 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free');
+  expect(await getAiSetup()).toMatchObject({ ok: true, data: { modelId: 'openrouter:z-ai/glm-5.3:free' } });
+});
+
 test('the visitor cookie cannot be read by scripts', async () => {
   await ensureVisitorId();
   expect(setCookies[0].options).toMatchObject({ httpOnly: true, sameSite: 'lax' });
@@ -84,8 +92,8 @@ test.each([
   expect(setCookies).toEqual([]);
 });
 
-const openRouterAnswers = (status: number) => {
-  const request = vi.fn(async (_url: string, _init: RequestInit) => new Response('internal detail', { status }));
+const keyCheckAnswers = (status: number, body = 'internal detail') => {
+  const request = vi.fn(async (_url: string, _init: RequestInit) => new Response(body, { status }));
   vi.stubGlobal('fetch', request);
   return request;
 };
@@ -93,7 +101,7 @@ const openRouterAnswers = (status: number) => {
 test('an OpenRouter key is checked without asking a model, and its free models can then be chosen', async () => {
   const model = failing(new Error('called'));
   provider.model = model;
-  const request = openRouterAnswers(200);
+  const request = keyCheckAnswers(200);
   const result = await saveApiKey({ provider: 'openrouter', apiKey: OPENROUTER_KEY });
   if (!result.ok) throw new Error(result.code);
   expect(request).toHaveBeenCalledExactlyOnceWith('https://openrouter.ai/api/v1/key', expect.objectContaining({ headers: { Authorization: `Bearer ${OPENROUTER_KEY}` } }));
@@ -112,7 +120,7 @@ test.each([
   [429, 'API_KEY_LIMIT'],
   [500, 'API_KEY_NOT_CHECKED'],
 ])('an OpenRouter key is not saved when the check answers %i', async (status, code) => {
-  openRouterAnswers(status);
+  keyCheckAnswers(status);
   const result = await saveApiKey({ provider: 'openrouter', apiKey: OPENROUTER_KEY });
   expect(result).toMatchObject({ ok: false, code });
   expect(JSON.stringify(result)).not.toContain('internal detail');
@@ -135,4 +143,59 @@ test('refused keys and reached limits are recognised, also after retries', () =>
   expect(isKeyRefused(callError(400, 'API_KEY_INVALID'))).toBe(true);
   expect(isLimitReached(callError(400, 'Your credit balance is too low'))).toBe(true);
   expect(isKeyRefused(new Error('401'))).toBe(false);
+});
+
+test.each([
+  ['the shared pool of a free model', 429, BUSY_MODEL_BODY, true],
+  ['an upstream provider', 429, openRouterError({ error_type: 'rate_limit_exceeded', provider_code: 429 }), true],
+  ['an overloaded provider', 503, openRouterError({ error_type: 'provider_overloaded' }), true],
+  ['the free requests of the day', 429, DAILY_LIMIT_BODY, false],
+  ['the limit of a new account', 429, openRouterError({ limit_source: 'openrouter_new_account' }), false],
+  ['the own provider key of the user', 429, openRouterError({ is_byok: true, provider_code: 429 }), false],
+  ['a body that is not JSON', 429, 'internal detail', false],
+  ['a body of another provider', 429, '{"error":{"message":"Rate limit reached","type":"requests"}}', false],
+  ['no credit', 402, openRouterError({ limit_source: 'openrouter_credits' }), false],
+])('a busy model is told apart from a limit of the key: %s', (_, status, body, busy) => {
+  expect(isModelBusy(callError(status, body))).toBe(busy);
+  expect(isLimitReached(callError(status, body))).toBe(!busy && status !== 503);
+});
+
+const [[, GOOGLE_KEY], [, NEW_GOOGLE_KEY]] = FAKE_KEYS;
+
+test.each([GOOGLE_KEY, NEW_GOOGLE_KEY])('a Google key is checked without asking a model, and never sent in the address (%#)', async (apiKey) => {
+  const model = failing(callError(503, GOOGLE_BUSY_BODY));
+  provider.model = model;
+  const request = keyCheckAnswers(200);
+  expect(await saveApiKey({ provider: 'google', apiKey })).toMatchObject({ ok: true });
+  expect(request).toHaveBeenCalledExactlyOnceWith('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', expect.objectContaining({ headers: { 'x-goog-api-key': apiKey } }));
+  expect(model.doGenerateCalls).toEqual([]);
+});
+
+test.each([
+  ...GOOGLE_REFUSED_KEYS.map(([status, body]) => [status, body, 'API_KEY_NOT_VALID'] as const),
+  [429, GOOGLE_NO_FREE_QUOTA_BODY, 'API_KEY_LIMIT'] as const,
+  [503, GOOGLE_BUSY_BODY, 'API_KEY_NOT_CHECKED'] as const,
+])('a Google key is not saved when the check answers %i', async (status, body, code) => {
+  keyCheckAnswers(status, body);
+  expect(await saveApiKey({ provider: 'google', apiKey: GOOGLE_KEY })).toMatchObject({ ok: false, code });
+  expect(setCookies).toEqual([]);
+});
+
+test.each([
+  ['openai', OPENAI_KEY, 503, OPENAI_BUSY_BODY],
+  ['anthropic', ANTHROPIC_KEY, 529, ANTHROPIC_BUSY_BODY],
+] as const)('a %s key is saved when its model is busy', async (name, apiKey, status, body) => {
+  provider.model = failing(callError(status, body));
+  expect(await saveApiKey({ provider: name, apiKey })).toMatchObject({ ok: true });
+  expect(setCookies.map((cookie) => cookie.name)).toContain(`api-key-${name}`);
+});
+
+test.each([
+  ['Google 503', callError(503, GOOGLE_BUSY_BODY), true],
+  ['OpenAI 503', callError(503, OPENAI_BUSY_BODY), true],
+  ['Anthropic 529', callError(529, ANTHROPIC_BUSY_BODY), true],
+  ['Google without free quota', callError(429, GOOGLE_NO_FREE_QUOTA_BODY), false],
+  ['OpenRouter without a provider for the request', callError(503, openRouterError({}, 503), `${aiSettings.openRouter.apiUrl}/chat/completions`), false],
+])('an overloaded model is recognised: %s', (_, error, busy) => {
+  expect(isModelBusy(error)).toBe(busy);
 });

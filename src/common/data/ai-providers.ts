@@ -5,7 +5,7 @@ export const AI_PROVIDERS = [
     id: 'google',
     name: 'Gemini',
     company: 'Google',
-    models: [{ id: 'google:gemini-3.8-flash', name: 'Gemini 3.8 Flash', cost: 'lower' }, { id: 'google:gemini-4-neon', name: 'Gemini 4 Neon', cost: 'higher' }],
+    models: [{ id: 'google:gemini-3.8-flash', name: 'Gemini 3.8 Flash', cost: 'lower' }, { id: 'google:gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', cost: 'lower' }, { id: 'google:gemini-4-neon', name: 'Gemini 4 Neon', cost: 'higher' }],
     transcriptionModel: 'google:gemini-transcribe-1',
     keyPageUrl: 'https://aistudio.google.com/apikey',
     keyPattern: /AIza[\w-]{35}|AQ\.[\w.-]{20,}/,
@@ -37,7 +37,7 @@ export const AI_PROVIDERS = [
     company: 'OpenRouter',
     models: [
       { id: 'openrouter:z-ai/glm-5.3:free', name: 'GLM 5.3', cost: 'free' },
-      { id: 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free', name: 'Nemotron 3 Ultra', cost: 'free' },
+      { id: 'openrouter:prime-intellect/intellect-4:free', name: 'INTELLECT-4', cost: 'free' },
       { id: 'openrouter:google/gemma-4-31b-it:free', name: 'Gemma 4 31B', cost: 'free' },
     ],
     transcriptionModel: null,

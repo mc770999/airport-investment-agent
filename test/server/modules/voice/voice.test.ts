@@ -93,6 +93,7 @@ test.each([
   [failing(callError(401)), 'API_KEY_NOT_VALID'],
   [failing(callError(429)), 'API_KEY_LIMIT'],
   [failing(callError(500)), 'TRANSCRIPTION_FAILED'],
+  [failing(callError(503)), 'TRANSCRIPTION_FAILED'],
 ])('each failure has its own code (%#)', async (model, code) => {
   jar.set('api-key-openai', OPENAI_KEY);
   provider.model = model;

@@ -190,6 +190,7 @@ The instructions are in [`instructions.ts`](../src/server/agent/instructions.ts)
   key for answers.
 - The OpenRouter models are free open models with daily limits. The companies that run them may keep or train on
   questions.
+- When the chosen OpenRouter model is busy or down, OpenRouter may answer with another of our free models.
 - A key is saved in an `httpOnly` cookie for 30 days, not in the database. It is not sent to the model as text, and
   API keys typed into a question are hidden.
 
