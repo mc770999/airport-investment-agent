@@ -2,21 +2,27 @@ export const AI_PROVIDERS = [
   {
     id: 'google',
     name: 'Gemini',
+    company: 'Google',
     models: [{ id: 'google:gemini-3.8-flash', name: 'Gemini 3.8 Flash', cost: 'lower' }, { id: 'google:gemini-4-neon', name: 'Gemini 4 Neon', cost: 'higher' }],
+    transcriptionModel: 'google:gemini-transcribe-1',
     keyPageUrl: 'https://aistudio.google.com/apikey',
     keyPattern: /AIza[\w-]{35}|AQ\.[\w.-]{20,}/,
   },
   {
     id: 'openai',
     name: 'OpenAI',
+    company: 'OpenAI',
     models: [{ id: 'openai:gpt-6.2-sol', name: 'GPT-6.2 Sol', cost: 'lower' }, { id: 'openai:gpt-6.3-astra', name: 'GPT-6.3 Astra', cost: 'higher' }],
+    transcriptionModel: 'openai:gpt-4o-mini-transcribe',
     keyPageUrl: 'https://platform.openai.com/api-keys',
     keyPattern: /(?:(?<![A-Za-z])sk-|sk-(?=[\w-]*[A-Z\d]))(?!ant-)[\w-]{20,}/,
   },
   {
     id: 'anthropic',
     name: 'Anthropic',
-    models: [{ id: 'anthropic:claude-opus-5-6', name: 'Claude Opus 5.6', cost: 'higher' }, { id: 'anthropic:claude-sonnet-5-6', name: 'Claude Sonnet 5.6', cost: 'lower' }],
+    company: 'Anthropic',
+    models: [{ id: 'anthropic:claude-opus-5-6', name: 'Opus 5.6', cost: 'higher' }, { id: 'anthropic:claude-sonnet-5-6', name: 'Sonnet 5.6', cost: 'lower' }],
+    transcriptionModel: null,
     keyPageUrl: 'https://platform.claude.com/settings/keys',
     keyPattern: /sk-ant-[\w-]{20,}/,
   },
@@ -27,6 +33,7 @@ export const STARTING_PROVIDER = AI_PROVIDERS[0];
 
 export type AiProvider = (typeof AI_PROVIDERS)[number];
 export type AiModelId = AiProvider['models'][number]['id'];
+export type TranscriptionModelId = NonNullable<AiProvider['transcriptionModel']>;
 
 export const AI_MODEL_IDS = AI_PROVIDERS.flatMap(({ models }) => models.map(({ id }) => id));
 
