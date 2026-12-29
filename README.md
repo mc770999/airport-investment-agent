@@ -3,21 +3,28 @@
 A chat that helps analysts find US airports where modernization is most likely to pay off through
 added flight and passenger capacity. In the app it is called Airport Advisor.
 
-**Status:** it answers question 1, "Which airports in New England are strong candidates for terminal
-expansion?", and the same question for any other US region. Code calculates the score, and the AI explains it. Users can choose their own weights. How it
-works: [docs/question-1.md](docs/question-1.md). It also answers question 2, "Compare LA and Santa Ana airport
-congestion levels", for any two US airports with a known gate count, with real numbers first and then an estimated score
-with weights you can change and that the chat remembers: [docs/question-2.md](docs/question-2.md),
-and question 3, "What percentage of flights out of Anchorage are long haul?", for any one of them:
-[docs/question-3.md](docs/question-3.md). And question 4,
-"What is the unmet flight demand in SFO airport and why?", as an estimated range with clues why:
-[docs/question-4.md](docs/question-4.md).
+Code calculates every figure and score from public data. The AI chooses the calculation and explains the result.
 
-Built with Next.js, TypeScript, the Vercel AI SDK, Postgres and Drizzle.
+**Start here:** [Architecture and design](docs/architecture.md): scoring method, tradeoffs, and how AI is used.
+
+## Questions it answers
+
+| Example question | The answer | Details |
+|---|---|---|
+| Which airports in New England are strong candidates for terminal expansion? | A ranking with a score. Works for any US region | [Question 1](docs/question-1.md) |
+| Compare LA and Santa Ana airport congestion levels | Real numbers, then an estimated score | [Question 2](docs/question-2.md) |
+| What is the percentage of long haul flights out of Anchorage airport? | A share of flights, with the distance used | [Question 3](docs/question-3.md) |
+| What is the unmet flight demand in SFO airport and why? | An estimated range, with clues why | [Question 4](docs/question-4.md) |
+
+Users can ask follow-ups, change weights and limits, ask for files, and speak a question.
+
+Built with Next.js, TypeScript, the Vercel AI SDK, Postgres (Supabase) and Drizzle.
 
 ## Run it
 
-You need Node 22.13 or newer and a Postgres database (we use Supabase).
+You need Node 22.13 or newer and Postgres 17 or newer (we use Supabase).
+
+### 1. Install and set the variables
 
 ```bash
 npm ci
@@ -26,7 +33,7 @@ cp .env.example .env.local
 
 | Variable | Needed | Used for |
 |---|---|---|
-| `DATABASE_URL` | Yes | Saved conversations and airport traffic, as the `airport_app` user |
+| `DATABASE_URL` | Yes | Saved conversations and reading the airport data, as the `airport_app` user. With Supabase, use the transaction pooler address |
 | `VOICE_GEMINI_API_KEY` | No | A Gemini key only for speech, so that everyone can speak a question |
 | `DATABASE_LOADER_URL` | To load data | Writing the airport data, as the `airport_loader` user |
 | `CRON_SECRET` | Only on Vercel | At least 16 random characters, so only Vercel can start the weekly load |
@@ -41,8 +48,10 @@ The site's key can be used 20 times a day from one network address. The table `v
 
 The agent can create Excel, CSV, PDF and Markdown files. For this, create a **private** bucket named
 `agent-files` in Supabase Storage. Files are saved as `<conversation id>/<message id>/<file id>_<name>` and
-are deleted with their answer or conversation. Without the two variables the agent says it cannot save files.
+are deleted with their answer or conversation. Without the two `SUPABASE_` variables the agent says it cannot save files.
 For airport figures the agent only chooses a result, and the server fills in the file. Files that the AI writes itself are marked.
+
+### 2. Create the tables and roles
 
 With a database admin user, run the files in `src/server/db/migrations` in number order, once each.
 They create two roles without a login, so give each one a login and put their addresses in `.env.local`:
@@ -52,25 +61,24 @@ alter role airport_app login password '<password>';
 alter role airport_loader login password '<another password>';
 ```
 
-Then load the airports, their gates and the traffic, in this order. On Vercel the new months are added every
-Monday at 06:00 UTC (`vercel.json`):
+### 3. Load the data
+
+Run these in this order, because later loads need data from earlier ones.
 
 ```bash
-npm run load:airports
-npm run load:gates
-npm run load:traffic
+npm run load:airports   # airports, states, cities
+npm run load:gates      # gate counts
+npm run load:traffic    # passengers and seats, for question 1
+npm run load:routes     # traffic of each route, for questions 2, 3 and 4
+npm run load:delays     # delays, for questions 2 and 4
+npm run load:runways    # runways, for question 2
 ```
 
-`npm run load:routes` loads the traffic of each route. Questions 3 and 4 need it. See
-[Flight routes](docs/flight-routes.md).
+On Vercel, a weekly job (Mondays 06:00 UTC, `vercel.json`) adds new months for `load:traffic` only. Run the other
+loads again by hand to get newer data. More: [Flight routes](docs/flight-routes.md),
+[Congestion data](docs/congestion-data.md).
 
-`load:delays` and `load:runways` load the delays and runways. Question 2 needs them. Run
-`load:routes` before `load:delays`. See [Congestion data](docs/congestion-data.md).
-
-```bash
-npm run load:delays
-npm run load:runways
-```
+### 4. Start
 
 ```bash
 npm run dev     # development, http://localhost:3000
@@ -93,13 +101,13 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 |---|---|
 | `src/app` | Pages and API routes |
 | `src/front` | Components and features of the pages |
-| `src/server/agent` | The agent, its instructions and the list of its tools |
-| `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats, `files` the files that the agent creates, `voice` spoken questions |
+| `src/server/agent` | The agent, its instructions and its tools |
+| `src/server/modules` | Business modules. `airports` has the data and the calculations, `conversations` the saved chats, `files` the files that the agent creates, `voice` spoken questions |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
 | `src/server/infra` | AI providers, API keys, cookies, file storage, document formats and the traffic API |
-| `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
-| `scripts` | Loading the traffic, and the boundary check |
-| `test` | All tests, in the same folders as the code they test |
-| `docs` | [Question 1](docs/question-1.md), [question 2](docs/question-2.md), [question 3](docs/question-3.md), and research notes from before the build |
+| `src/common` | Shared types, data and screen texts (`messages/en.json`) |
+| `scripts` | The data loaders, and the boundary check |
+| `test` | All tests |
+| `docs` | [Architecture](docs/architecture.md), one page for each question, and research notes from before the build |
 
 Photo credits: [src/front/photos/CREDITS.md](src/front/photos/CREDITS.md).
