@@ -1,14 +1,15 @@
 import { FACTS } from '@/common/data/scoring-facts';
+import { congestionMeasureSchema } from '@/common/schemas/congestion-schema';
 import { figureText } from '@/common/lib/figure-text';
 import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
-import type { CongestionAirport, CongestionMeasure, CongestionVerdict, CongestionWeights, MeasureValue } from '@/common/types/congestion';
+import type { CongestionAirport, CongestionMeasure, CongestionVerdict, CongestionWeights, MeasureValue, RememberedCongestionWeights } from '@/common/types/congestion';
 import type { FlightChoice, LongFlightCount, LongFlightRules, LongFlightSettings } from '@/common/types/long-flight';
 import type { Weights } from '@/common/types/weights';
 import type { Airport, Candidate, Figures, YearTotal } from '@/common/types/ranking';
 import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
-import type { CongestionRow, LongFlightRoute, TrafficMonth } from './types';
+import type { CongestionRow, LongFlightRoute, SetCongestionWeightsInput, TrafficMonth } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
 export const MONTHS_IN_YEAR = 12;
@@ -124,6 +125,19 @@ export function moreCongested(first: MeasureValue, second: MeasureValue): Conges
   if (larger === 0 || Math.abs(a - b) * 100 < airportSettings.congestion.comparison.sameBelowPercent * larger) return 'same';
   return a > b ? 'first' : 'second';
 }
+
+export const chooseCongestionWeights = ({ weightsChosenByAi = false, ...asked }: SetCongestionWeightsInput): RememberedCongestionWeights =>
+  ({ weights: shareWeights(congestionMeasureSchema.options, airportSettings.congestion.score.weightsPercent, asked), chosenByAi: weightsChosenByAi });
+
+export function weightsForCompared(compared: CongestionMeasure[], ourWeights: CongestionWeights, remembered?: RememberedCongestionWeights) {
+  const total = sum(compared.map((measure) => remembered?.weights[measure] ?? 0));
+  if (!remembered || total === 0) return { weights: ourWeights, chosenByAi: false, zeroWeightsReplaced: remembered !== undefined };
+  const weights: CongestionWeights = mapKeys(compared, (measure) => (remembered.weights[measure] * 100) / total);
+  return { weights, chosenByAi: remembered.chosenByAi, zeroWeightsReplaced: false };
+}
+
+export const isSameWeights = (compared: CongestionMeasure[], weights: CongestionWeights, others: CongestionWeights) =>
+  compared.every((measure) => Math.abs(weights[measure] - others[measure]) < 1e-9);
 
 export function scoreCongestion(values: [CongestionMeasure, MeasureValue][], weights: CongestionWeights, ourWeights: CongestionWeights) {
   const measured = values.flatMap(([measure, found]) => (found.status === 'measured' ? [[measure, found.value] as const] : []));

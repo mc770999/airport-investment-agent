@@ -298,23 +298,26 @@
       "sourcesTitle": "Sources",
       "source": "Flights: US Department of Transportation, T-100 Segment, data until {until}."
     },
+    "setCongestionWeights": {
+      "description": "Sets how much each of the four congestion measures counts in the total score. It replaces the earlier congestion weights, and the app remembers it for the rest of the conversation. Send every weight the user wants now. Weights that are left out share the rest of the 100 in the same proportion as ours. Send no weights to go back to ours. It has nothing to do with setWeights. Call it alone, before compareCongestion.",
+      "input": {
+        "lateFlights": "Weight in percent for late flights.",
+        "waiting": "Weight in percent for waiting for takeoff.",
+        "airTrafficDelay": "Weight in percent for air traffic delay.",
+        "takeoffsPerRunway": "Weight in percent for takeoffs per runway.",
+        "weightsChosenByAi": "True only when the user explicitly asked you to choose the weights and you chose them. Then give all four weights.",
+        "weightsTotal": "The four weights must add up to 100. If only some are given, they cannot add up to more than 100.",
+        "aiNeedsWeights": "weightsChosenByAi needs all four weights that you chose."
+      },
+      "result": "Congestion weights: {weights}.",
+      "aiResult": "Congestion weights chosen by AI: {weights}."
+    },
     "compareCongestion": {
-      "description": "Compares how congested two US airports are, on four fixed measures over the last 12 months: late flights, waiting for takeoff, air traffic delay and takeoffs per runway, with their real numbers. It also gives an estimated total score from 0 to 100, higher is more congested. The user may choose measures and weights, never formulas or scales. Without weights it uses ours, and it does not use or change the weights of setWeights.",
+      "description": "Compares how congested two US airports are, on four fixed measures over the last 12 months: late flights, waiting for takeoff, air traffic delay and takeoffs per runway, with their real numbers. It also gives an estimated total score from 0 to 100, higher is more congested. The user may choose measures, never formulas or scales. It uses the weights from setCongestionWeights, or our own weights, and never the weights of setWeights.",
       "input": {
         "firstAirport": "The three-letter code of the first airport, such as LAX for Los Angeles. Turn a city name into its code.",
         "secondAirport": "The three-letter code of the second airport, such as SNA for Santa Ana. It must be another airport.",
-        "measures": "The measures to compare: lateFlights, waiting, airTrafficDelay or takeoffsPerRunway. Leave out to compare all four.",
-        "weights": "Weights in percent for the total score, only for compared measures. Measures left out share the rest of the 100 in the same proportion as ours. Leave out to use ours.",
-        "weight": {
-          "lateFlights": "Weight in percent for late flights.",
-          "waiting": "Weight in percent for waiting for takeoff.",
-          "airTrafficDelay": "Weight in percent for air traffic delay.",
-          "takeoffsPerRunway": "Weight in percent for takeoffs per runway."
-        },
-        "weightsChosenByAi": "True only when the user explicitly asked you to choose the weights and you chose them. Then give a weight for every compared measure.",
-        "weightNotCompared": "A weight was given for a measure that is not compared. Give weights only for the compared measures, or add that measure to measures.",
-        "weightsTotal": "The weights of the compared measures must add up to 100. If only some are given, they cannot add up to more than 100.",
-        "aiNeedsWeights": "weightsChosenByAi needs the weights you chose: one for every compared measure."
+        "measures": "The measures to compare: lateFlights, waiting, airTrafficDelay or takeoffsPerRunway. Leave out to compare all four."
       },
       "title": "Congestion compared",
       "rowLabel": "Measure",
@@ -362,7 +365,8 @@
         "noScore": "{airport} has no total score, because a number is missing: {measures}.",
         "chosenByAi": "Weights chosen by AI: {weights}.",
         "yourWeights": "Your weights: {weights}.",
-        "withOurs": "With our weights: {scores}."
+        "withOurs": "With our weights: {scores}.",
+        "zeroWeights": "The remembered weights give 0% to every compared measure, so our weights are used for them."
       },
       "values": {
         "lateFlights": "{value}%",

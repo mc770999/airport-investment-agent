@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import type { MeasureValue } from '@/common/types/congestion';
-import { compareCongestion } from '@/server/modules/airports/action';
+import { compareCongestion, setCongestionWeights } from '@/server/modules/airports/action';
 import { compareCongestion as calculate } from '@/server/modules/airports/service';
-import { congestionAirport, higherScore, moreCongested, scoreCongestion } from '@/server/modules/airports/utils';
+import { chooseCongestionWeights, congestionAirport, higherScore, moreCongested, scoreCongestion } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
   const { CONGESTION_AIRPORTS } = await import('../../../congestion-airports');
@@ -104,27 +104,44 @@ test('with our weights LAX scores 41 and SNA 37, about equal', async () => {
   ]);
 });
 
+const chosen = (input: Parameters<typeof chooseCongestionWeights>[0]) => chooseCongestionWeights(input);
+const runwaysOnly = chosen({ takeoffsPerRunway: 100 });
+
 test('the user weights change the score, and our score is kept next to it', async () => {
-  const { score, measures } = await scored({ weights: { lateFlights: 0, waiting: 0, airTrafficDelay: 0, takeoffsPerRunway: 100 } });
+  const { score, measures } = await scored({ chosenWeights: runwaysOnly });
   expect(score).toMatchObject({ first: { score: 67, scoreWithOurWeights: 41 }, second: { score: 51, scoreWithOurWeights: 37 }, more: 'first', moreWithOurWeights: 'same', usesOurWeights: false, chosenByAi: false });
   expect(measures.map(({ weight, ourWeight }) => [weight, ourWeight])).toEqual([[0, 25], [0, 25], [0, 25], [100, 25]]);
 });
 
-test('weights that are not named share the rest in the proportion of ours', async () => {
-  const { measures } = await scored({ weights: { waiting: 40 } });
-  expect(measures.map(({ weight }) => weight)).toEqual([20, 40, 20, 20]);
+test('weights that are not named share the rest in the proportion of ours', () => {
+  expect(chosen({ waiting: 40 })).toEqual({ weights: { lateFlights: 20, waiting: 40, airTrafficDelay: 20, takeoffsPerRunway: 20 }, chosenByAi: false });
+});
+
+test('the remembered weights of the compared measures are scaled to 100 in their proportion', async () => {
+  const { measures, score } = await scored({ measures: ['waiting', 'takeoffsPerRunway'], chosenWeights: chosen({ lateFlights: 40, waiting: 30, airTrafficDelay: 20, takeoffsPerRunway: 10 }) });
+  expect(measures.map(({ weight }) => weight)).toEqual([75, 25]);
+  expect(score).toMatchObject({ usesOurWeights: false, zeroWeightsReplaced: false });
+});
+
+test('only compared measures with 0% get our weights, and the result says so', async () => {
+  const { measures, score } = await scored({ measures: ['waiting', 'lateFlights'], chosenWeights: { ...runwaysOnly, chosenByAi: true } });
+  expect(measures.map(({ weight }) => weight)).toEqual([50, 50]);
+  expect(score).toMatchObject({ usesOurWeights: true, chosenByAi: false, zeroWeightsReplaced: true });
+});
+
+test('equal weights count as ours, also with thirds', async () => {
+  const { score } = await scored({ measures: ['lateFlights', 'waiting', 'airTrafficDelay'], chosenWeights: chosen({}) });
+  expect(score.usesOurWeights).toBe(true);
 });
 
 test('only the compared measures have a weight, and they share the 100', async () => {
   const equal = await scored({ measures: ['waiting', 'takeoffsPerRunway'] });
   expect(equal.measures.map(({ weight }) => weight)).toEqual([50, 50]);
-  expect(equal.score).toMatchObject({ first: { score: 50 }, second: { score: 44 }, more: 'first', usesOurWeights: true });
-  const partial = await scored({ measures: ['waiting', 'takeoffsPerRunway'], weights: { waiting: 70 } });
-  expect(partial.measures.map(({ weight }) => weight)).toEqual([70, 30]);
+  expect(equal.score).toMatchObject({ first: { score: 50 }, second: { score: 44 }, more: 'first', usesOurWeights: true, zeroWeightsReplaced: false });
 });
 
 test('weights the AI chose are marked, also when they are the same as ours', async () => {
-  const { score } = await scored({ weights: { lateFlights: 25, waiting: 25, airTrafficDelay: 25, takeoffsPerRunway: 25 }, weightsChosenByAi: true });
+  const { score } = await scored({ chosenWeights: chosen({ lateFlights: 25, waiting: 25, airTrafficDelay: 25, takeoffsPerRunway: 25, weightsChosenByAi: true }) });
   expect(score).toMatchObject({ chosenByAi: true, usesOurWeights: true });
 });
 
@@ -140,16 +157,14 @@ test('an airport without delay data has a score when only runways are compared',
 });
 
 test.each([
-  ['a total that is not 100', { weights: { lateFlights: 30, waiting: 30, airTrafficDelay: 30, takeoffsPerRunway: 30 } }],
-  ['more than 100 from some', { weights: { lateFlights: 60, waiting: 60 } }],
-  ['a weight under 0', { weights: { lateFlights: -1 } }],
-  ['a measure that does not exist', { weights: { size: 10 } }],
-  ['a measure that is not compared', { measures: ['waiting' as const], weights: { lateFlights: 0 } }],
-  ['one compared measure without 100', { measures: ['waiting' as const], weights: { waiting: 50 } }],
+  ['a total that is not 100', { lateFlights: 30, waiting: 30, airTrafficDelay: 30, takeoffsPerRunway: 30 }],
+  ['more than 100 from some', { lateFlights: 60, waiting: 60 }],
+  ['a weight under 0', { lateFlights: -1 }],
+  ['a measure that does not exist', { size: 10 }],
   ['chosen by AI without weights', { weightsChosenByAi: true }],
-  ['chosen by AI with only some weights', { weights: { waiting: 40 }, weightsChosenByAi: true }],
+  ['chosen by AI with only some weights', { waiting: 40, weightsChosenByAi: true }],
 ])('%s is refused', async (_, input) => {
-  expect(await compareCongestion({ firstAirport: 'LAX', secondAirport: 'SNA', ...(input as object) })).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
+  expect(await setCongestionWeights(input as object)).toMatchObject({ ok: false, code: 'INVALID_INPUT' });
 });
 
 test('points are 0 below a scale and the whole weight above it', () => {

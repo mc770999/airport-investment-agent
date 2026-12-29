@@ -5,28 +5,28 @@ import { airportCodeSchema } from './long-flight-schema';
 import { weight } from './weights-schema';
 
 const { input } = messages.tools.compareCongestion;
+const { input: weightsInput } = messages.tools.setCongestionWeights;
 
 export const congestionMeasureSchema = z.enum(['lateFlights', 'waiting', 'airTrafficDelay', 'takeoffsPerRunway']);
 
-export const congestionWeightsSchema = z.strictObject({
-  lateFlights: weight.optional().describe(input.weight.lateFlights), waiting: weight.optional().describe(input.weight.waiting),
-  airTrafficDelay: weight.optional().describe(input.weight.airTrafficDelay), takeoffsPerRunway: weight.optional().describe(input.weight.takeoffsPerRunway),
+export const congestionQuestionSchema = z.object({
+  firstAirport: airportCodeSchema.describe(input.firstAirport),
+  secondAirport: airportCodeSchema.describe(input.secondAirport),
+  measures: z.array(congestionMeasureSchema).min(1).optional().describe(input.measures),
 });
 
-const comparedIn = (measures: readonly z.infer<typeof congestionMeasureSchema>[] = congestionMeasureSchema.options) =>
-  congestionMeasureSchema.options.filter((measure) => measures.includes(measure));
+export const congestionWeightsSchema = z.object({ lateFlights: weight, waiting: weight, airTrafficDelay: weight, takeoffsPerRunway: weight });
 
-export const congestionQuestionSchema = z
-  .object({
-    firstAirport: airportCodeSchema.describe(input.firstAirport),
-    secondAirport: airportCodeSchema.describe(input.secondAirport),
-    measures: z.array(congestionMeasureSchema).min(1).optional().describe(input.measures),
-    weights: congestionWeightsSchema.optional().describe(input.weights),
-    weightsChosenByAi: z.boolean().optional().describe(input.weightsChosenByAi),
+export const rememberedCongestionWeightsSchema = z.object({ weights: congestionWeightsSchema, chosenByAi: z.boolean() });
+
+export const chosenCongestionWeightsSchema = z
+  .strictObject({
+    lateFlights: weight.optional().describe(weightsInput.lateFlights), waiting: weight.optional().describe(weightsInput.waiting),
+    airTrafficDelay: weight.optional().describe(weightsInput.airTrafficDelay), takeoffsPerRunway: weight.optional().describe(weightsInput.takeoffsPerRunway),
+    weightsChosenByAi: z.boolean().optional().describe(weightsInput.weightsChosenByAi),
   })
-  .refine(({ measures, weights = {} }) => congestionMeasureSchema.options.every((measure) => weights[measure] === undefined || comparedIn(measures).includes(measure)), input.weightNotCompared)
-  .refine(({ measures, weights = {} }) => isPossibleTotal(comparedIn(measures), weights), input.weightsTotal)
-  .refine(({ measures, weights, weightsChosenByAi }) => !weightsChosenByAi || comparedIn(measures).every((measure) => weights?.[measure] !== undefined), input.aiNeedsWeights);
+  .refine((chosen) => isPossibleTotal(congestionMeasureSchema.options, chosen), weightsInput.weightsTotal)
+  .refine((chosen) => !chosen.weightsChosenByAi || congestionMeasureSchema.options.every((measure) => chosen[measure] !== undefined), weightsInput.aiNeedsWeights);
 
 export const measureValueSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('measured'), amount: z.number(), per: z.number(), value: z.number() }),
@@ -49,7 +49,7 @@ const airportScoreSchema = z.object({ score: z.number(), scoreWithOurWeights: z.
 
 export const congestionScoreSchema = z.object({
   first: airportScoreSchema.optional(), second: airportScoreSchema.optional(), more: congestionVerdictSchema, moreWithOurWeights: congestionVerdictSchema,
-  usesOurWeights: z.boolean(), chosenByAi: z.boolean(), closeBelowPoints: z.number(),
+  usesOurWeights: z.boolean(), chosenByAi: z.boolean(), zeroWeightsReplaced: z.boolean(), closeBelowPoints: z.number(),
 });
 
 export const congestionSchema = z.object({

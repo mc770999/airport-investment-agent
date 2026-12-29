@@ -90,14 +90,17 @@ them we have to choose scales and weights, and the score depends on that choice.
 measured numbers and how many of them each airport is worse on, and the score follows as an estimate.
 
 **Your weights.** You can give weights, for example "make waiting 40%". Weights you do not name share the rest in the
-same proportion as ours, and the total must be 100. When only some measures are compared, only they have a weight and
-they share the 100. A weight for a measure that is not compared is refused. The result then also shows the score with
+same proportion as ours, and the total must be 100. The app remembers them for the rest of the conversation, until you
+change them or ask for ours. They are separate from the weights of question 1. The result also shows the score with
 our weights.
 
+**Comparing only some measures.** The remembered weights of the compared measures are scaled up to 100 and keep their
+proportion. If all of them are 0, our weights are used for these measures and the result says so.
+
 **Weights chosen by the AI.** Only when you ask for it, for example "choose the weights for me". If you have not said
-what matters to you, it asks one short question first. It then chooses all the weights and explains the choice. The
-result labels them "chosen by AI". They are a suggestion that you can change, and another run may choose different
-ones.
+what matters to you, it asks one short question first. It then chooses all four weights and explains the choice. The
+app remembers that the AI chose them, so later results also say "chosen by AI". They are a suggestion that you can
+change, and another conversation may get different ones.
 
 **No score without all the numbers.** If an airport has no value for a compared measure, it gets no score, and the
 result says which number is missing. The real numbers are still shown, and no airport is said to lead on the score.
@@ -139,5 +142,6 @@ Segment. Runways: Federal Aviation Administration (FAA).
 | Runway length, "about the same", coverage limits, score weights and scales | `src/server/modules/airports/config.ts` |
 | The view | `src/server/db/migrations/0005_congestion.sql` |
 | The calculation | `src/server/modules/airports/utils.ts`, called by `service.ts` |
-| The tool the AI calls | `src/server/agent/tools/compare-congestion.ts` |
+| The tools the AI calls | `src/server/agent/tools/compare-congestion.ts`, `set-congestion-weights.ts` |
+| Where the weights are remembered | `src/server/agent/state.ts` |
 | The table the user sees | `src/server/agent/tools/congestion-table.ts` |

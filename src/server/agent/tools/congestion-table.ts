@@ -3,7 +3,7 @@ import { count, decimal, percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { Congestion, CongestionAirport, CongestionMeasure, CongestionVerdict, MeasureComparison, MeasureValue } from '@/common/types/congestion';
 import type { TableResult } from '@/common/types/tool-result';
-import { labelOf, listOf, monthOf } from './words';
+import { congestionWeightsText, labelOf, listOf, monthOf } from './words';
 
 const text = messages.tools.compareCongestion;
 
@@ -14,8 +14,7 @@ const valueText = (measure: MeasureComparison['measure'], value: MeasureValue) =
 
 const scaleText = (measure: CongestionMeasure, value: number) => fillText(text.values[measure], { value: count(value) });
 
-const weightsOf = (measures: MeasureComparison[], key: 'weight' | 'ourWeight') =>
-  listOf(measures.map((compared) => `${text.weightNames[compared.measure]} ${percent(compared[key])}`));
+const weightsOf = (measures: MeasureComparison[], key: 'weight' | 'ourWeight') => congestionWeightsText(measures.map((compared) => [compared.measure, compared[key]]));
 
 const scaleValues = ({ measure, weight, scale }: MeasureComparison) =>
   ({ name: text.weightNames[measure], weight: percent(weight), noPoints: scaleText(measure, scale.from), allPoints: scaleText(measure, scale.to) });
@@ -115,6 +114,7 @@ function scoreSummary(result: Congestion) {
     return fillText(text.score.higher, { scores: withCodes('score'), airport: sides[score.more === 'first' ? 0 : 1].code });
   };
   return [
+    ...(score.zeroWeightsReplaced ? [text.score.zeroWeights] : []),
     ...(weightsUsed ? [fillText(weightsUsed, { weights: weightsOf(measures, 'weight') })] : []),
     ...(score.usesOurWeights || scored.length === 0 ? [] : [fillText(text.score.withOurs, { scores: withCodes('scoreWithOurWeights') })]),
     ...sides.filter(({ found }) => !found).map(noScoreText),

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { rememberedCongestionWeightsSchema } from './congestion-schema';
 import { longFlightRulesSchema } from './long-flight-schema';
 import { weightsSchema } from './weights-schema';
 
@@ -23,5 +24,10 @@ export const weightsResultSchema = z.object({
 export const longFlightRulesResultSchema = z.object({
   kind: z.literal('longFlightRules'),
   rules: longFlightRulesSchema,
+  text: z.string(),
+});
+
+export const congestionWeightsResultSchema = rememberedCongestionWeightsSchema.extend({
+  kind: z.literal('congestionWeights'),
   text: z.string(),
 });

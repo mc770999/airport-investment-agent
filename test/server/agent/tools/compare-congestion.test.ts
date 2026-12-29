@@ -31,8 +31,8 @@ async function answer(input: object) {
   return shown.output;
 }
 
-async function tableFor(firstAirport: string, secondAirport: string, measures?: string[], extra: object = {}) {
-  const output = await answer({ firstAirport, secondAirport, measures, ...extra });
+async function tableFor(firstAirport: string, secondAirport: string, measures?: string[]) {
+  const output = await answer({ firstAirport, secondAirport, measures });
   if (!output.ok) throw new Error(output.code);
   return output.data;
 }
@@ -99,19 +99,6 @@ test('airports about the same, or without any measure to compare, say so', async
   expect((await tableFor('LAX', 'SNA', ['waiting'])).summary).toContain(`${LAX} and ${SNA} are about the same on the only compared measure, waiting for takeoff.`);
   expect((await tableFor('LAX', 'SNA', ['lateFlights', 'waiting'])).summary).toContain(`${LAX} and ${SNA} are about the same on all 2 compared measures.`);
   expect((await tableFor('HVN', 'PQI')).summary).toContain(`${HVN} and Presque Isle, ME (PQI) cannot be compared on these measures.`);
-});
-
-test('weights the AI chose are labelled, with the score of our weights next to them', async () => {
-  const weights = { lateFlights: 20, waiting: 40, airTrafficDelay: 30, takeoffsPerRunway: 10 };
-  const table = await tableFor('LAX', 'SNA', undefined, { weights, weightsChosenByAi: true });
-  expect(table.summary).toContain('Months: September 2025 to August 2026. Weights chosen by AI: late flights 20%, waiting for takeoff 40%, air traffic delay 30%, and takeoffs per runway 10%. With our weights: LAX 41 and SNA 37. Total score, an estimate: LAX 36 and SNA 34 out of 100, about equal.');
-  expect(table.rows.slice(4).map(({ name, cells }) => [name, ...cells])).toEqual([['Total score (estimate)', '36', '34', 'About equal'], ['Score with our weights (estimate)', '41', '37', 'About equal']]);
-  expect(table.notes[2].items).toContain('The AI chose these weights. They are a suggestion and you can change them. Another run may choose different ones.');
-});
-
-test('the user weights are labelled as theirs, and the higher score is named', async () => {
-  const { summary } = await tableFor('LAX', 'SNA', undefined, { weights: { lateFlights: 0, waiting: 0, airTrafficDelay: 0, takeoffsPerRunway: 100 } });
-  expect(summary).toContain('Your weights: late flights 0%, waiting for takeoff 0%, air traffic delay 0%, and takeoffs per runway 100%. With our weights: LAX 41 and SNA 37. Total score, an estimate: LAX 67 and SNA 51 out of 100, higher at LAX.');
 });
 
 test('a known failure reaches the AI with its code', async () => {
