@@ -48,10 +48,26 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
+const earlier = (data: object) =>
+  ({ id: 'old', role: 'assistant', parts: [{ type: 'tool-rankCandidates', toolCallId: 'x', state: 'output-available', input: { region: 'New England' }, output: { ok: true, data } }] }) as AirportMessage;
+
 test('the server fills in the figures of the result, as numbers', async () => {
   const [file] = await run([[ranking], [exporting('csv')]]);
   expect(file).toMatchObject({ ok: true, data: { name: 'ranking.csv', details: expect.stringContaining(messages.tools.files.calculated) } });
-  expect(savedText()[0]).toContain('"Boston, MA (BOS)",19800000,"+3.2%","80%","+10%",110,180000,75\r\n');
+  const [header, ...lines] = savedText()[0].split('\r\n');
+  const { rows } = candidatesTable(await rankCandidates({ region: 'New England' }));
+  expect(header.endsWith(`,"${messages.tools.files.whyColumn}"`)).toBe(true);
+  expect(lines).toContain(`"Boston, MA (BOS)",19800000,"+3.2%","80%","+10%",110,180000,75,"${rows.find(({ name }) => name === 'Boston, MA (BOS)')!.reasons.join(' ').replaceAll('"', '""')}"`);
+  expect(savedText()[0]).not.toContain(messages.tools.files.summary);
+});
+
+test('a CSV has no Why column without reasons, and a reason cannot be a formula', async () => {
+  const table = candidatesTable(await rankCandidates({ region: 'New England' }));
+  await run([[exporting('csv')]], [earlier({ ...table, rows: table.rows.map((row) => ({ ...row, reasons: [] })) })]);
+  expect(savedText()[0]).not.toContain(`"${messages.tools.files.whyColumn}"`);
+  files.clear();
+  await run([[exporting('csv')]], [earlier({ ...table, rows: table.rows.map((row) => ({ ...row, reasons: ['=1+1', 'Second.'] })) })]);
+  expect(savedText()[0]).toContain(`,75,"'=1+1 Second."\r\n`);
 });
 
 test('all four types can be made, and a report has the reasons and the sources', async () => {
@@ -65,7 +81,7 @@ test('all four types can be made, and a report has the reasons and the sources',
 
 test('a result of an earlier answer can be chosen, also when there is a newer one', async () => {
   const table = { ...candidatesTable(await rankCandidates({ region: 'New England' })), title: 'The older result' };
-  const old = { id: 'old', role: 'assistant', parts: [{ type: 'tool-rankCandidates', toolCallId: 'x', state: 'output-available', input: { region: 'New England' }, output: { ok: true, data: table } }] } as AirportMessage;
+  const old = earlier(table);
   await run([[exporting('md')]], [old]);
   await run([[ranking], [exporting('md', 1)], [exporting('md')]], [old]);
   expect(savedText().map((report) => report.startsWith('# The older result'))).toEqual([true, true, false]);

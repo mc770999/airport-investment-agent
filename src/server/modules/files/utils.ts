@@ -32,6 +32,12 @@ export function resultTable(table: TableResult) {
   return { columns, rows: rows.map((row) => row.map(cellValue)) };
 }
 
+export function csvTable(table: TableResult) {
+  const { columns, rows } = resultTable(table);
+  if (table.rows.every(({ reasons }) => reasons.length === 0)) return { columns, rows };
+  return { columns: [...columns, messages.tools.files.whyColumn], rows: rows.map((row, i) => [...row, table.rows[i].reasons.join(' ')]) };
+}
+
 const explanationsOf = ({ rows, notes }: TableResult) =>
   [...rows.filter(({ reasons }) => reasons.length > 0).map(({ name, reasons }) => ({ title: fillText(messages.tools.files.why, { name }), items: reasons })), ...notes];
 

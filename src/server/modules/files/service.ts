@@ -11,7 +11,7 @@ import { storageConnected } from '@/server/infra/storage';
 import { FILE_TYPES } from './constants';
 import * as repository from './repository';
 import type { CreateReportFileInput, CreateTableFileInput, ExportResultInput } from './types';
-import { fileName, folderPath, notesTable, resultReport, resultTable, shownName, sizeText } from './utils';
+import { csvTable, fileName, folderPath, notesTable, resultReport, resultTable, shownName, sizeText } from './utils';
 
 const text = messages.tools.files;
 
@@ -34,7 +34,7 @@ async function saveFile({ folder, number, file: { name, type }, content, origin 
 function resultDocument({ name, type }: ResultFile, table: TableResult) {
   switch (type) {
     case 'xlsx': return excelDocument([{ name: text.resultSheet, ...resultTable(table) }, { name: text.notesSheet, ...notesTable(table) }]);
-    case 'csv': return csvDocument(resultTable(table));
+    case 'csv': return csvDocument(csvTable(table));
     case 'pdf': return pdfDocument(name, resultReport(table), { wide: true });
     case 'md': return Buffer.from(resultReport(table));
   }

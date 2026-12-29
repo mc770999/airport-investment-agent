@@ -159,10 +159,11 @@
       "notesSheet": "Notes",
       "aiSheet": "Written by AI",
       "summary": "Summary",
-      "why": "Why {name}"
+      "why": "Why {name}",
+      "whyColumn": "Why"
     },
     "exportResult": {
-      "description": "Creates one file from a result table that a tool already returned in this conversation. The app fills in all figures, reasons and notes. Use it for every file with airport figures.",
+      "description": "Creates one file from a result table that a tool already returned in this conversation. The app fills in all figures, reasons and notes. A CSV has only the table and the reasons of each row. Use it for every file with airport figures.",
       "input": {
         "name": "A short file name in English, without the file type",
         "type": "xlsx is an Excel file, and pdf a finished report. Use csv or md only when the user asks for it",
