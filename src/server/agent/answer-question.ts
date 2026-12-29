@@ -3,13 +3,13 @@ import { consumeStream, createAgentUIStream, createUIMessageStream, createUIMess
 import { after } from 'next/server';
 import { AI_PROVIDERS } from '@/common/data/ai-providers';
 import { failureOf, readFailure } from '@/common/errors/action-result';
-import { AnswerFailedError, ApiKeyLimitError, ApiKeyNeededError } from '@/common/errors/errors';
+import { AnswerFailedError, ApiKeyLimitError, ApiKeyNeededError, ModelBusyError } from '@/common/errors/errors';
 import type { AskedQuestion } from '@/common/types/question';
 import type { MessageFolder } from '@/common/types/file';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { chooseKeyAndModel } from '../infra/ai/ai-setup';
 import { readApiKeys } from '../infra/ai/api-key-cookie';
-import { isKeyRefused, isLimitReached } from '../infra/ai/api-key-errors';
+import { isKeyRefused, isLimitReached, isModelBusy } from '../infra/ai/api-key-errors';
 import { createModel } from '../infra/ai/models';
 import { ensureVisitorId } from '../infra/visitor-cookie';
 import { prepareQuestion, saveAnswer } from '../modules/conversations/public';
@@ -20,6 +20,7 @@ import { stateFrom } from './state';
 function toAppError(cause: unknown) {
   if (isKeyRefused(cause)) return new ApiKeyNeededError({ cause });
   if (isLimitReached(cause)) return new ApiKeyLimitError({ cause });
+  if (isModelBusy(cause)) return new ModelBusyError({ cause });
   return new AnswerFailedError({ cause });
 }
 

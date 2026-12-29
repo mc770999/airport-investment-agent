@@ -146,6 +146,7 @@
     "INVALID_RESULT": "The app got a result it cannot show. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
     "ANSWER_FAILED": "The answer could not be completed. Try again.",
+    "MODEL_BUSY": "This AI model is busy right now. Try again, or choose another model.",
     "FILES_NOT_CONNECTED": "This site cannot save files yet.",
     "FILE_NOT_SAVED": "The file could not be saved. Try again.",
     "FILE_NOT_FOUND": "This file is not available. It may have been deleted.",

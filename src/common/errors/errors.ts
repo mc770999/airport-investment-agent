@@ -54,6 +54,12 @@ export class AnswerFailedError extends AppError {
   }
 }
 
+export class ModelBusyError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('MODEL_BUSY', options);
+  }
+}
+
 export class FilesNotConnectedError extends AppError {
   constructor(options?: ErrorOptions) {
     super('FILES_NOT_CONNECTED', options);

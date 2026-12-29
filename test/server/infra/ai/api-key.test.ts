@@ -4,10 +4,11 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { callError } from '../../../call-error';
 import { jar, setCookies } from '../../../cookies';
 import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY, OPENROUTER_KEY } from '../../../fake-keys';
+import { BUSY_MODEL_BODY, DAILY_LIMIT_BODY, openRouterError } from '../../../openrouter-errors';
 import { ensureVisitorId } from '@/server/infra/visitor-cookie';
 import { getAiSetup, removeApiKey, saveApiKey } from '@/server/infra/ai/api-key-actions';
 import { aiSettings } from '@/server/infra/ai/config';
-import { isKeyRefused, isLimitReached } from '@/server/infra/ai/api-key-errors';
+import { isKeyRefused, isLimitReached, isModelBusy } from '@/server/infra/ai/api-key-errors';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown }));
 
@@ -135,4 +136,19 @@ test('refused keys and reached limits are recognised, also after retries', () =>
   expect(isKeyRefused(callError(400, 'API_KEY_INVALID'))).toBe(true);
   expect(isLimitReached(callError(400, 'Your credit balance is too low'))).toBe(true);
   expect(isKeyRefused(new Error('401'))).toBe(false);
+});
+
+test.each([
+  ['the shared pool of a free model', 429, BUSY_MODEL_BODY, true],
+  ['an upstream provider', 429, openRouterError({ error_type: 'rate_limit_exceeded', provider_code: 429 }), true],
+  ['an overloaded provider', 503, openRouterError({ error_type: 'provider_overloaded' }), true],
+  ['the free requests of the day', 429, DAILY_LIMIT_BODY, false],
+  ['the limit of a new account', 429, openRouterError({ limit_source: 'openrouter_new_account' }), false],
+  ['the own provider key of the user', 429, openRouterError({ is_byok: true, provider_code: 429 }), false],
+  ['a body that is not JSON', 429, 'internal detail', false],
+  ['a body of another provider', 429, '{"error":{"message":"Rate limit reached","type":"requests"}}', false],
+  ['no credit', 402, openRouterError({ limit_source: 'openrouter_credits' }), false],
+])('a busy model is told apart from a limit of the key: %s', (_, status, body, busy) => {
+  expect(isModelBusy(callError(status, body))).toBe(busy);
+  expect(isLimitReached(callError(status, body))).toBe(!busy && status !== 503);
 });
