@@ -1,8 +1,8 @@
 'use server';
 import { runAction } from '@/server/infra/run-action';
-import { compareCongestionSchema, longFlightSettingsActionSchema, longFlightShareSchema, rankCandidatesSchema, regionsSchema, scoringRulesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setWeightsSchema } from './schemas';
+import { compareCongestionSchema, longFlightSettingsActionSchema, longFlightShareSchema, rankCandidatesSchema, regionsSchema, scoringRulesSchema, setCongestionWeightsSchema, setLongFlightRulesSchema, setVeryFullLimitSchema, setWeightsSchema, unmetDemandActionSchema, veryFullSettingsActionSchema } from './schemas';
 import * as service from './service';
-import { chooseCongestionWeights, chooseWeights, longFlightSettings, scoringRules } from './utils';
+import { chooseCongestionWeights, chooseWeights, longFlightSettings, scoringRules, veryFullSettings } from './utils';
 
 export const getScoringRules = runAction('getScoringRules', scoringRulesSchema, async () => scoringRules());
 
@@ -21,3 +21,9 @@ export const longFlightShare = runAction('longFlightShare', longFlightShareSchem
 export const setCongestionWeights = runAction('setCongestionWeights', setCongestionWeightsSchema, async (chosen) => chooseCongestionWeights(chosen));
 
 export const compareCongestion = runAction('compareCongestion', compareCongestionSchema, service.compareCongestion);
+
+export const getVeryFullSettings = runAction('getVeryFullSettings', veryFullSettingsActionSchema, async () => veryFullSettings());
+
+export const setVeryFullLimit = runAction('setVeryFullLimit', setVeryFullLimitSchema, async (input) => service.chooseVeryFullLimit(input));
+
+export const unmetDemand = runAction('unmetDemand', unmetDemandActionSchema, service.unmetDemand);

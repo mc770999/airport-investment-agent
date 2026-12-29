@@ -1,4 +1,4 @@
-import { flightRoutes, q1Expansion, q2Congestion, q3LongFlights } from '../src/server/modules/airports/tables.ts';
+import { flightRoutes, q1Expansion, q2Congestion, q3LongFlights, q4RouteMonths } from '../src/server/modules/airports/tables.ts';
 import { fetchAirportMonths } from './lib/airport-api.ts';
 import { compareTraffic } from './lib/compare-traffic.ts';
 import { loadSettings } from './lib/config.ts';
@@ -28,6 +28,7 @@ await db.transaction(async (save) => {
   await save.refreshMaterializedView(q1Expansion);
   await save.refreshMaterializedView(q2Congestion);
   await save.refreshMaterializedView(q3LongFlights);
+  await save.refreshMaterializedView(q4RouteMonths);
 });
 await db.$client.end();
 console.log(`${kept.length} rows saved for ${airports.size} airports`);

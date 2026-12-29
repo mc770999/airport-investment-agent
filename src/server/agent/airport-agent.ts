@@ -1,6 +1,6 @@
 import { isStepCount, type LanguageModel, type StepResult, ToolLoopAgent } from 'ai';
 import { AnswerFailedError } from '@/common/errors/errors';
-import { getLongFlightSettings, getRegions, getScoringRules } from '@/server/modules/airports/action';
+import { getLongFlightSettings, getRegions, getScoringRules, getVeryFullSettings } from '@/server/modules/airports/action';
 import { agentSettings } from './config';
 import { agentInstructions } from './instructions';
 import { type AgentState, stateChangeIn, TOOLS_USING_STATE, toolsContextFrom } from './state';
@@ -12,7 +12,7 @@ type Step = StepResult<AirportTools, AgentState>;
 const waitsForChoice = ({ steps }: { steps: Step[] }) => steps[steps.length - 1].toolResults.some(({ toolName }) => toolName === 'offerChoices');
 
 const stateChangesIn = (results: Step['toolResults']): AgentState =>
-  Object.assign({}, ...results.map((result) => (!result.dynamic && (result.toolName === 'setWeights' || result.toolName === 'setLongFlightRules' || result.toolName === 'setCongestionWeights') ? stateChangeIn(result.output) : {})));
+  Object.assign({}, ...results.map((result) => (!result.dynamic && (result.toolName === 'setWeights' || result.toolName === 'setLongFlightRules' || result.toolName === 'setCongestionWeights' || result.toolName === 'setVeryFullLimit') ? stateChangeIn(result.output) : {})));
 
 const called = ({ toolResults }: Step, name: string) => toolResults.some(({ toolName }) => toolName === name);
 const changedBy = ({ toolResults }: Step, setter: string) => Object.keys(stateChangesIn(toolResults.filter(({ toolName }) => toolName === setter))).length > 0;
@@ -35,11 +35,11 @@ function toolChoiceFor(stepNumber: number, runAgain?: (typeof TOOLS_USING_STATE)
 }
 
 export async function createAirportAgent(model: LanguageModel, state: AgentState) {
-  const [ourRules, regions, longFlights] = await Promise.all([getScoringRules(), getRegions(), getLongFlightSettings()]);
-  if (!ourRules.ok || !regions.ok || !longFlights.ok) throw new AnswerFailedError();
+  const [ourRules, regions, longFlights, veryFull] = await Promise.all([getScoringRules(), getRegions(), getLongFlightSettings(), getVeryFullSettings()]);
+  if (!ourRules.ok || !regions.ok || !longFlights.ok || !veryFull.ok) throw new AnswerFailedError();
 
   return new ToolLoopAgent({
-    model, instructions: agentInstructions(ourRules.data, longFlights.data), tools: airportTools(regions.data), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
+    model, instructions: agentInstructions(ourRules.data, longFlights.data, veryFull.data), tools: airportTools(regions.data), stopWhen: [isStepCount(agentSettings.answer.maxSteps), waitsForChoice],
     runtimeContext: state, toolsContext: toolsContextFrom(state), prepareStep,
     providerOptions: { openai: { store: false, parallelToolCalls: false }, anthropic: { disableParallelToolUse: true } },
   });

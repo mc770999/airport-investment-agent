@@ -107,3 +107,15 @@ export class SameAirportError extends AppError {
     super('SAME_AIRPORT', options);
   }
 }
+
+export class VeryFullLimitNotAllowedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('VERY_FULL_LIMIT_NOT_ALLOWED', options);
+  }
+}
+
+export class UnmetDemandNotEstimatedError extends AppError {
+  constructor(options?: ErrorOptions) {
+    super('UNMET_DEMAND_NOT_ESTIMATED', options);
+  }
+}

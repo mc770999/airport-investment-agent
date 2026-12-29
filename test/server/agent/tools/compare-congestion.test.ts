@@ -4,7 +4,7 @@ import messages from '@/common/messages/en.json';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { agentInstructions } from '@/server/agent/instructions';
 import { stateFrom } from '@/server/agent/state';
-import { longFlightSettings, scoringRules } from '@/server/modules/airports/utils';
+import { longFlightSettings, scoringRules, veryFullSettings } from '@/server/modules/airports/utils';
 import { loadSettings } from '../../../../scripts/lib/config';
 
 vi.mock('@/server/db', async () => {
@@ -106,7 +106,7 @@ test('a known failure reaches the AI with its code', async () => {
 });
 
 test('the texts and instructions never say taxi, and name the quiet time the loader uses', () => {
-  const shown = JSON.stringify([messages.tools.compareCongestion, messages.errors]) + agentInstructions(scoringRules(), longFlightSettings());
+  const shown = JSON.stringify([messages.tools.compareCongestion, messages.errors]) + agentInstructions(scoringRules(), longFlightSettings(), veryFullSettings());
   expect(shown.toLowerCase()).not.toContain('taxi');
   expect(messages.tools.compareCongestion.assumptions.quietTime).toContain(`fastest ${loadSettings.delays.quietGateToTakeoffPercentile}%`);
 });

@@ -9,7 +9,9 @@ works: [docs/question-1.md](docs/question-1.md). It also answers question 2, "Co
 congestion levels", for any two US airports with a known gate count, with real numbers first and then an estimated score
 with weights you can change and that the chat remembers: [docs/question-2.md](docs/question-2.md),
 and question 3, "What percentage of flights out of Anchorage are long haul?", for any one of them:
-[docs/question-3.md](docs/question-3.md). Unmet demand is not connected yet.
+[docs/question-3.md](docs/question-3.md). And question 4,
+"What is the unmet flight demand in SFO airport and why?", as an estimated range with clues why:
+[docs/question-4.md](docs/question-4.md).
 
 Built with Next.js, TypeScript, the Vercel AI SDK, Postgres and Drizzle.
 
@@ -50,7 +52,7 @@ npm run load:gates
 npm run load:traffic
 ```
 
-`npm run load:routes` loads the traffic of each route. Question 3 needs it. See
+`npm run load:routes` loads the traffic of each route. Questions 3 and 4 need it. See
 [Flight routes](docs/flight-routes.md).
 
 `load:delays` and `load:runways` load the delays and runways. Question 2 needs them. Run
