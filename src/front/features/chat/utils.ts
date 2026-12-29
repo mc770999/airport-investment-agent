@@ -1,4 +1,5 @@
 import { type ChatStatus, isStaticToolUIPart } from 'ai';
+import type { KeyboardEvent } from 'react';
 import { siteSettings } from '@/common/data/config';
 import { fillText } from '@/common/lib/fill-text';
 import messages from '@/common/messages/en.json';
@@ -29,4 +30,10 @@ export function waitsForAnswer(messages: AirportMessage[], status: ChatStatus) {
   if (status !== 'streaming') return status === 'submitted';
   const last = messages[messages.length - 1];
   return last.role === 'user' || !hasShownPart(last);
+}
+
+export function sendOnEnter(e: KeyboardEvent<HTMLTextAreaElement>) {
+  if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
+  e.preventDefault();
+  e.currentTarget.form?.requestSubmit();
 }

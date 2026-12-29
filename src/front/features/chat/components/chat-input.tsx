@@ -1,6 +1,6 @@
 'use client';
 import { PlaneIcon, SquareIcon } from 'lucide-react';
-import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react';
+import { type FormEvent, useRef, useState } from 'react';
 import { containsApiKey } from '@/common/data/ai-providers';
 import { questionSettings } from '@/common/data/config';
 import messages from '@/common/messages/en.json';
@@ -8,6 +8,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } fro
 import { cn } from '@/front/lib/utils';
 import { useConversations } from '../hooks/use-conversations';
 import { useVoiceQuestion } from '../hooks/use-voice-question';
+import { sendOnEnter } from '../utils';
 import { ModelPicker } from './model-picker';
 import { VoiceButton } from './voice-button';
 import { VoicePanel } from './voice-panel';
@@ -36,12 +37,6 @@ export function ChatInput({ example, exampleLeaving = false }: { example?: strin
     }
     ask(asked);
     setQuestion('');
-  };
-
-  const sendOnEnter = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return;
-    e.preventDefault();
-    e.currentTarget.form?.requestSubmit();
   };
 
   return (
