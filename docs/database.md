@@ -186,4 +186,4 @@ flowchart LR
     class traffic unused
 ```
 
-A saved sum is a materialized view: the adding up is done when the data is loaded, so answers are fast. The traffic API is loaded every Monday. When the routes are loaded, they are compared with this API: the differences are shown, and nothing is saved if an airport month is in only one of the two. All sources that the answers use are loaded by hand. All four questions use only airports that have a gate count.
+A saved sum is a materialized view: the adding up is done when the data is loaded, so answers are fast. The traffic API is loaded every Monday. When the routes are loaded, they are compared with this API. Nothing is saved if an airport month is in only one of the two, if an older month differs at all, or if the newest month differs by more than 1%. `airport_annual_traffic` and `route_monthly_passengers` leave out cargo planes. All sources that the answers use are loaded by hand. All four questions use only airports that have a gate count.
