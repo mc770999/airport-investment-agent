@@ -1,6 +1,7 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
 import messages from '@/common/messages/en.json';
+import { FOLDER } from '../../../message-folder';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { agentInstructions } from '@/server/agent/instructions';
 import { stateFrom } from '@/server/agent/state';
@@ -24,7 +25,7 @@ async function answer(input: object) {
       ]),
     }),
   });
-  const result = await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Compare LA and Santa Ana airport congestion levels' });
+  const result = await (await createAirportAgent(model, stateFrom([]), FOLDER)).stream({ prompt: 'Compare LA and Santa Ana airport congestion levels' });
   await result.consumeStream();
   const [shown] = (await result.steps).flatMap(({ toolResults }) => toolResults);
   if (shown.toolName !== 'compareCongestion' || shown.dynamic) throw new Error('The tool did not run');
