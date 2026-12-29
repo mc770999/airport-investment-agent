@@ -813,48 +813,62 @@
       "allPoints": "All points from",
       "why": "Why it counts"
     },
-    "sourcesTitle": "Sources",
+    "sourcesTitle": "Data sources and updates",
+    "sourcesNote": "The app answers from its own database. It does not call these sources during a chat.",
+    "loadedAgain": "Loaded again: by hand, not on a schedule.",
+    "sourceGroups": {
+      "main": {
+        "title": "Main sources",
+        "note": "New data comes out every month, and we load it by hand."
+      },
+      "collected": {
+        "title": "Data we collected for the app",
+        "note": "It rarely changes, so we load it by hand."
+      }
+    },
     "sourceMonths": "Months used: {from} to {until}.",
     "sources": {
       "expansion": {
-        "name": "BTS T-100 Segment, four years",
-        "use": "Passengers and seats for each airport and month. Used for terminal expansion. We load this file by hand and check it against the BTS T-100 by airport traffic API."
+        "title": "Passengers by airport",
+        "official": "BTS T-100 Segment, four years",
+        "sentence": "How many passengers left each airport and how many seats there were, added up from the flights by route, so we can see which airports are growing and filling up. When we load this file, we check it against the BTS T-100 by airport traffic API."
       },
       "routes": {
-        "name": "BTS T-100 Segment",
-        "use": "Flights, passengers, seats, distance and type of plane for each route and month. Used for long flights and unmet demand, and for the takeoffs in congestion."
+        "title": "Flights by route",
+        "official": "BTS T-100 Segment",
+        "sentence": "How many flights, passengers and seats each route has and how far it goes, so we can see long flights, full planes and busy runways."
       },
       "delays": {
-        "name": "BTS On-Time Performance",
-        "use": "Each flight inside the US by the larger US airlines: late departures, time to takeoff and causes of delay. Used for congestion and unmet demand."
-      },
-      "airports": {
-        "name": "BTS airport list (Master Coordinate)",
-        "use": "Airport names, cities, states, locations and closed airports. Used by all four questions."
+        "title": "Flight delays",
+        "official": "BTS On-Time Performance",
+        "sentence": "How late flights inside the US leave and how long they wait for takeoff, so we can see how congested an airport is."
       },
       "runways": {
-        "name": "FAA runways",
-        "use": "The length of each runway. Used for congestion."
-      },
-      "runwayAirports": {
-        "name": "FAA airports",
-        "use": "Matches each of our airports to its FAA runways. Used for congestion."
-      },
-      "gates": {
-        "name": "OpenStreetMap",
-        "use": "Gates at each airport, mapped by volunteers. Used for terminal expansion. Only airports with a known gate count are covered in all four questions, and US territories are not. © OpenStreetMap contributors."
-      },
-      "regions": {
-        "name": "US Census Bureau divisions",
-        "use": "Groups the states into the nine regions that terminal expansion ranks."
-      },
-      "worcester": {
-        "name": "Wikipedia: Worcester Regional Airport",
-        "use": "The gate count of Worcester, which we checked by hand."
+        "title": "Runways",
+        "official": "FAA",
+        "sentence": "How long the runways at {faaAirports} are, so we can see how busy each long runway is{closure}.",
+        "links": {
+          "faaAirports": "our airports"
+        }
       },
       "closure": {
-        "name": "News report ({site})",
-        "use": "News on the runway closure ({closure}), a clue in unmet demand."
+        "text": ", with news of a closed runway at {airport} ({news}) as a clue to why people got no seat"
+      },
+      "gates": {
+        "title": "Gates",
+        "official": "© OpenStreetMap contributors",
+        "sentence": "How many gates each airport has, counted by volunteers ({worcester} checked by hand), so we can see how busy the gates are and which airports we cover.",
+        "links": {
+          "worcester": "Worcester"
+        }
+      },
+      "airports": {
+        "title": "Airports and regions",
+        "official": "BTS airport list",
+        "sentence": "Where each airport is and whether it is open, grouped into {census}, so we can rank a region and find nearby airports.",
+        "links": {
+          "census": "nine US Census regions"
+        }
       }
     }
   }
