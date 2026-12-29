@@ -1,6 +1,5 @@
 import type { AirportMessage } from '@/common/types/airport-message';
 import { Message, MessageContent, MessageFooter } from '@/front/components/ui/message';
-import { SHOWN_ON_HOVER } from '../constants';
 import { hasShownPart, partsInShownOrder } from '../utils';
 import { AgentMessagePart } from './agent-message-part';
 import { MessageActions } from './message-actions';
@@ -11,11 +10,11 @@ export function AgentMessage({ message, isLast }: { message: AirportMessage; isL
 
   return (
     <Message align="start">
-      <MessageContent>
+      <MessageContent className="max-w-[92%]">
         {partsInShownOrder(message).map(({ part, key }) => <AgentMessagePart key={key} part={part} isLast={isLast} />)}
-        <MessageFooter className="h-6 gap-0.5">
+        <MessageFooter className="-ms-2 h-8 gap-0.5 px-0">
           <MessageActions message={message} />
-          <MessageTime message={message} className={SHOWN_ON_HOVER} />
+          <MessageTime message={message} />
         </MessageFooter>
       </MessageContent>
     </Message>

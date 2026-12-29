@@ -33,11 +33,12 @@ cp .env.example .env.local
 | `SUPABASE_URL` | For files | Address of the Supabase project, `https://<project>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | For files | A secret key (`sb_secret_...`) of that project. Only the server uses it |
 
-The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI or Anthropic key.
+The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI, Anthropic or OpenRouter key.
+The OpenRouter models are free open models with daily limits, and their providers may keep or train on questions.
 
 A question can also be spoken: the recording becomes text in the question box, to check before sending.
 It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.
-The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this without saving the address.
+The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this for each user, without saving the address.
 
 The agent can create Excel, CSV, PDF and Markdown files. For this, create a **private** bucket named
 `agent-files` in Supabase Storage. Files are saved as `<conversation id>/<message id>/<file id>_<name>` and
@@ -52,17 +53,19 @@ alter role airport_app login password '<password>';
 alter role airport_loader login password '<another password>';
 ```
 
-Then load the airports, their gates and the traffic, in this order. On Vercel the new months are added every
-Monday at 06:00 UTC (`vercel.json`):
+Then load the airports, their gates and the routes, in this order:
 
 ```bash
 npm run load:airports
 npm run load:gates
-npm run load:traffic
+npm run load:routes
 ```
 
-`npm run load:routes` loads the traffic of each route. Questions 3 and 4 need it. See
-[Flight routes](docs/flight-routes.md).
+`load:routes` loads the traffic of each route from the BTS T-100 Segment file, and checks it against the BTS traffic
+API. Questions 1, 3 and 4 need it. It runs only by hand. See [Flight routes](docs/flight-routes.md).
+
+`npm run load:traffic` saves the figures of the traffic API in `airport_traffic`, and on Vercel a job adds the new
+months every Monday at 06:00 UTC (`vercel.json`). No answer reads that table now.
 
 `load:delays` and `load:runways` load the delays and runways. Question 2 needs them. Run
 `load:routes` before `load:delays`. See [Congestion data](docs/congestion-data.md).
@@ -100,6 +103,6 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Loading the traffic, and the boundary check |
 | `test` | All tests, in the same folders as the code they test |
-| `docs` | [Question 1](docs/question-1.md), [question 2](docs/question-2.md), [question 3](docs/question-3.md), and research notes from before the build |
+| `docs` | [Question 1](docs/question-1.md), [question 2](docs/question-2.md), [question 3](docs/question-3.md), [database diagrams](docs/database.md), and research notes from before the build |
 
 Photo credits: [src/front/photos/CREDITS.md](src/front/photos/CREDITS.md).

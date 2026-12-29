@@ -24,5 +24,5 @@ export const ANCHORAGE = `
   insert into airport_gates values (200, 30, 'test'), (201, 20, 'test');
   insert into flight_routes values ${ROUTES.map(routeRow('ANC'))};
   insert into flight_routes values ${routeRow('SEA')(['ANC', 1448, 10, 'passenger'])};
-  refresh materialized view q3_long_flights;
+  refresh materialized view route_annual_totals;
 `;

@@ -1,12 +1,12 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { expect, test } from 'vitest';
-import { q3LongFlights } from '@/server/modules/airports/tables';
+import { routeAnnualTotals } from '@/server/modules/airports/tables';
 import { createTestDatabase } from '../../database';
 import { ANCHORAGE } from '../../long-flight-routes';
 
 const db = await createTestDatabase(ANCHORAGE);
 const routeTo = (destination: string) =>
-  db.select().from(q3LongFlights).where(and(eq(q3LongFlights.airportCode, 'ANC'), eq(q3LongFlights.destinationCode, destination))).orderBy(q3LongFlights.flightType);
+  db.select().from(routeAnnualTotals).where(and(eq(routeAnnualTotals.airportCode, 'ANC'), eq(routeAnnualTotals.destinationCode, destination))).orderBy(routeAnnualTotals.flightType);
 
 test('each route has one row per flight type, with the longest of its distances', async () => {
   expect(await routeTo('SEA')).toEqual([
@@ -21,10 +21,10 @@ test('only the 12 newest months are in the view', async () => {
 });
 
 test('the app may read the view, and only the loader may refresh it', async () => {
-  await expect(db.execute(sql`refresh materialized view q3_long_flights`)).rejects.toThrow();
+  await expect(db.execute(sql`refresh materialized view route_annual_totals`)).rejects.toThrow();
   await db.execute(sql`reset role`);
   await db.execute(sql`set role airport_loader`);
   await db.execute(sql`insert into flight_routes values ('ANC', 'DEN', '2026-08-01', false, 2405, false, 7, 0, 700)`);
-  await db.execute(sql`refresh materialized view q3_long_flights`);
+  await db.execute(sql`refresh materialized view route_annual_totals`);
   expect(await routeTo('DEN')).toMatchObject([{ flightType: 'passenger', flights: 7 }]);
 });

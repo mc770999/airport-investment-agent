@@ -7,7 +7,7 @@ import messages from '@/common/messages/en.json';
 import { MethodIntro, MethodNav, MethodQuestion, MethodSection, MethodSources, ScoringTable, SOURCE_GROUPS } from '@/front/features/method/public';
 import { getDataPeriods, getLongFlightSettings, getMethodSettings, getScoringRules, getVeryFullSettings } from '@/server/modules/airports/action';
 
-const { title, questions, sourcesTitle, sourcesNote, sourceMonths, loadedAgain, loaded, sources, closureText } = messages.method;
+const { title, questions, sourcesTitle, sourcesNote, sourceMonths, loadedAgain, sources, closureText } = messages.method;
 const { typesInText } = messages.tools.longFlightShare;
 
 export const metadata: Metadata = { title };
@@ -37,7 +37,6 @@ export default async function HowItWorksPage() {
   const [rules, longFlight, veryFull, method, periods] = await Promise.all([getScoringRules(), getLongFlightSettings(), getVeryFullSettings(), getMethodSettings(), getDataPeriods()]);
 
   const closures = method.ok ? method.data.closures.map((closure) => ({ ...closure, text: fillText(closureText, { airport: closure.airport, from: dayOf(closure.from), until: dayOf(closure.until) }) })) : [];
-  const whenLoaded = { byHand: loaded.byHand, weekly: method.ok ? fillText(loaded.weekly, { months: method.data.trafficRereadMonths }) : undefined };
   const closureNews = closures.flatMap((closure) => withLinks(sources.closure.text, {
     airport: [closure.airport],
     news: closure.sources.flatMap((href, i) => [i ? ', ' : '', { text: new URL(href).hostname.replace('www.', ''), href }]),
@@ -47,12 +46,11 @@ export default async function HowItWorksPage() {
     sources: group.sources.map((source) => {
       const period = 'period' in source && periods.ok ? periods.data[source.period] : undefined;
       const months = period && fillText(sourceMonths, { from: monthOf(period.firstMonth), until: monthOf(period.newestMonth) });
-      const when = whenLoaded[source.loaded];
       const links = Object.fromEntries(Object.entries(source.links).map(([key, link]) => [key, [link]]));
       return {
         ...source,
         sentence: withLinks(source.sentence, { ...links, closure: closureNews }),
-        line: [months, when && fillText(loadedAgain, { when })].filter(Boolean).join(' '),
+        line: [months, loadedAgain].filter(Boolean).join(' '),
       };
     }),
   }));

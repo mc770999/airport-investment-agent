@@ -3,7 +3,7 @@ import { MockLanguageModelV4 } from 'ai/test';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { callError } from '../../../call-error';
 import { jar, setCookies } from '../../../cookies';
-import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../../fake-keys';
+import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY, OPENROUTER_KEY } from '../../../fake-keys';
 import { ensureVisitorId } from '@/server/infra/visitor-cookie';
 import { getAiSetup, removeApiKey, saveApiKey } from '@/server/infra/ai/api-key-actions';
 import { aiSettings } from '@/server/infra/ai/config';
@@ -31,6 +31,7 @@ const accepting = new MockLanguageModelV4({
 });
 
 beforeEach(() => {
+  vi.unstubAllGlobals();
   jar.clear();
   setCookies.length = 0;
   provider.model = accepting;
@@ -52,9 +53,9 @@ test('a removed key is cleared', async () => {
 });
 
 test.each([
-  ['the saved model', { 'api-key-google': FAKE_KEYS[0][1], 'api-key-anthropic': ANTHROPIC_KEY }, 'anthropic:claude-sonnet-5-6', ['anthropic', 'google', 'openai']],
-  ['the only saved key', { 'api-key-openai': OPENAI_KEY }, undefined, ['openai', 'google', 'anthropic']],
-  ['nothing saved yet', {}, undefined, ['google', 'openai', 'anthropic']],
+  ['the saved model', { 'api-key-google': FAKE_KEYS[0][1], 'api-key-anthropic': ANTHROPIC_KEY }, 'anthropic:claude-sonnet-5-6', ['anthropic', 'google', 'openai', 'openrouter']],
+  ['the only saved key', { 'api-key-openai': OPENAI_KEY }, undefined, ['openai', 'google', 'anthropic', 'openrouter']],
+  ['nothing saved yet', {}, undefined, ['google', 'openai', 'anthropic', 'openrouter']],
 ])('the provider of the user comes first, and the others are secondary: %s', async (_, saved, modelId, order) => {
   Object.entries(saved).forEach(([name, key]) => jar.set(name, key));
   if (modelId) jar.set(aiSettings.modelCookie.name, modelId);
@@ -78,6 +79,41 @@ test.each([
 ])('a key is not saved when the provider refuses the check (%#)', async (error, code) => {
   provider.model = failing(error);
   const result = await saveApiKey({ provider: 'openai', apiKey: OPENAI_KEY });
+  expect(result).toMatchObject({ ok: false, code });
+  expect(JSON.stringify(result)).not.toContain('internal detail');
+  expect(setCookies).toEqual([]);
+});
+
+const openRouterAnswers = (status: number) => {
+  const request = vi.fn(async (_url: string, _init: RequestInit) => new Response('internal detail', { status }));
+  vi.stubGlobal('fetch', request);
+  return request;
+};
+
+test('an OpenRouter key is checked without asking a model, and its free models can then be chosen', async () => {
+  const model = failing(new Error('called'));
+  provider.model = model;
+  const request = openRouterAnswers(200);
+  const result = await saveApiKey({ provider: 'openrouter', apiKey: OPENROUTER_KEY });
+  if (!result.ok) throw new Error(result.code);
+  expect(request).toHaveBeenCalledExactlyOnceWith('https://openrouter.ai/api/v1/key', expect.objectContaining({ headers: { Authorization: `Bearer ${OPENROUTER_KEY}` } }));
+  expect(model.doGenerateCalls).toEqual([]);
+  jar.set('api-key-openrouter', OPENROUTER_KEY);
+  const setup = await getAiSetup();
+  if (!setup.ok) throw new Error(setup.code);
+  expect(setup.data.modelId).toBe('openrouter:z-ai/glm-5.3:free');
+  expect(setup.data.modelGroups.map(({ models }) => models.map(({ cost }) => cost))).toEqual([['Free', 'Free', 'Free']]);
+  expect(setup.data.keys.map(({ note }) => Boolean(note))).toEqual([true, false, false, false]);
+});
+
+test.each([
+  [401, 'API_KEY_NOT_VALID'],
+  [403, 'API_KEY_NOT_VALID'],
+  [429, 'API_KEY_LIMIT'],
+  [500, 'API_KEY_NOT_CHECKED'],
+])('an OpenRouter key is not saved when the check answers %i', async (status, code) => {
+  openRouterAnswers(status);
+  const result = await saveApiKey({ provider: 'openrouter', apiKey: OPENROUTER_KEY });
   expect(result).toMatchObject({ ok: false, code });
   expect(JSON.stringify(result)).not.toContain('internal detail');
   expect(setCookies).toEqual([]);

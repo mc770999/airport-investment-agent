@@ -1,4 +1,5 @@
 export { AfterFirstQuestion, Chat } from './components/chat';
+export { ChatBackground } from './components/chat-background';
 export { ChatInput } from './components/chat-input';
 export { ChatMessages } from './components/chat-messages';
 export { ConversationNotice } from './components/conversation-notice';

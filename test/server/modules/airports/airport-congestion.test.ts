@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { expect, test } from 'vitest';
-import { q2Congestion } from '@/server/modules/airports/tables';
+import { airportCongestion } from '@/server/modules/airports/tables';
 import { createTestDatabase } from '../../../database';
 
 const db = await createTestDatabase(`
@@ -11,9 +11,9 @@ const db = await createTestDatabase(`
   select 'LAX', destination, month, 10, 2, 1, 200, 50, 9, 30
   from generate_series('2025-01-01'::date, '2026-10-01', interval '1 month') month, (values ('JFK'), ('SFO')) routes (destination);
   insert into runways values ('LAX', '06L/24R', 8926, 150, 'test'), ('LAX', '07L/25R', 12923, 150, 'test'), ('HVN', '02/20', 5600, 150, 'test');
-  refresh materialized view q2_congestion;
+  refresh materialized view airport_congestion;
 `);
-const rows = await db.select().from(q2Congestion).orderBy(q2Congestion.airportCode);
+const rows = await db.select().from(airportCongestion).orderBy(airportCongestion.airportCode);
 
 test('an airport gets the sums of the last 12 months that delays and routes both have', () => {
   expect(rows[1]).toEqual({
@@ -30,7 +30,7 @@ test('an airport without delay data has no delay numbers, not zeros', () => {
 });
 
 test('the app may read the view and the tables, but not change them', async () => {
-  await expect(db.execute(sql`refresh materialized view q2_congestion`)).rejects.toThrow();
+  await expect(db.execute(sql`refresh materialized view airport_congestion`)).rejects.toThrow();
   await expect(db.execute(sql`delete from flight_delays`)).rejects.toThrow();
   await expect(db.execute(sql`delete from runways`)).rejects.toThrow();
 });

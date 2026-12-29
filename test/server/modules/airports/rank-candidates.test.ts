@@ -1,21 +1,21 @@
 import { expect, test, vi } from 'vitest';
 import { chosenWeightsSchema } from '@/common/schemas/weights-schema';
-import { rankCandidates } from '@/server/modules/airports/service';
+import { rankExpansionCandidates } from '@/server/modules/airports/service';
 import { chooseWeights } from '@/server/modules/airports/utils';
 
 vi.mock('@/server/db', async () => {
-  const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
+  const { NEW_ENGLAND, fillRoutes, routeRow, trafficRows } = await import('../../../airport-traffic');
   const rows = [
     trafficRows('BOS', [18_000_000, 18_000_000, 18_000_000, 19_800_000], 0.8), trafficRows('HVN', [360_000, 480_000, 600_000, 720_000], 0.725),
-    trafficRows('AUG', [24_000, 18_000, 12_000, 6000], 0.4), "('PWM', '2026-08-01', 100, 120)", "('BOS', '2022-08-01', 99000000, 99000000)", "('XXX', '2026-08-01', 1, 1)",
+    trafficRows('AUG', [24_000, 18_000, 12_000, 6000], 0.4), routeRow('PWM', '2026-08-01', 100, 120), routeRow('BOS', '2022-08-01', 99000000, 99000000), routeRow('XXX', '2026-08-01', 1, 1),
   ];
-  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} insert into airport_traffic values ${rows.join(', ')}`) };
+  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} ${fillRoutes(rows)}`) };
 });
 
-const scoresOf = ({ candidates }: Awaited<ReturnType<typeof rankCandidates>>) => candidates.map(({ code, score }) => `${code} ${score}`);
+const scoresOf = ({ candidates }: Awaited<ReturnType<typeof rankExpansionCandidates>>) => candidates.map(({ code, score }) => `${code} ${score}`);
 
 test('the score adds the points of the four facts on fixed scales', async () => {
-  const { candidates, firstMonth, newestMonth, usesOurWeights, leaders } = await rankCandidates({ region: 'New England' });
+  const { candidates, firstMonth, newestMonth, usesOurWeights, leaders } = await rankExpansionCandidates({ region: 'New England' });
   const [first, second, last] = candidates;
   expect(candidates.map(({ code }) => code)).toEqual(['HVN', 'BOS', 'AUG']);
 
@@ -38,29 +38,29 @@ test('the score adds the points of the four facts on fixed scales', async () => 
 });
 
 test('an airport with missing months is named and not scored', async () => {
-  const { incomplete, candidates } = await rankCandidates({ region: 'New England' });
+  const { incomplete, candidates } = await rankExpansionCandidates({ region: 'New England' });
   expect(incomplete.map(({ code }) => code)).toContain('PWM');
   expect(candidates.map(({ code }) => code)).not.toContain('PWM');
 });
 
 test('the real passengers and seats come with the score', async () => {
-  const { candidates } = await rankCandidates({ region: 'New England' });
+  const { candidates } = await rankExpansionCandidates({ region: 'New England' });
   const boston = candidates.find(({ code }) => code === 'BOS');
   expect(boston?.traffic).toEqual({ firstYear: { passengers: 18_000_000, seats: 22_500_000 }, yearBefore: { passengers: 18_000_000, seats: 22_500_000 }, thisYear: { passengers: 19_800_000, seats: 24_750_000 } });
 });
 
 test('with 0% on passengers per gate, the other three facts share the 100 points', async () => {
-  expect(scoresOf(await rankCandidates({ region: 'New England', weights: chooseWeights({ passengersPerGate: 0 }) })).slice(0, 2)).toEqual(['HVN 83', 'BOS 65']);
+  expect(scoresOf(await rankExpansionCandidates({ region: 'New England', weights: chooseWeights({ passengersPerGate: 0 }) })).slice(0, 2)).toEqual(['HVN 83', 'BOS 65']);
 });
 
 test('a small gate count also gives the score with more gates', async () => {
-  const [first, second] = (await rankCandidates({ region: 'New England' })).candidates;
+  const [first, second] = (await rankExpansionCandidates({ region: 'New England' })).candidates;
   expect(first.scoreWithMoreGates).toBe(79);
   expect(second.scoreWithMoreGates).toBeUndefined();
 });
 
 test('the user can choose weights, and the others share the rest like ours', async () => {
-  const { weights, usesOurWeights, candidates, bestWithOurWeights } = await rankCandidates({ region: 'New England', weights: chooseWeights({ growth: 50 }) });
+  const { weights, usesOurWeights, candidates, bestWithOurWeights } = await rankExpansionCandidates({ region: 'New England', weights: chooseWeights({ growth: 50 }) });
   expect(weights.growth).toBe(50);
   expect(weights.passengersPerGate).toBeCloseTo((50 * 40) / 75);
   expect(weights.seatsFilled).toBeCloseTo((50 * 20) / 75);
@@ -69,9 +69,9 @@ test('the user can choose weights, and the others share the rest like ours', asy
   expect(candidates.find(({ code }) => code === 'BOS')).toMatchObject({ score: 61, scoreWithOurWeights: 75 });
   expect(bestWithOurWeights?.code).toBe('HVN');
 
-  expect(scoresOf(await rankCandidates({ region: 'New England', weights: chooseWeights({ growth: 100 }) }))).toEqual(['HVN 100', 'BOS 32', 'AUG 0']);
-  expect(scoresOf(await rankCandidates({ region: 'New England', weights: chooseWeights({ passengersPerGate: 40, growth: 25, seatsFilled: 20, lastYear: 15 }) }))).toEqual(scoresOf(await rankCandidates({ region: 'New England' })));
-  expect((await rankCandidates({ region: 'New England', weights: chooseWeights({}) })).usesOurWeights).toBe(true);
+  expect(scoresOf(await rankExpansionCandidates({ region: 'New England', weights: chooseWeights({ growth: 100 }) }))).toEqual(['HVN 100', 'BOS 32', 'AUG 0']);
+  expect(scoresOf(await rankExpansionCandidates({ region: 'New England', weights: chooseWeights({ passengersPerGate: 40, growth: 25, seatsFilled: 20, lastYear: 15 }) }))).toEqual(scoresOf(await rankExpansionCandidates({ region: 'New England' })));
+  expect((await rankExpansionCandidates({ region: 'New England', weights: chooseWeights({}) })).usesOurWeights).toBe(true);
 });
 
 test('rounding never gives a weight below 0', () => {

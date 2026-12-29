@@ -4,7 +4,6 @@ import { unmetDemandSchema } from './unmet-demand-schema';
 
 export const methodSettingsSchema = z.object({
   monthsInPeriod: z.number(),
-  trafficRereadMonths: z.number(),
   expansion: z.object({ comparedYears: z.number(), closeBelowPoints: z.number(), fewGates: z.number(), extraGates: z.number() }),
   congestion: z.object({
     rules: z.array(scoringRuleSchema), closeBelowPoints: z.number(), sameBelowPercent: z.number(), minRunwayFeet: z.number(),
@@ -17,4 +16,4 @@ export const methodSettingsSchema = z.object({
 
 const periodSchema = z.object({ firstMonth: z.string(), newestMonth: z.string() });
 
-export const dataPeriodsSchema = z.object({ traffic: periodSchema, routes: periodSchema, delays: periodSchema });
+export const dataPeriodsSchema = z.object({ expansion: periodSchema, routes: periodSchema, delays: periodSchema });

@@ -5,9 +5,9 @@ import { StatusText } from './status-text';
 export function ThinkingMessage() {
   return (
     <Message align="start">
-      <MessageContent>
+      <MessageContent className="max-w-[92%]">
         <StatusText text={messages.chat.thinking} />
-        <MessageFooter className="h-6" />
+        <MessageFooter className="h-8" />
       </MessageContent>
     </Message>
   );

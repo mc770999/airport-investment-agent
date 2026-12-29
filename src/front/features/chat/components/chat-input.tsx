@@ -9,6 +9,8 @@ import { cn } from '@/front/lib/utils';
 import { useConversations } from '../hooks/use-conversations';
 import { useVoiceQuestion } from '../hooks/use-voice-question';
 import { sendOnEnter } from '../utils';
+import { BottomFade } from './bottom-fade';
+import { AfterFirstQuestion } from './chat';
 import { ModelPicker } from './model-picker';
 import { VoiceButton } from './voice-button';
 import { VoicePanel } from './voice-panel';
@@ -41,6 +43,7 @@ export function ChatInput({ example, exampleLeaving = false }: { example?: strin
 
   return (
     <form onSubmit={submit} className="ask-bar">
+      <AfterFirstQuestion><BottomFade /></AfterFirstQuestion>
       <InputGroup className="slim-scroll grid max-h-40 scroll-py-4 grid-cols-[1fr_auto] overflow-x-hidden overflow-y-auto rounded-4xl border-transparent! bg-white ps-4 pe-1 shadow-[0_2px_24px_rgb(0_0_0/0.12)] ring-0! md:max-h-44">
         <InputGroupTextarea
           ref={input}

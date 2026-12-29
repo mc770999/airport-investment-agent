@@ -43,7 +43,7 @@ The sums behind it:
 | Air traffic delay | Air traffic delay minutes / arriving flights | Delay the airline put down to air traffic |
 | Takeoffs per runway | Airline takeoffs in 12 months / runways of at least 5,000 feet | How hard the runways are used. An estimate |
 
-1. The view `q2_congestion` has one row for each airport, with sums over the last 12 months that both the delay
+1. The view `airport_congestion` has one row for each airport, with sums over the last 12 months that both the delay
    data and the routes have. See [Congestion data](congestion-data.md).
 2. The service divides the sums and compares the two airports, one measure at a time.
 3. A difference below 10% of the larger number is **about the same**. Exactly 10% is a difference.

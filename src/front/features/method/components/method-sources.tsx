@@ -15,7 +15,7 @@ export function MethodSources({ groups }: { groups: Group[] }) {
           <p className="mt-2 mb-4 text-muted-foreground">{note}</p>
           <ul>
             {sources.map((source) => (
-              <li key={source.href} className="grid gap-x-8 gap-y-2 border-t py-4 md:grid-cols-3">
+              <li key={source.title} className="grid gap-x-8 gap-y-2 border-t py-4 md:grid-cols-3">
                 <div>
                   <h4 className="font-medium"><SourceLink text={source.title} href={source.href} /></h4>
                   <p className="text-sm text-muted-foreground">{source.official}</p>

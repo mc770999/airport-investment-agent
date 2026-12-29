@@ -7,9 +7,9 @@ import { createAirportAgent } from '@/server/agent/airport-agent';
 import { stateFrom } from '@/server/agent/state';
 
 vi.mock('@/server/db', async () => {
-  const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
+  const { NEW_ENGLAND, fillRoutes, trafficRows } = await import('../../../airport-traffic');
   const rows = [trafficRows('BOS', [18_000_000, 18_000_000, 18_000_000, 19_800_000], 0.8), trafficRows('HVN', [360_000, 480_000, 600_000, 720_000], 0.725)];
-  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} insert into airport_traffic values ${rows.join(', ')}`) };
+  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} ${fillRoutes(rows)}`) };
 });
 
 type Call = [toolName: 'setWeights' | 'rankCandidates', input: object];

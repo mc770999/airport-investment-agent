@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
 import HowItWorksPage from '@/app/how-it-works/page';
 import messages from '@/common/messages/en.json';
-import { fillText } from '@/common/lib/fill-text';
 import { SOURCE_GROUPS } from '@/front/features/method/public';
 import { getDataPeriods, getMethodSettings } from '@/server/modules/airports/action';
 import { airportSettings } from '@/server/modules/airports/config';
@@ -20,7 +19,7 @@ const staticLinks = SOURCE_GROUPS.flatMap(({ sources }) => sources.flatMap(({ hr
 const page = async () => renderToStaticMarkup(await HowItWorksPage());
 
 beforeEach(() => {
-  vi.mocked(getDataPeriods).mockResolvedValue({ ok: true, data: { traffic: { firstMonth: '2022-09-01', newestMonth: '2026-08-01' }, routes: year, delays: year } });
+  vi.mocked(getDataPeriods).mockResolvedValue({ ok: true, data: { expansion: { firstMonth: '2022-09-01', newestMonth: '2026-08-01' }, routes: year, delays: year } });
 });
 
 test('every question has its section and a link to it', async () => {
@@ -56,6 +55,16 @@ test('the page states the limits of the numbers', async () => {
   expect(html).toContain('only flights inside the US');
 });
 
+test('terminal expansion shows its own months, and the traffic API is not listed as a source of an answer', async () => {
+  const html = await page();
+  const { expansion, routes } = messages.method.sources;
+  const listedFrom = (name: string) => html.slice(html.indexOf(`>${name}</a>`)).split('</li>')[0];
+  expect(listedFrom(expansion.title)).toContain('Months used: September 2022 to August 2026.');
+  expect(listedFrom(routes.title)).toContain('Months used: September 2025 to August 2026.');
+  expect(html).not.toContain('data.bts.gov');
+  expect(html).not.toContain('>BTS T-100 by airport</a>');
+});
+
 test('every source has a link', async () => {
   const html = await page();
   expect(staticLinks).toHaveLength(9);
@@ -63,9 +72,9 @@ test('every source has a link', async () => {
   for (const href of links) expect(html).toContain(`href="${href.replaceAll('&', '&amp;')}"`);
 });
 
-test('the sources are in two groups of three rows, and only traffic is loaded on the schedule', async () => {
+test('the sources are in two groups of three rows, and every one is loaded by hand', async () => {
   const html = await page();
-  const { sourcesTitle, sourcesNote, sourceGroups, sources, loaded, loadedAgain } = messages.method;
+  const { sourcesTitle, sourcesNote, sourceGroups, sources, loadedAgain } = messages.method;
   expect(html).toContain(`>${sourcesTitle}</a>`);
   expect(html).toContain(sourcesNote);
   expect(html).toContain('© OpenStreetMap contributors');
@@ -80,14 +89,10 @@ test('the sources are in two groups of three rows, and only traffic is loaded on
   const { crons } = JSON.parse(readFileSync('vercel.json', 'utf8'));
   expect(crons).toHaveLength(1);
   expect(crons[0].path).toBe('/api/cron/load-traffic');
-  const [minute, hour, , , weekday] = crons[0].schedule.split(' ');
-  const day = new Date(Date.UTC(2023, 0, 1 + Number(weekday))).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-  expect(loaded.weekly).toContain(`every ${day} at ${hour.padStart(2, '0')}:${minute.padStart(2, '0')} UTC`);
+  expect(html).not.toContain('Monday');
 
-  const weekly = fillText(loaded.weekly, { months: airportSettings.traffic.rereadMonths });
-  expect(rows[0][0]).toContain(sources.traffic.title);
-  expect(rows[0][0]).toContain(fillText(loadedAgain, { when: weekly }));
-  for (const row of rows.flat().slice(1)) expect(row).toContain(fillText(loadedAgain, { when: loaded.byHand }));
+  expect(rows[0][0]).toContain(sources.expansion.title);
+  for (const row of rows.flat()) expect(row).toContain(loadedAgain);
 
   const [runwayRow, gateRow, airportRow] = rows[1];
   expect(runwayRow).toContain(sources.runways.links.faaAirports);
@@ -101,7 +106,7 @@ test('a failed settings action shows the error text', async () => {
   const html = await page();
   expect(html).toContain(messages.errors.UNEXPECTED);
   expect(html).not.toContain(messages.method.questions.congestion.shows);
-  expect(html).toContain(staticLinks[0]);
+  expect(html).toContain(staticLinks[0].replaceAll('&', '&amp;'));
 });
 
 test('without the months the sources are still listed, with the reason', async () => {
@@ -109,5 +114,5 @@ test('without the months the sources are still listed, with the reason', async (
   const html = await page();
   expect(html).toContain(messages.errors.AIRPORT_DATA_MISSING);
   expect(html).not.toContain('Months used');
-  expect(html).toContain(staticLinks[0]);
+  expect(html).toContain(staticLinks[0].replaceAll('&', '&amp;'));
 });

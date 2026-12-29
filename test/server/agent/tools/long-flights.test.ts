@@ -7,8 +7,8 @@ import { stateFrom } from '@/server/agent/state';
 
 vi.mock('@/server/db', async () => {
   const { ANCHORAGE } = await import('../../../long-flight-routes');
-  const { NEW_ENGLAND, trafficRows } = await import('../../../airport-traffic');
-  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} ${ANCHORAGE} insert into airport_traffic values ${trafficRows('BOS', [18_000_000, 18_000_000, 18_000_000, 19_800_000], 0.8)}`) };
+  const { NEW_ENGLAND, fillRoutes, trafficRows } = await import('../../../airport-traffic');
+  return { db: await (await import('../../../database')).createTestDatabase(`${NEW_ENGLAND} ${ANCHORAGE} ${fillRoutes([trafficRows('BOS', [18_000_000, 18_000_000, 18_000_000, 19_800_000], 0.8)])}`) };
 });
 
 type Call = [toolName: 'setLongFlightRules' | 'longFlightShare' | 'setWeights' | 'rankCandidates', input: object];
