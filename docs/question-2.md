@@ -41,7 +41,7 @@ The sums behind it:
 | Late flights | Departures 15 minutes late or more / measured departures | How often flights leave late |
 | Waiting for takeoff | Waiting minutes / measured departures | Extra minutes from gate to takeoff, compared with a quiet time at the same airport |
 | Air traffic delay | Air traffic delay minutes / arriving flights | Delay the airline put down to air traffic |
-| Takeoffs per runway | Takeoffs in 12 months / runways of at least 5,000 feet | How hard the runways are used. An estimate |
+| Takeoffs per runway | Airline takeoffs in 12 months / runways of at least 5,000 feet | How hard the runways are used. An estimate |
 
 1. The view `q2_congestion` has one row for each airport, with sums over the last 12 months that both the delay
    data and the routes have. See [Congestion data](congestion-data.md).
@@ -124,6 +124,7 @@ holds only sums, so the limits and formulas stay in the service and can change w
 - Delay data comes only from the reporting airlines, the larger US airlines. Foreign, cargo and small airlines
   are not in it.
 - Some delay from bad weather is counted as air traffic delay.
+- Takeoffs are airline takeoffs only. Private and military flights are not counted.
 - Runways that cross cannot all be used at once, so airports with many runways look less busy than they are.
 - Airports can differ very much in size, and takeoffs per runway mostly shows size.
 - Waiting for takeoff is compared with a quiet time at the same airport, so an airport that is slow all day looks

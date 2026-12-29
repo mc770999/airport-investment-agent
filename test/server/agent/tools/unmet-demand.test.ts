@@ -42,12 +42,13 @@ const veryFullRow = async (messages: AirportMessage[], ...steps: Call[][]) => (a
 const OURS = [['Passengers in very full months of a route (85% or more)', '32.6%', '—']];
 const THEIRS = [['Passengers in very full months of a route (80% or more)', '78.2%', 'With our 85%: 32.6%']];
 
-test('the result gives the real numbers, then the estimate as an upper limit, then the clues', async () => {
+test('the result gives the real numbers, then the estimate as a rough model result, then the clues', async () => {
   const [table] = (await answer([], [DEMAND])).tables;
-  expect(table.summary).toMatch(/^San Francisco, CA \(SFO\) filled 80\.4% of its seats.*Estimate, an upper limit: about [\d,]+ to [\d,]+ passengers a year.*already counted\. That is lower than at a typical large airport.*clues, not proof\.$/);
+  expect(table.summary).toMatch(/^San Francisco, CA \(SFO\) filled 80\.4% of its seats.*Estimate: about [\d,]+ to [\d,]+ passengers a year.*can be lower or higher.*took another flight\. That is lower than at a typical large airport.*clues, not proof\.$/);
   expect(table.rows.map(({ tag }) => tag?.label)).toEqual(['Real number', 'Real number', 'Real number', 'Estimate', 'Estimate']);
   expect(table.notes.map(({ title }) => title)).toEqual(['Fullest large routes (real numbers)', 'Clue: routes with the largest estimates', 'Clue: congestion', 'Clue: runway closure', 'Clue: nearby airports', 'Assumptions', 'Limits', 'Sources']);
   expect(JSON.stringify(table)).not.toMatch(/lost passengers(?!\.)/);
+  expect(JSON.stringify(table)).not.toMatch(/upper limit/i);
 });
 
 test('clues that do not apply are left out or say there is no data', async () => {

@@ -25,7 +25,7 @@ with gates. The app reads the view to answer [question 2](question-2.md).
 | `waiting_minutes` | Minutes from gate to takeoff above the quiet-time value of the airport in that month |
 | `arrivals` | Flights into the airport from the destination, not cancelled or diverted |
 | `air_traffic_delay_minutes` | Delay of those arrivals that the airline reported as air traffic delay (`NASDelay`) |
-| `takeoffs` (view) | All takeoffs in `flight_routes`, cargo planes too, because they use the runway |
+| `takeoffs` (view) | All airline takeoffs in `flight_routes`, cargo planes too, because they use the runway. Private and military flights are not in it |
 | `passenger_takeoffs` (view) | Takeoffs without cargo planes, to tell how much of them the delay data covers |
 
 **The quiet-time minutes from gate to takeoff** are the 10th percentile over all departures of the airport in that

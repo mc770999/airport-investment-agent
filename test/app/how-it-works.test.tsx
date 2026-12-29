@@ -45,6 +45,14 @@ test('the numbers on the page come from the settings', async () => {
   expect(html).toContain('September 2022 to August 2026');
 });
 
+test('the page states the limits of the numbers', async () => {
+  const html = await page();
+  expect(html).not.toMatch(/upper limit|all takeoffs/i);
+  expect(html).toContain('the real number can be lower or higher');
+  expect(html).toContain('Private and military flights are not counted');
+  expect(html).toContain('only flights inside the US');
+});
+
 test('every source has a link', async () => {
   const html = await page();
   const links = [...SOURCES.map(({ href }) => href), ...Object.values(RUNWAY_CLOSURES).flatMap(({ sources }) => sources)];
