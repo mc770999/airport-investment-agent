@@ -11,7 +11,7 @@ export function ToolResultCard({ title, summary, rowLabel = messages.tools.airpo
   const hasTags = rows.some(({ tag }) => tag);
 
   return (
-    <section aria-label={title} className="flex w-full min-w-0 flex-col gap-4 rounded-3xl bg-background p-5">
+    <section aria-label={title} className="flex w-full min-w-0 flex-col gap-4 rounded-2xl border bg-card p-5">
       <header>
         <h2 className="text-3xl leading-none">{title}</h2>
         <p className="mt-2">{summary}</p>

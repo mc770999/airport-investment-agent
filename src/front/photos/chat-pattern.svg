@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420" fill="none" stroke="#000" stroke-opacity=".045" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<path id="plane" d="M0-18c2 0 3 3 3 6v7l15 9v4l-15-5v9l5 4v3l-8-2-8 2v-3l5-4v-9l-15 5v-4l15-9v-7c0-3 1-6 3-6z"/>
+<path id="tower" d="M-11-9h22l-4 9H-7zM-13-9h26M-6-9v-6H6v6M0-15v-5M-4 0l-2 18M4 0l2 18M-11 18h22"/>
+<path id="suitcase" d="M-13-8h26a3 3 0 013 3v18a3 3 0 01-3 3h-26a3 3 0 01-3-3V-5a3 3 0 013-3zM-6-8v-6a2 2 0 012-2h8a2 2 0 012 2v6M-8-8v24M8-8v24M-9 16v3M9 16v3"/>
+<path id="pass" d="M-19-10h38v6a4 4 0 000 8v6h-38V4a4 4 0 000-8zM6-10v3M6-3v3M6 4v3M-13-3H0M-13 3h-9M10-3h5M10 3h5"/>
+<path id="runway" d="M-6-19h12l8 38h-28zM0-15v5M0-4v6M0 8v7"/>
+<path id="cloud" d="M-12 9a8 8 0 01-1-16 11 11 0 0121-3 9.5 9.5 0 014 19z"/>
+<path id="compass" d="M-17 0a17 17 0 1034 0a17 17 0 10-34 0M7-7L2 2l-9 5 5-9zM0-17v3M0 14v3M-17 0h3M14 0h3"/>
+<path id="window" d="M-12-5a12 13 0 0124 0v10a12 13 0 01-24 0zM-8-4a8 9 0 0116 0v8a8 9 0 01-16 0zM-8 2h16"/>
+<path id="trail" d="M-18 8C-8-10 6 12 18-8" stroke-dasharray="3 5"/>
+</defs>
+<use href="#plane" transform="translate(38 40) rotate(40) scale(1)"/>
+<use href="#cloud" transform="translate(126 24) rotate(-6) scale(1)"/>
+<use href="#cloud" transform="translate(126 444) rotate(-6) scale(1)"/>
+<use href="#tower" transform="translate(204 62) rotate(5) scale(1)"/>
+<use href="#pass" transform="translate(292 30) rotate(-24) scale(0.95)"/>
+<use href="#compass" transform="translate(380 70) rotate(14) scale(0.85)"/>
+<use href="#suitcase" transform="translate(70 122) rotate(-16) scale(0.9)"/>
+<use href="#trail" transform="translate(146 108) rotate(-28) scale(1)"/>
+<use href="#window" transform="translate(262 128) rotate(12) scale(0.95)"/>
+<use href="#plane" transform="translate(338 150) rotate(-118) scale(0.8)"/>
+<use href="#runway" transform="translate(24 206) rotate(32) scale(0.95)"/>
+<use href="#runway" transform="translate(444 206) rotate(32) scale(0.95)"/>
+<use href="#compass" transform="translate(126 188) rotate(-20) scale(0.8)"/>
+<use href="#plane" transform="translate(204 172) rotate(112) scale(0.9)"/>
+<use href="#cloud" transform="translate(324 232) rotate(8) scale(0.95)"/>
+<use href="#trail" transform="translate(-18 190) rotate(62) scale(0.8)"/>
+<use href="#trail" transform="translate(402 190) rotate(62) scale(0.8)"/>
+<use href="#pass" transform="translate(76 274) rotate(18) scale(0.9)"/>
+<use href="#window" transform="translate(170 252) rotate(-14) scale(0.85)"/>
+<use href="#suitcase" transform="translate(248 226) rotate(21) scale(0.95)"/>
+<use href="#tower" transform="translate(386 298) rotate(-11) scale(0.9)"/>
+<use href="#cloud" transform="translate(30 358) rotate(10) scale(0.85)"/>
+<use href="#plane" transform="translate(128 346) rotate(-52) scale(0.95)"/>
+<use href="#trail" transform="translate(214 312) rotate(30) scale(0.9)"/>
+<use href="#runway" transform="translate(290 342) rotate(-38) scale(0.9)"/>
+<use href="#compass" transform="translate(214 386) rotate(0) scale(0.7)"/>
+<use href="#suitcase" transform="translate(354 390) rotate(36) scale(0.75)"/>
+</svg>

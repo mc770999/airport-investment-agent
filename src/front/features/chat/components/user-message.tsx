@@ -26,10 +26,12 @@ export function UserMessage({ message }: { message: AirportMessage }) {
   return (
     <Message align="end">
       <MessageContent>
-        <Bubble variant="default"><BubbleContent className="text-base">{textOf(message)}</BubbleContent></Bubble>
-        <MessageFooter className={cn('h-6 gap-0.5', !unanswered && SHOWN_ON_HOVER)}>
+        <Bubble variant="default"><BubbleContent className="rounded-2xl rounded-tr-none px-5 py-3 text-base">{textOf(message)}</BubbleContent></Bubble>
+        <MessageFooter className="h-8 gap-0.5">
+          <div className={cn('flex gap-0.5', !unanswered && SHOWN_ON_HOVER)}>
+            <MessageActions message={message} onEdit={() => setEditing(true)} />
+          </div>
           <MessageTime message={message} />
-          <MessageActions message={message} onEdit={() => setEditing(true)} />
         </MessageFooter>
       </MessageContent>
     </Message>

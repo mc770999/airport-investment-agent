@@ -14,7 +14,7 @@ export function CodeBlock({ children }: ComponentProps<'pre'>) {
   const className = typeof children === 'object' && children && 'props' in children ? String((children.props as { className?: string }).className) : '';
 
   return (
-    <figure className="overflow-hidden rounded-2xl border bg-background/80">
+    <figure className="overflow-hidden rounded-2xl border bg-card">
       <figcaption className="flex h-10 items-center justify-between border-b ps-4 pe-2 text-xs text-muted-foreground">
         <span>{LANGUAGE.exec(className)?.[1] ?? messages.chat.code}</span>
         <Button variant="ghost" size="xs" className="text-muted-foreground" onClick={() => void copy(code.current?.textContent ?? '')}>{copied ? <CheckIcon /> : <CopyIcon />}{copied ? text.copied : text.copy}</Button>

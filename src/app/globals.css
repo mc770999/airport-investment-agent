@@ -36,6 +36,7 @@
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
     --color-card: var(--card);
+    --color-chat-ground: var(--chat-ground);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
     --radius-sm: calc(var(--radius) * 0.6);
@@ -52,6 +53,7 @@
   --background: hsl(0 0% 100%);
   --foreground: hsl(0 0% 9%);
   --card: hsl(0 0% 100%);
+  --chat-ground: hsl(0 0% 95%);
   --card-foreground: hsl(0 0% 9%);
   --popover: hsl(0 0% 100%);
   --popover-foreground: hsl(0 0% 9%);
@@ -111,6 +113,11 @@
 @utility animate-write {
   mask-image: linear-gradient(to right, black 33.3%, transparent 66.6%);
   mask-size: 300% 100%;
+}
+
+/* The quiet airport drawings behind the conversation. */
+@utility chat-pattern {
+  background-image: url('../front/photos/chat-pattern.svg');
 }
 
 @utility slim-scroll {
