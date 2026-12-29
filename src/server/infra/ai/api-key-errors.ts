@@ -1,4 +1,5 @@
 import { APICallError, RetryError } from 'ai';
+import { aiSettings } from './config';
 import { openRouterErrorSchema } from './schemas';
 
 const callError = (error: unknown) => {
@@ -19,9 +20,13 @@ function errorMetadata(body = '') {
   }
 }
 
-/** The company that runs the model is overloaded. With the user's own provider key (BYOK), its limit is the user's. */
+/**
+ * The company that runs the model is overloaded. Anthropic answers 529, Google and OpenAI 503. OpenRouter also answers 503 for other things,
+ * so its body decides. With the user's own provider key there (BYOK), a limit is the user's.
+ */
 export function isModelBusy(error: unknown) {
   const cause = callError(error);
+  if (cause?.statusCode === 529 || (cause?.statusCode === 503 && !cause.url.startsWith(aiSettings.openRouter.apiUrl))) return true;
   if (cause?.statusCode !== 429 && cause?.statusCode !== 503) return false;
   const metadata = errorMetadata(cause.responseBody);
   if (!metadata || metadata.is_byok) return false;

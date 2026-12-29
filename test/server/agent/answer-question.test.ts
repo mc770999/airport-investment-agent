@@ -4,6 +4,7 @@ import { db } from '@/server/db';
 import { conversations, messages, users } from '@/server/modules/conversations/tables';
 import { callError } from '../../call-error';
 import { BUSY_MODEL_BODY, DAILY_LIMIT_BODY } from '../../openrouter-errors';
+import { ANTHROPIC_BUSY_BODY, GOOGLE_BUSY_BODY, GOOGLE_NO_FREE_QUOTA_BODY, OPENAI_BUSY_BODY } from '../../provider-errors';
 import { jar } from '../../cookies';
 import { ANTHROPIC_KEY, FAKE_KEYS, OPENAI_KEY } from '../../fake-keys';
 import { POST } from '@/app/api/chat/route';
@@ -123,7 +124,11 @@ const refusedWith = (statusCode: number, body: string) =>
 test.each([
   ['the shared pool of a free model', 429, BUSY_MODEL_BODY, 'MODEL_BUSY'],
   ['the daily limit of the account', 429, DAILY_LIMIT_BODY, 'API_KEY_LIMIT'],
-])('a limit that is %s is told apart from the others', async (_, status, body, code) => {
+  ['high demand at Google', 503, GOOGLE_BUSY_BODY, 'MODEL_BUSY'],
+  ['an overload at OpenAI', 503, OPENAI_BUSY_BODY, 'MODEL_BUSY'],
+  ['an overload at Anthropic', 529, ANTHROPIC_BUSY_BODY, 'MODEL_BUSY'],
+  ['no free quota for a Google model', 429, GOOGLE_NO_FREE_QUOTA_BODY, 'API_KEY_LIMIT'],
+])('a refusal that is %s is told apart from the others', async (_, status, body, code) => {
   provider.model = refusedWith(status, body);
   const answer = await ask(crypto.randomUUID(), 'Which airports?');
   expect(answer).toContain(code);

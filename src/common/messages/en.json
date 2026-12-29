@@ -132,7 +132,7 @@
     "CONVERSATION_NOT_FOUND": "This conversation is not available. It may be private or deleted.",
     "INVALID_INPUT": "This link or request is not valid. Check the link, or start a new conversation.",
     "API_KEY_NOT_VALID": "This key does not work. Check the provider and that you copied all of the key.",
-    "API_KEY_LIMIT": "Your AI provider says this key has no credit left or has reached its limit.",
+    "API_KEY_LIMIT": "This key has no credit left, has reached its limit, or cannot use this model for free. Try another model or key.",
     "API_KEY_NOT_CHECKED": "The key could not be checked. Try again.",
     "AIRPORT_DATA_MISSING": "The airport data is not available right now. Try again later.",
     "NEWEST_MONTH_MISSING": "Nothing was saved, because some airports do not have the newest month yet.",
