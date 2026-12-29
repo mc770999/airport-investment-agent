@@ -141,14 +141,14 @@ flowchart LR
     end
     subgraph tables [Table]
         gates[airport_gates]
-        traffic[airport_traffic]
+        traffic["airport_traffic<br/>no answer reads it"]
         routes[flight_routes]
         delays[flight_delays]
         runways[runways]
         airports["airports<br/>states, regions, countries"]
     end
     subgraph sums [Saved sum]
-        annual["airport_annual_traffic<br/>not used in answers yet"]
+        annual[airport_annual_traffic]
         totals[route_annual_totals]
         monthly[route_monthly_passengers]
         congestion[airport_congestion]
@@ -169,8 +169,8 @@ flowchart LR
     list --> airports
 
     gates --> q1
-    traffic --> q1
     routes --> annual
+    annual --> q1
     routes --> totals
     routes --> monthly
     routes --> congestion
@@ -183,7 +183,7 @@ flowchart LR
     airports --> all
 
     classDef unused stroke-dasharray: 5 4
-    class annual unused
+    class traffic unused
 ```
 
-A saved sum is a materialized view: the adding up is done when the data is loaded, so answers are fast. Only the traffic API loads by itself, every Monday, and the other sources are loaded by hand. All four questions use only airports that have a gate count.
+A saved sum is a materialized view: the adding up is done when the data is loaded, so answers are fast. The traffic API is loaded every Monday. When the routes are loaded, they are compared with this API: the differences are shown, and nothing is saved if an airport month is in only one of the two. All sources that the answers use are loaded by hand. All four questions use only airports that have a gate count.
