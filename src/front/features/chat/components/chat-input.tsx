@@ -10,7 +10,7 @@ import { useConversations } from '../hooks/use-conversations';
 import { useVoiceQuestion } from '../hooks/use-voice-question';
 import { ModelPicker } from './model-picker';
 import { VoiceButton } from './voice-button';
-import { VoiceNote } from './voice-note';
+import { VoicePanel } from './voice-panel';
 
 export function ChatInput({ example, exampleLeaving = false }: { example?: string; exampleLeaving?: boolean }) {
   const { ai, ask, answering, chat: { stop } } = useConversations();
@@ -69,7 +69,7 @@ export function ChatInput({ example, exampleLeaving = false }: { example?: strin
           )}
         </InputGroupAddon>
       </InputGroup>
-      {ai.setup?.voiceNote && voice.status === 'listening' && <VoiceNote text={ai.setup.voiceNote} onCancel={voice.cancel} />}
+      {ai.setup?.voiceNote && voice.readLevel && <VoicePanel note={ai.setup.voiceNote} readLevel={voice.readLevel} onCancel={voice.cancel} />}
       {notice && <p role="alert" className="absolute inset-x-0 bottom-full mb-2 rounded-2xl bg-background px-5 py-3 text-start text-sm">{notice}</p>}
     </form>
   );

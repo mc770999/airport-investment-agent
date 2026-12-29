@@ -8,7 +8,7 @@ import { transcribeRecording } from '../voice-requests';
 export type VoiceStatus = 'idle' | 'listening' | 'transcribing';
 
 export function useVoiceQuestion(onSpoken: (text: string) => void) {
-  const [listening, setListening] = useState(false);
+  const [readLevel, setReadLevel] = useState<() => number>();
   const [microphoneFailed, setMicrophoneFailed] = useState(false);
   const { run: transcribe, pending, error, clearError } = useAction(transcribeRecording, ({ text }) => onSpoken(text));
   const starting = useRef(false);
@@ -40,9 +40,9 @@ export function useVoiceQuestion(onSpoken: (text: string) => void) {
     if (left.current) return started.finish();
 
     finishRecording.current = started.finish;
-    setListening(true);
+    setReadLevel(() => started.readLevel);
     const recording = await started.recording;
-    setListening(false);
+    setReadLevel(undefined);
     if (!left.current && !cancelled.current) await transcribe(recording);
   };
 
@@ -52,6 +52,6 @@ export function useVoiceQuestion(onSpoken: (text: string) => void) {
     finish();
   };
 
-  const status: VoiceStatus = listening ? 'listening' : pending ? 'transcribing' : 'idle';
-  return { status, start, finish, cancel, error: microphoneFailed ? messages.chat.voice.microphoneFailed : error, clearError: clearErrors };
+  const status: VoiceStatus = readLevel ? 'listening' : pending ? 'transcribing' : 'idle';
+  return { status, readLevel, start, finish, cancel, error: microphoneFailed ? messages.chat.voice.microphoneFailed : error, clearError: clearErrors };
 }

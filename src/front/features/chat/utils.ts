@@ -19,3 +19,8 @@ export function shortTime(sentAt: Date, now = new Date()) {
 }
 
 export const hasShownPart = ({ parts }: AirportMessage) => parts.some((part) => (part.type === 'text' ? part.text !== '' : part.type === 'data-apiKey' || isStaticToolUIPart(part)));
+
+export function recordingTime(durationMs: number) {
+  const seconds = Math.floor(durationMs / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
