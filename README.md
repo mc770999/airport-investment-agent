@@ -5,9 +5,11 @@ added flight and passenger capacity. In the app it is called Airport Advisor.
 
 **Status:** it answers question 1, "Which airports in New England are strong candidates for terminal
 expansion?", and the same question for any other US region. Code calculates the score, and the AI explains it. Users can choose their own weights. How it
-works: [docs/question-1.md](docs/question-1.md). It also answers question 3, "What percentage of flights out of
-Anchorage are long haul?", for any US airport with a known gate count: [docs/question-3.md](docs/question-3.md).
-The other questions are not connected yet.
+works: [docs/question-1.md](docs/question-1.md). It also answers question 2, "Compare LA and Santa Ana airport
+congestion levels", for any two US airports with a known gate count, with real numbers first and then an estimated score
+with weights you can change and that the chat remembers: [docs/question-2.md](docs/question-2.md),
+and question 3, "What percentage of flights out of Anchorage are long haul?", for any one of them:
+[docs/question-3.md](docs/question-3.md). Unmet demand is not connected yet.
 
 Built with Next.js, TypeScript, the Vercel AI SDK, Postgres and Drizzle.
 
@@ -51,6 +53,14 @@ npm run load:traffic
 `npm run load:routes` loads the traffic of each route. Question 3 needs it. See
 [Flight routes](docs/flight-routes.md).
 
+`load:delays` and `load:runways` load the delays and runways. Question 2 needs them. Run
+`load:routes` before `load:delays`. See [Congestion data](docs/congestion-data.md).
+
+```bash
+npm run load:delays
+npm run load:runways
+```
+
 ```bash
 npm run dev     # development, http://localhost:3000
 npm run build   # production build
@@ -79,6 +89,6 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Loading the traffic, and the boundary check |
 | `test` | All tests, in the same folders as the code they test |
-| `docs` | [Question 1](docs/question-1.md), [question 3](docs/question-3.md), and research notes from before the build |
+| `docs` | [Question 1](docs/question-1.md), [question 2](docs/question-2.md), [question 3](docs/question-3.md), and research notes from before the build |
 
 Photo credits: [src/front/photos/CREDITS.md](src/front/photos/CREDITS.md).

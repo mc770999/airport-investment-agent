@@ -18,7 +18,9 @@
     "load:airports": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-airports.ts",
     "load:gates": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-gates.ts",
     "load:traffic": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-traffic.ts",
-    "load:routes": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-routes.ts"
+    "load:routes": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-routes.ts",
+    "load:delays": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-delays.ts",
+    "load:runways": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-runways.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.129",

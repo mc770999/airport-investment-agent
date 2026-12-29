@@ -13,6 +13,8 @@ export const ERROR_CODES = {
   AIRPORT_DATA_MISSING: 'internal',
   AIRPORT_NOT_FOUND: 'notFound',
   LONG_FLIGHT_DISTANCE_NOT_ALLOWED: 'validation',
+  CONGESTION_DATA_MISSING: 'internal',
+  SAME_AIRPORT: 'validation',
   INVALID_RESULT: 'internal',
   UNEXPECTED: 'internal',
 } as const;
