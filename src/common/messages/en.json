@@ -141,6 +141,11 @@
     "INVALID_RESULT": "The app got a result it cannot show. Try again.",
     "UNEXPECTED": "Something went wrong. Check your connection and try again.",
     "ANSWER_FAILED": "The answer could not be completed. Try again.",
+    "FILES_NOT_CONNECTED": "This site cannot save files yet.",
+    "FILE_NOT_SAVED": "The file could not be saved. Try again.",
+    "FILE_NOT_FOUND": "This file is not available. It may have been deleted.",
+    "FILE_LIMIT_REACHED": "This answer already has the most files allowed. Ask for the other files in a new question.",
+    "RESULT_NOT_FOUND": "There is no such result in this conversation yet.",
     "NO_SPEECH_HEARD": "No words were heard. Check your microphone and try again.",
     "VOICE_LIMIT": "Too many people are using voice right now. Type your question, or try again later.",
     "VOICE_DAILY_LIMIT": "You have reached today's limit for voice. Type your question, or add your own Gemini or OpenAI key.",
@@ -148,6 +153,44 @@
   },
   "tools": {
     "working": "Checking the airports…",
+    "download": "Download {name}",
+    "files": {
+      "calculated": "Figures from our calculation",
+      "byAi": "Written by AI, check the figures",
+      "resultSheet": "Result",
+      "notesSheet": "Notes",
+      "aiSheet": "Written by AI",
+      "summary": "Summary",
+      "why": "Why {name}",
+      "whyColumn": "Why"
+    },
+    "exportResult": {
+      "description": "Creates one file from a result table that a tool already returned in this conversation. The app fills in all figures, reasons and notes. A CSV has only the table and the reasons of each row. Use it for every file with airport figures.",
+      "input": {
+        "name": "A short file name in English, without the file type",
+        "type": "xlsx is an Excel file, and pdf a finished report. Use csv or md only when the user asks for it",
+        "result": "The tool that returned the result",
+        "newerResults": "0 for the newest result of that tool. For an older one, how many results of that tool came after it"
+      }
+    },
+    "createTableFile": {
+      "description": "Creates one CSV or Excel file with a table that you write, such as a blank template. Never use it for airport figures. Call it once for each file.",
+      "input": {
+        "name": "A short file name in English, without the file type",
+        "type": "xlsx is an Excel file. Use csv only when the user asks for it or needs plain data",
+        "columns": "The column titles",
+        "rows": "The rows. Each row has one value for each column. Write figures as numbers, without units or thousands separators",
+        "sameLength": "Each row must have one value for each column"
+      }
+    },
+    "createReportFile": {
+      "description": "Creates one PDF or Markdown file with a report that you write. To give the figures of a result, use exportResult instead. Call it once for each file.",
+      "input": {
+        "name": "A short file name in English, without the file type",
+        "type": "pdf is a finished report. Use md only when the user asks for Markdown",
+        "markdown": "The full report in Markdown. Headings, lists, tables, bold and links work. Images do not"
+      }
+    },
     "airport": "Airport",
     "result": "Result",
     "why": "Why?",

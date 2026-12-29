@@ -1,7 +1,9 @@
 import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
 import { z } from 'zod';
+import { FOLDER } from '../../../message-folder';
 import { createAirportAgent } from '@/server/agent/airport-agent';
+import { agentSettings } from '@/server/agent/config';
 import { agentInstructions } from '@/server/agent/instructions';
 import { stateFrom } from '@/server/agent/state';
 import { rankCandidatesTool } from '@/server/agent/tools/rank-candidates';
@@ -62,15 +64,15 @@ test('an AI that always wants a tool still ends with a text in the last step', a
     ]),
   };
   const model = new MockLanguageModelV4({ doStream: async ({ toolChoice }) => (toolChoice?.type === 'none' ? conclusion : call(crypto.randomUUID(), { region: 'New England' })) });
-  const result = await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Loop' });
+  const result = await (await createAirportAgent(model, stateFrom([]), FOLDER)).stream({ prompt: 'Loop' });
   expect(await result.text).toBe('New Haven leads.');
-  expect(model.doStreamCalls.map(({ toolChoice }) => toolChoice?.type)).toEqual(['auto', 'auto', 'auto', 'auto', 'none']);
+  expect(model.doStreamCalls.map(({ toolChoice }) => toolChoice?.type)).toEqual([...Array(agentSettings.answer.maxSteps - 1).fill('auto'), 'none']);
 });
 
 test('the AI cannot continue after the last step', async () => {
   const model = new MockLanguageModelV4({ doStream: async () => call(crypto.randomUUID(), { region: 'New England' }) });
-  await (await (await createAirportAgent(model, stateFrom([]))).stream({ prompt: 'Loop' })).consumeStream();
-  expect(model.doStreamCalls).toHaveLength(5);
+  await (await (await createAirportAgent(model, stateFrom([]), FOLDER)).stream({ prompt: 'Loop' })).consumeStream();
+  expect(model.doStreamCalls).toHaveLength(agentSettings.answer.maxSteps);
 });
 
 test('the AI can choose exactly the regions in the database, and knows their states', async () => {

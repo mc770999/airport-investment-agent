@@ -21,6 +21,10 @@ export function shortTime(sentAt: Date, now = new Date()) {
 
 export const hasShownPart = ({ parts }: AirportMessage) => parts.some((part) => (part.type === 'text' ? part.text !== '' : part.type === 'data-apiKey' || isStaticToolUIPart(part)));
 
+const isFile = (part: AirportMessage['parts'][number]) => isStaticToolUIPart(part) && part.state === 'output-available' && part.output.ok && part.output.data.kind === 'file';
+
+export const partsInShownOrder = ({ parts }: AirportMessage) => parts.map((part, key) => ({ part, key })).sort((a, b) => Number(isFile(a.part)) - Number(isFile(b.part)));
+
 export function recordingTime(durationMs: number) {
   const seconds = Math.floor(durationMs / 1000);
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

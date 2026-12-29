@@ -2,6 +2,7 @@ import { convertArrayToReadableStream, MockLanguageModelV4 } from 'ai/test';
 import { expect, test, vi } from 'vitest';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { createAgentUIStream } from 'ai';
+import { FOLDER } from '../../../message-folder';
 import { createAirportAgent } from '@/server/agent/airport-agent';
 import { stateFrom } from '@/server/agent/state';
 
@@ -29,7 +30,7 @@ async function answer(messages: AirportMessage[], ...steps: Call[][]) {
       };
     },
   });
-  const result = await (await createAirportAgent(model, stateFrom(messages))).stream({ prompt: 'Which airports?' });
+  const result = await (await createAirportAgent(model, stateFrom(messages), FOLDER)).stream({ prompt: 'Which airports?' });
   await result.consumeStream();
   const results = (await result.steps).flatMap(({ toolResults }) => toolResults);
   const outputs = results.map(({ output }) => output);
@@ -83,6 +84,6 @@ test('a conversation saved before the tool had a region can still continue', asy
   const question = { id: 'q', role: 'user', parts: [{ type: 'text', text: 'And now?' }] } as AirportMessage;
   const old = { id: 'a', role: 'assistant', parts: [{ type: 'tool-rankCandidates', toolCallId: 'r', state: 'output-available', input: {}, output: outputs[0] }] } as unknown as AirportMessage;
   const model = new MockLanguageModelV4({ doStream: { stream: convertArrayToReadableStream([]) } });
-  for await (const _ of await createAgentUIStream({ agent: await createAirportAgent(model, stateFrom([])), uiMessages: [question, old, question] })) continue;
+  for await (const _ of await createAgentUIStream({ agent: await createAirportAgent(model, stateFrom([]), FOLDER), uiMessages: [question, old, question] })) continue;
   expect(JSON.stringify(model.doStreamCalls[0].prompt)).toContain('Boston, MA (BOS) 75');
 });
