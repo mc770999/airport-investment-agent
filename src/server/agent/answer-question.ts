@@ -4,7 +4,8 @@ import { after } from 'next/server';
 import { AI_PROVIDERS } from '@/common/data/ai-providers';
 import { failureOf, readFailure } from '@/common/errors/action-result';
 import { AnswerFailedError, ApiKeyLimitError, ApiKeyNeededError } from '@/common/errors/errors';
-import type { AskedQuestion } from '@/common/schemas/question-schema';
+import type { AskedQuestion } from '@/common/types/question';
+import type { MessageFolder } from '@/common/types/file';
 import type { AirportMessage } from '@/common/types/airport-message';
 import { chooseKeyAndModel } from '../infra/ai/ai-setup';
 import { readApiKeys } from '../infra/ai/api-key-cookie';
@@ -12,9 +13,9 @@ import { isKeyRefused, isLimitReached } from '../infra/ai/api-key-errors';
 import { createModel } from '../infra/ai/models';
 import { ensureVisitorId } from '../infra/visitor-cookie';
 import { prepareQuestion, saveAnswer } from '../modules/conversations/public';
-import type { MessageFolder } from '../modules/files/public';
 import { createAirportAgent } from './airport-agent';
 import { describeHiddenParts } from './hidden-parts';
+import { stateFrom } from './state';
 
 function toAppError(cause: unknown) {
   if (isKeyRefused(cause)) return new ApiKeyNeededError({ cause });
@@ -29,7 +30,7 @@ const answerIdOf = (messages: AirportMessage[]) => {
 
 const askAgent = async (model: LanguageModel, folder: MessageFolder, messages: AirportMessage[], signal: AbortSignal) =>
   createAgentUIStream({
-    agent: await createAirportAgent(model, folder),
+    agent: await createAirportAgent(model, stateFrom(messages), folder),
     uiMessages: describeHiddenParts(messages),
     abortSignal: signal,
     onError: (error) => JSON.stringify(failureOf(toAppError(error))),

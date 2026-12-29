@@ -9,6 +9,10 @@ export const ERROR_CODES = {
   FILES_NOT_CONNECTED: 'internal',
   FILE_NOT_SAVED: 'internal',
   FILE_NOT_FOUND: 'notFound',
+  AIRPORT_DATA_MISSING: 'internal',
+  AIRPORT_NOT_FOUND: 'notFound',
+  LONG_FLIGHT_DISTANCE_NOT_ALLOWED: 'validation',
+  INVALID_RESULT: 'internal',
   UNEXPECTED: 'internal',
 } as const;
 

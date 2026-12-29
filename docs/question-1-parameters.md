@@ -1,5 +1,7 @@
 # Question 1: tool parameters and who provides them
 
+> Early research, replaced by [question-1.md](question-1.md). In the app the user can choose the weights.
+
 Design only; nothing here is built. Tools are described in [question-1.md](question-1.md).
 SDK details were checked against the documentation installed with `ai` 7.1.21.
 

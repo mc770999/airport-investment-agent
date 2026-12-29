@@ -1,8 +1,11 @@
 import { z } from 'zod';
-import { VISIBILITIES } from '@/common/types/conversation';
-import { storedFileInput } from '../files/public';
+import { conversationSummarySchema, openedConversationSchema, visibilitySchema } from '@/common/schemas/conversation-schema';
+import { storedFileSchema } from '@/common/schemas/file-schema';
 
-export const conversationId = z.uuid();
-export const openInput = z.object({ id: conversationId });
-export const fileInput = storedFileInput.extend({ id: conversationId });
-export const visibilityInput = z.object({ id: conversationId, visibility: z.enum(VISIBILITIES) });
+const conversationId = z.uuid();
+
+export const listConversationsSchema = { input: z.void(), output: z.array(conversationSummarySchema) };
+export const openConversationSchema = { input: z.object({ id: conversationId }), output: openedConversationSchema };
+export const openFileSchema = { input: storedFileSchema.extend({ id: conversationId }), output: z.url() };
+export const changeVisibilitySchema = { input: z.object({ id: conversationId, visibility: visibilitySchema }), output: visibilitySchema };
+export const deleteConversationSchema = { input: conversationId, output: z.void() };

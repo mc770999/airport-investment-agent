@@ -1,13 +1,14 @@
 import 'server-only';
 import { ConversationNotFoundError, InvalidInputError } from '@/common/errors/errors';
 import { asksForKey, onlyKeyBox, withoutKeyBox, withoutKeyRequest, withSavedKey } from '@/common/lib/key-box';
+import type { AskedQuestion } from '@/common/types/question';
 import type { AirportMessage } from '@/common/types/airport-message';
 import type { OpenedConversation, Visibility } from '@/common/types/conversation';
 import { findDownloadUrl, removeConversationFiles, removeMessageFiles } from '../files/public';
 import * as repository from './repository';
 import { finishedMessages, hasAnswer, hasContent, presentMessages, storedNames, titleOf, usesTools, withoutUnfinishedTools } from './utils';
 
-type Question = { id: string; text: string };
+type Question = AskedQuestion['question'];
 type PreparedQuestion = { id: string; history: AirportMessage[]; messages: AirportMessage[]; title: string; replacesAnswer: boolean };
 
 const findFinishedMessages = async (id: string) => finishedMessages(await repository.findMessages(id));

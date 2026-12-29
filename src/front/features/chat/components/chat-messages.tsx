@@ -15,7 +15,7 @@ export function ChatMessages() {
   return (
     <>
       <div role="log" className="flex flex-col gap-6 py-4">
-        {conversation.map((message) => <ChatMessage key={message.id} message={message} />)}
+        {conversation.map((message, i) => <ChatMessage key={message.id} message={message} isLast={i === conversation.length - 1} />)}
         {status === 'submitted' && <ThinkingMessage />}
         {failure && <FailureMessage failure={failure} onRetry={answerAgain} />}
       </div>

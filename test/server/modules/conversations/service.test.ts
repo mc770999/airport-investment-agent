@@ -105,7 +105,7 @@ test('a key box becomes the "key added" line, and stays when the answer is repea
   expect(await contents(id, owner)).toEqual(['Hi', 'key saved + Two']);
 });
 
-const unfinishedTool = { type: 'tool-findAirports', toolCallId: 'c1', state: 'input-available', input: { region: 'Pacific' } } as unknown as AirportMessage['parts'][number];
+const unfinishedTool = { type: 'tool-rankCandidates', toolCallId: 'c1', state: 'input-available', input: {} } as AirportMessage['parts'][number];
 
 test('a tool that was stopped is not saved, and the question can be answered again', async () => {
   const id = crypto.randomUUID();

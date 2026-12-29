@@ -1,4 +1,4 @@
-import type { MessageFolder } from './types';
+import type { MessageFolder } from '@/common/types/file';
 
 const FALLBACK_NAME = 'file';
 

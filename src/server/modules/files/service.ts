@@ -1,13 +1,14 @@
 import 'server-only';
 import { generateId } from 'ai';
 import { AppError, FileNotFoundError, FileNotSavedError } from '@/common/errors/errors';
-import type { FileResult } from '@/common/schemas/tool-result-schema';
+import type { MessageFolder, ReportFile, TableFile } from '@/common/types/file';
+import type { FileResult } from '@/common/types/tool-result';
 import { pdfDocument } from '@/server/infra/documents/report-document';
 import { csvDocument, excelDocument } from '@/server/infra/documents/table-documents';
 import { storageConnected } from '@/server/infra/storage';
 import { FILE_TYPES } from './constants';
 import * as repository from './repository';
-import type { MessageFolder, ReportFile, TableFile } from './types';
+import type { CreateReportFileInput, CreateTableFileInput } from './types';
 import { fileName, folderPath, shownName, sizeText } from './utils';
 
 async function saveFile(folder: MessageFolder, { name, type }: TableFile | ReportFile, content: Buffer): Promise<FileResult> {
@@ -22,9 +23,9 @@ async function saveFile(folder: MessageFolder, { name, type }: TableFile | Repor
   return { kind: 'file', messageId: folder.messageId, storedName, name: shown, details: `${label}, ${sizeText(content.length)}` };
 }
 
-export const createTableFile = async (folder: MessageFolder, file: TableFile) => saveFile(folder, file, file.type === 'csv' ? csvDocument(file) : await excelDocument(file));
+export const createTableFile = async ({ folder, file }: CreateTableFileInput) => saveFile(folder, file, file.type === 'csv' ? csvDocument(file) : await excelDocument(file));
 
-export const createReportFile = async (folder: MessageFolder, file: ReportFile) => saveFile(folder, file, file.type === 'md' ? Buffer.from(file.markdown) : await pdfDocument(file.name, file.markdown));
+export const createReportFile = async ({ folder, file }: CreateReportFileInput) => saveFile(folder, file, file.type === 'md' ? Buffer.from(file.markdown) : await pdfDocument(file.name, file.markdown));
 
 export async function findDownloadUrl(folder: MessageFolder, storedName: string) {
   try {

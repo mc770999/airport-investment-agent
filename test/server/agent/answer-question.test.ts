@@ -15,7 +15,7 @@ vi.mock('@/server/agent/tools', async () => {
   const { tool } = await import('ai');
   const { z } = await import('zod');
   const findAirports = tool({ inputSchema: z.object({ region: z.string() }), execute: async () => { await new Promise((done) => setTimeout(done, slowTool.waitMs)); return { ok: true }; } });
-  return { airportTools: async () => ({ findAirports }) };
+  return { airportTools: () => ({ findAirports }) };
 });
 vi.mock('next/headers', async () => await import('../../cookies'));
 vi.mock('next/server', () => ({ after: (work: () => Promise<unknown>) => provider.saves.push(work()) }));

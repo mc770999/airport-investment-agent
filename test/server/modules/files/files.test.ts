@@ -4,7 +4,7 @@ import { jar } from '../../../cookies';
 import { OPENAI_KEY } from '../../../fake-keys';
 import { files, storage } from '../../../storage';
 import { POST } from '@/app/api/chat/route';
-import type { FileResult } from '@/common/schemas/tool-result-schema';
+import type { FileResult } from '@/common/types/tool-result';
 import { changeVisibility, deleteConversation, openConversation, openFile } from '@/server/modules/conversations/action';
 
 const provider = vi.hoisted(() => ({ model: undefined as unknown, saves: [] as Promise<unknown>[] }));

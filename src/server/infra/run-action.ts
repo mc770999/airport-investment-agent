@@ -2,9 +2,9 @@ import { unstable_rethrow } from 'next/navigation';
 import type { z } from 'zod';
 import { type ActionResult, failureOf } from '@/common/errors/action-result';
 import { ERROR_CODES } from '@/common/errors/codes';
-import { InvalidInputError } from '@/common/errors/errors';
+import { InvalidInputError, InvalidResultError } from '@/common/errors/errors';
 
-export async function runSafely<Result>(name: string, work: () => Promise<Result>): Promise<ActionResult<Result>> {
+async function runSafely<Result>(name: string, work: () => Promise<Result>): Promise<ActionResult<Result>> {
   try {
     return { ok: true, data: await work() };
   } catch (error) {
@@ -15,9 +15,11 @@ export async function runSafely<Result>(name: string, work: () => Promise<Result
   }
 }
 
-export const runAction = <Schema extends z.ZodType, Result>(name: string, schema: Schema, work: (input: z.output<Schema>) => Promise<Result>) => (input: z.input<Schema>) =>
+export const runAction = <Input extends z.ZodType, Output extends z.ZodType>(name: string, schema: { input: Input; output: Output }, work: (input: z.output<Input>) => Promise<z.input<Output>>) => (input: z.input<Input>) =>
   runSafely(name, async () => {
-    const checked = schema.safeParse(input);
+    const checked = schema.input.safeParse(input);
     if (!checked.success) throw new InvalidInputError();
-    return work(checked.data);
+    const result = schema.output.safeParse(await work(checked.data));
+    if (!result.success) throw new InvalidResultError({ cause: result.error });
+    return result.data;
   });

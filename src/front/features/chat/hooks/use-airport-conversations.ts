@@ -5,13 +5,13 @@ import { type ActionResult, UNEXPECTED_FAILURE } from '@/common/errors/action-re
 import type { ErrorCode } from '@/common/errors/codes';
 import { asksForKey, withoutKeyRequest, withSavedKey } from '@/common/lib/key-box';
 import type { AirportMessage } from '@/common/types/airport-message';
-import type { ConversationSummary, Visibility } from '@/common/types/conversation';
+import type { ConversationSummary, Visibility, OpenedConversation } from '@/common/types/conversation';
 import { openConversation as openSaved } from '@/server/modules/conversations/action';
 import { chatSettings } from '../config';
 import { textOf } from '../utils';
 import { useAiSetup } from './use-ai-setup';
 
-type Current = { id: string; messages: AirportMessage[]; isOwner: boolean; failure?: ErrorCode };
+type Current = OpenedConversation & { id: string; failure?: ErrorCode };
 
 const newConversation = (): Current => ({ id: crypto.randomUUID(), messages: [], isOwner: true });
 const loadConversation = (id: string) => openSaved({ id }).catch(() => UNEXPECTED_FAILURE);

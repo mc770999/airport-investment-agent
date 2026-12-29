@@ -1,6 +1,6 @@
 import { DownloadIcon, FileTextIcon } from 'lucide-react';
 import messages from '@/common/messages/en.json';
-import type { FileResult } from '@/common/schemas/tool-result-schema';
+import type { FileResult } from '@/common/types/tool-result';
 import { Button } from '@/front/components/ui/button';
 import { useAction } from '@/front/core/actions/use-action';
 import { openFile } from '@/server/modules/conversations/action';

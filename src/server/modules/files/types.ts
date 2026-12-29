@@ -1,6 +1,5 @@
 import type { z } from 'zod';
-import type { reportFileInput, tableFileInput } from './schemas';
+import type { createReportFileSchema, createTableFileSchema } from './schemas';
 
-export type MessageFolder = { conversationId: string; messageId: string };
-export type TableFile = z.output<typeof tableFileInput>;
-export type ReportFile = z.output<typeof reportFileInput>;
+export type CreateTableFileInput = z.infer<typeof createTableFileSchema.input>;
+export type CreateReportFileInput = z.infer<typeof createReportFileSchema.input>;
