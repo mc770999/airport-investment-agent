@@ -2,15 +2,16 @@ import { FACTS } from '@/common/data/scoring-facts';
 import { figureText } from '@/common/lib/figure-text';
 import { percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
+import type { CongestionAirport, CongestionMeasure, CongestionVerdict, MeasureValue } from '@/common/types/congestion';
 import type { FlightChoice, LongFlightCount, LongFlightRules, LongFlightSettings } from '@/common/types/long-flight';
 import type { Weights } from '@/common/types/weights';
 import type { Airport, Candidate, Fact, Figures, YearTotal } from '@/common/types/ranking';
 import type { ScoringRule } from '@/common/types/scoring-rule';
 import { airportSettings } from './config';
-import type { LongFlightRoute, TrafficMonth } from './types';
+import type { CongestionRow, LongFlightRoute, TrafficMonth } from './types';
 
 const { weightsPercent, scales } = airportSettings.score;
-const MONTHS_IN_YEAR = 12;
+export const MONTHS_IN_YEAR = 12;
 
 export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 const mapFacts = (valueOf: (fact: Fact) => number) => Object.fromEntries(FACTS.map((fact) => [fact, valueOf(fact)])) as Figures;
@@ -94,3 +95,37 @@ export const longFlightDestinations = (routes: LongFlightRoute[], rules: LongFli
   [...Map.groupBy(longRoutes(routes, rules), ({ destinationCode }) => destinationCode)]
     .map(([code, toOne]) => ({ code, miles: Math.max(...toOne.map(({ miles }) => miles)), flights: sum(toOne.map(({ flights }) => flights)) }))
     .sort((a, b) => b.flights - a.flights || a.code.localeCompare(b.code));
+
+const measuredAs = (amount: number | null, per: number | null, scale = 1): MeasureValue =>
+  amount === null || !per ? { status: 'notMeasured' } : { status: 'measured', amount, per, value: (amount / per) * scale };
+
+function takeoffsPerRunway({ takeoffs, runwayLengths }: CongestionRow): MeasureValue {
+  const usable = (runwayLengths ?? []).filter((feet) => feet >= airportSettings.congestion.runway.minLengthFeet).length;
+  return takeoffs === 0 || usable === 0 ? { status: 'noData' } : { status: 'measured', amount: takeoffs, per: usable, value: takeoffs / usable };
+}
+
+const congestionMeasures: Record<CongestionMeasure, (row: CongestionRow) => MeasureValue> = {
+  lateFlights: (row) => measuredAs(row.lateDepartures, row.measuredDepartures, 100),
+  waiting: (row) => measuredAs(row.waitingMinutes, row.measuredDepartures),
+  airTrafficDelay: (row) => measuredAs(row.airTrafficDelayMinutes, row.arrivals),
+  takeoffsPerRunway,
+};
+
+export const measureCongestion = (row: CongestionRow, measure: CongestionMeasure) => congestionMeasures[measure](row);
+
+export function moreCongested(first: MeasureValue, second: MeasureValue): CongestionVerdict {
+  if (first.status !== 'measured' || second.status !== 'measured') return 'unknown';
+  const [a, b] = [first.amount * second.per, second.amount * first.per];
+  const larger = Math.max(Math.abs(a), Math.abs(b));
+  if (larger === 0 || Math.abs(a - b) * 100 < airportSettings.congestion.comparison.sameBelowPercent * larger) return 'same';
+  return a > b ? 'first' : 'second';
+}
+
+export function congestionAirport(airport: Pick<CongestionAirport, 'code' | 'city'>, { measuredDepartures, passengerTakeoffs, monthsWithDelayData }: CongestionRow): CongestionAirport {
+  const covered = measuredDepartures === null || passengerTakeoffs === 0 ? undefined : Math.min(100, (measuredDepartures / passengerTakeoffs) * 100);
+  const isCoverageLow = covered !== undefined && covered < airportSettings.congestion.coverage.warnBelowPercent;
+  return {
+    ...airport, monthsWithDelayData, hasMissingMonths: monthsWithDelayData < MONTHS_IN_YEAR, isCoverageLow,
+    coveragePercent: covered === undefined ? undefined : (isCoverageLow ? Math.floor : Math.round)(covered),
+  };
+}

@@ -11,4 +11,9 @@ export const airportSettings = {
     time: { milesPerHour: 500 },
     notes: { comparedMiles: 2500, namedDestinations: 5 },
   },
+  congestion: {
+    runway: { minLengthFeet: 5000 },
+    comparison: { sameBelowPercent: 10 },
+    coverage: { warnBelowPercent: 50 },
+  },
 } as const;

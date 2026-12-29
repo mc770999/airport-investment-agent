@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { congestionQuestionSchema, congestionSchema } from '@/common/schemas/congestion-schema';
 import { airportCodeSchema, chosenLongFlightRulesSchema, longFlightRulesChangeSchema, longFlightRulesSchema, longFlightSettingsSchema, longFlightsSchema } from '@/common/schemas/long-flight-schema';
 import { rankingSchema } from '@/common/schemas/ranking-schema';
 import { regionSchema } from '@/common/schemas/region-schema';
@@ -12,3 +13,4 @@ export const rankCandidatesSchema = { input: z.object({ region: z.string(), weig
 export const longFlightSettingsActionSchema = { input: z.void(), output: longFlightSettingsSchema };
 export const setLongFlightRulesSchema = { input: z.object({ asked: chosenLongFlightRulesSchema, current: longFlightRulesSchema.optional() }), output: longFlightRulesChangeSchema };
 export const longFlightShareSchema = { input: z.object({ airport: airportCodeSchema, rules: longFlightRulesSchema.optional() }), output: longFlightsSchema };
+export const compareCongestionSchema = { input: congestionQuestionSchema, output: congestionSchema };

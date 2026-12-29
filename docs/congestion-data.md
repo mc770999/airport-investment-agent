@@ -2,7 +2,7 @@
 
 `npm run load:delays` fills `flight_delays`, and `npm run load:runways` fills `runways`. Both refresh the view
 `q2_congestion`, and so does `npm run load:routes`. They are for comparing the congestion of any two of the airports
-with gates. The app does not read them yet.
+with gates. The app reads the view to answer [question 2](question-2.md).
 
 ## The tables
 
