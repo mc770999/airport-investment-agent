@@ -67,6 +67,12 @@ test.each([
   expect(result.data.keys.map(({ provider: id }) => id)).toEqual(order);
 });
 
+test('a saved model that is no longer offered gives way to the default model of a saved key', async () => {
+  jar.set('api-key-openrouter', OPENROUTER_KEY);
+  jar.set(aiSettings.modelCookie.name, 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free');
+  expect(await getAiSetup()).toMatchObject({ ok: true, data: { modelId: 'openrouter:z-ai/glm-5.3:free' } });
+});
+
 test('the visitor cookie cannot be read by scripts', async () => {
   await ensureVisitorId();
   expect(setCookies[0].options).toMatchObject({ httpOnly: true, sameSite: 'lax' });

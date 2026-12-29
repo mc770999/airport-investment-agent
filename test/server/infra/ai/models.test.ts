@@ -27,13 +27,13 @@ async function sentFor(modelId: AiModelId) {
 }
 
 const GLM = 'z-ai/glm-5.3:free';
-const NEMOTRON = 'nvidia/nemotron-3-ultra-550b-a55b:free';
+const INTELLECT = 'prime-intellect/intellect-4:free';
 const GEMMA = 'google/gemma-4-31b-it:free';
 
 test.each([
-  [GLM, [GLM, NEMOTRON, GEMMA]],
-  [NEMOTRON, [NEMOTRON, GLM, GEMMA]],
-  [GEMMA, [GEMMA, GLM, NEMOTRON]],
+  [GLM, [GLM, INTELLECT, GEMMA]],
+  [INTELLECT, [INTELLECT, GLM, GEMMA]],
+  [GEMMA, [GEMMA, GLM, INTELLECT]],
 ])('OpenRouter is asked for %s first and then for the other free models', async (chosen, order) => {
   const body = await sentFor(`openrouter:${chosen}` as AiModelId);
   expect(body.model).toBe(chosen);
