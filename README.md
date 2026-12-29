@@ -29,6 +29,7 @@ cp .env.example .env.local
 | `DATABASE_URL` | Yes | Saved conversations and airport traffic, as the `airport_app` user |
 | `VOICE_GEMINI_API_KEY` | No | A Gemini key only for speech, so that everyone can speak a question |
 | `DATABASE_LOADER_URL` | To load data | Writing the airport data, as the `airport_loader` user |
+| `CRON_SECRET` | Only on Vercel | At least 16 random characters, so only Vercel can start the weekly load |
 | `SUPABASE_URL` | For files | Address of the Supabase project, `https://<project>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | For files | A secret key (`sb_secret_...`) of that project. Only the server uses it |
 
@@ -51,7 +52,8 @@ alter role airport_app login password '<password>';
 alter role airport_loader login password '<another password>';
 ```
 
-Then load the airports, their gates and the traffic, in this order. Run the last one again each month for new data:
+Then load the airports, their gates and the traffic, in this order. On Vercel the new months are added every
+Monday at 06:00 UTC (`vercel.json`):
 
 ```bash
 npm run load:airports
@@ -94,7 +96,7 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/server/agent` | The agent, its instructions and the list of its tools |
 | `src/server/modules` | Business modules. `airports` has the data and the score, `conversations` the saved chats, `files` the files that the agent creates, `voice` spoken questions |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
-| `src/server/infra` | AI providers, API keys, cookies, file storage and document formats |
+| `src/server/infra` | AI providers, API keys, cookies, file storage, document formats and the traffic API |
 | `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | Loading the traffic, and the boundary check |
 | `test` | All tests, in the same folders as the code they test |

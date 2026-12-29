@@ -81,6 +81,19 @@ export function scoreCandidate(airport: Airport, years: YearTotal[], weights: We
 export const scoringRules = (weights: Weights = weightsPercent): ScoringRule[] =>
   FACTS.map((fact) => ({ ...messages.tools.facts[fact], weight: percent(weights[fact]), noPoints: figureText(fact, scales[fact].from), allPoints: figureText(fact, scales[fact].to) }));
 
+export function monthsBefore(month: string, count: number) {
+  const date = new Date(month);
+  date.setUTCMonth(date.getUTCMonth() - count);
+  return date.toISOString().slice(0, 10);
+}
+
+export function withoutNewestMonth(codes: string[], rows: TrafficMonth[]) {
+  const newestMonth = rows.map(({ month }) => month).sort().at(-1);
+  const onTime = new Set(rows.filter(({ month }) => month === newestMonth).map(({ airportCode }) => airportCode));
+  const late = codes.filter((code) => !onTime.has(code));
+  return { newestMonth, late, latePercent: (late.length / codes.length) * 100 };
+}
+
 export function longFlightSettings(): LongFlightSettings {
   const { defaultMiles, defaultFlights, minMiles, maxMiles } = airportSettings.longFlight.rules;
   return { ourRules: { minMiles: defaultMiles, flights: defaultFlights }, minMiles, maxMiles, milesPerHour: airportSettings.longFlight.time.milesPerHour };

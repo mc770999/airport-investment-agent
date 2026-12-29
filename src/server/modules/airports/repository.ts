@@ -1,19 +1,35 @@
 import 'server-only';
-import { and, eq, gt, gte, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNotNull, max, sql } from 'drizzle-orm';
 import type { Airport } from '@/common/types/ranking';
-import { db } from '@/server/db';
+import { db, withLoader } from '@/server/db';
+import { airportSettings } from './config';
 import { airportGates, airports, airportTraffic, q2Congestion, q3LongFlights, q4RouteMonths, states } from './tables';
 import type { AirportPlace, AirportTotal, CongestionRow, FillLevel, LongFlightRoute, RouteMonth, TrafficMonth } from './types';
 
 export const findStatesWithRegion = () => db.select({ code: states.code, region: sql<string>`${states.region}` }).from(states).where(isNotNull(states.region)).orderBy(states.region, states.code);
 
-export const findAirports = (region: string): Promise<Airport[]> =>
+export const findAirports = (region?: string): Promise<Airport[]> =>
   db.select({ code: airports.code, city: airports.city, gates: airportGates.gates }).from(airports)
     .innerJoin(states, eq(states.code, airports.stateCode)).innerJoin(airportGates, eq(airportGates.airportId, airports.id))
-    .where(and(eq(states.region, region), eq(airports.closed, false))).orderBy(airports.code);
+    .where(and(region === undefined ? isNotNull(states.region) : eq(states.region, region), eq(airports.closed, false))).orderBy(airports.code);
 
 export const findTraffic = (codes: string[], years: number): Promise<TrafficMonth[]> =>
   db.select().from(airportTraffic).where(and(inArray(airportTraffic.airportCode, codes), gt(airportTraffic.month, sql`(select max(month) from airport_traffic) - make_interval(years => ${years}::int)`)));
+
+export async function findNewestMonth(): Promise<string | null> {
+  const [{ newestMonth }] = await db.select({ newestMonth: max(airportTraffic.month) }).from(airportTraffic);
+  return newestMonth;
+}
+
+export const saveTraffic = (rows: TrafficMonth[]) =>
+  withLoader((loader) =>
+    loader.transaction(async (save) => {
+      for (let start = 0; start < rows.length; start += airportSettings.traffic.rowsPerInsert) {
+        await save.insert(airportTraffic).values(rows.slice(start, start + airportSettings.traffic.rowsPerInsert))
+          .onConflictDoUpdate({ target: [airportTraffic.airportCode, airportTraffic.month], set: { passengers: sql`excluded.passengers`, seats: sql`excluded.seats` } });
+      }
+    }),
+  );
 
 export const findAirport = (code: string) =>
   db.select({ code: airports.code, city: airports.city }).from(airports)

@@ -17,7 +17,7 @@
     "test": "vitest run",
     "load:airports": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-airports.ts",
     "load:gates": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-gates.ts",
-    "load:traffic": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-traffic.ts",
+    "load:traffic": "tsx --conditions=react-server --env-file=.env.local scripts/load-traffic.ts",
     "load:routes": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-routes.ts",
     "load:delays": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-delays.ts",
     "load:runways": "node --experimental-strip-types --disable-warning=ExperimentalWarning --env-file=.env.local scripts/load-runways.ts"
@@ -57,6 +57,7 @@
     "knip": "^6.59.0",
     "oxc-parser": "^0.162.0",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
