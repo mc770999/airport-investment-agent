@@ -4,10 +4,10 @@ import { dayOf, monthOf } from '@/common/lib/date-text';
 import { fillText } from '@/common/lib/fill-text';
 import { count } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
-import { MethodIntro, MethodNav, MethodQuestion, MethodSection, MethodSources, ScoringTable, SOURCES } from '@/front/features/method/public';
+import { MethodIntro, MethodNav, MethodQuestion, MethodSection, MethodSources, ScoringTable, SOURCE_GROUPS } from '@/front/features/method/public';
 import { getDataPeriods, getLongFlightSettings, getMethodSettings, getScoringRules, getVeryFullSettings } from '@/server/modules/airports/action';
 
-const { title, questions, sourcesTitle, sourceMonths, sources, closureText } = messages.method;
+const { title, questions, sourcesTitle, sourcesNote, sourceMonths, loadedAgain, loaded, sources, closureText } = messages.method;
 const { typesInText } = messages.tools.longFlightShare;
 
 export const metadata: Metadata = { title };
@@ -24,6 +24,10 @@ function filled(text: (typeof questions)['expansion'], values: Values) {
   };
 }
 
+type Part = string | { text: string; href: string };
+
+const withLinks = (template: string, links: Record<string, Part[]>): Part[] => template.split(/\{(\w+)\}/).flatMap((piece, i) => (i % 2 ? links[piece] : [piece]));
+
 function Failures({ results }: { results: ActionResult<unknown>[] }) {
   const codes = new Set(results.flatMap((result) => (result.ok ? [] : [result.code])));
   return [...codes].map((code) => <p key={code} role="alert" className="mb-8 text-destructive">{messages.errors[code]}</p>);
@@ -33,15 +37,25 @@ export default async function HowItWorksPage() {
   const [rules, longFlight, veryFull, method, periods] = await Promise.all([getScoringRules(), getLongFlightSettings(), getVeryFullSettings(), getMethodSettings(), getDataPeriods()]);
 
   const closures = method.ok ? method.data.closures.map((closure) => ({ ...closure, text: fillText(closureText, { airport: closure.airport, from: dayOf(closure.from), until: dayOf(closure.until) }) })) : [];
-  const listed = [
-    ...SOURCES.map(({ name, use, href, ...source }) => {
+  const whenLoaded = { byHand: loaded.byHand, weekly: method.ok ? fillText(loaded.weekly, { months: method.data.trafficRereadMonths }) : undefined };
+  const closureNews = closures.flatMap((closure) => withLinks(sources.closure.text, {
+    airport: [closure.airport],
+    news: closure.sources.flatMap((href, i) => [i ? ', ' : '', { text: new URL(href).hostname.replace('www.', ''), href }]),
+  }));
+  const sourceGroups = SOURCE_GROUPS.map((group) => ({
+    ...group,
+    sources: group.sources.map((source) => {
       const period = 'period' in source && periods.ok ? periods.data[source.period] : undefined;
-      return { name, use, href, months: period && fillText(sourceMonths, { from: monthOf(period.firstMonth), until: monthOf(period.newestMonth) }) };
+      const months = period && fillText(sourceMonths, { from: monthOf(period.firstMonth), until: monthOf(period.newestMonth) });
+      const when = whenLoaded[source.loaded];
+      const links = Object.fromEntries(Object.entries(source.links).map(([key, link]) => [key, [link]]));
+      return {
+        ...source,
+        sentence: withLinks(source.sentence, { ...links, closure: closureNews }),
+        line: [months, when && fillText(loadedAgain, { when })].filter(Boolean).join(' '),
+      };
     }),
-    ...closures.flatMap((closure) => closure.sources.map((href) => ({
-      name: fillText(sources.closure.name, { site: new URL(href).hostname.replace('www.', '') }), use: fillText(sources.closure.use, { closure: closure.text }), href,
-    }))),
-  ];
+  }));
 
   return (
     <main className="mx-auto w-full max-w-6xl px-5">
@@ -100,8 +114,9 @@ export default async function HowItWorksPage() {
       </MethodSection>
 
       <MethodSection id="sources" title={sourcesTitle}>
-        <Failures results={[periods]} />
-        <MethodSources sources={listed} />
+        <p className="mb-8 max-w-3xl text-xl sm:text-2xl">{sourcesNote}</p>
+        <Failures results={[periods, method]} />
+        <MethodSources groups={sourceGroups} />
       </MethodSection>
     </main>
   );

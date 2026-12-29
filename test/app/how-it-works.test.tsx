@@ -1,8 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, expect, test, vi } from 'vitest';
 import HowItWorksPage from '@/app/how-it-works/page';
 import messages from '@/common/messages/en.json';
-import { SOURCES } from '@/front/features/method/public';
+import { fillText } from '@/common/lib/fill-text';
+import { SOURCE_GROUPS } from '@/front/features/method/public';
 import { getDataPeriods, getMethodSettings } from '@/server/modules/airports/action';
 import { airportSettings } from '@/server/modules/airports/config';
 import { RUNWAY_CLOSURES } from '@/server/modules/airports/constants';
@@ -14,6 +16,7 @@ vi.mock('@/server/modules/airports/action', async (importOriginal) => {
 
 const year = { firstMonth: '2025-09-01', newestMonth: '2026-08-01' };
 const failure = { ok: false, code: 'UNEXPECTED', canRetry: true } as const;
+const staticLinks = SOURCE_GROUPS.flatMap(({ sources }) => sources.flatMap(({ href, links }) => [href, ...Object.values<{ href: string }>(links).map((link) => link.href)]));
 const page = async () => renderToStaticMarkup(await HowItWorksPage());
 
 beforeEach(() => {
@@ -55,8 +58,42 @@ test('the page states the limits of the numbers', async () => {
 
 test('every source has a link', async () => {
   const html = await page();
-  const links = [...SOURCES.map(({ href }) => href), ...Object.values(RUNWAY_CLOSURES).flatMap(({ sources }) => sources)];
+  expect(staticLinks).toHaveLength(9);
+  const links = [...staticLinks, ...Object.values(RUNWAY_CLOSURES).flatMap(({ sources }) => sources)];
   for (const href of links) expect(html).toContain(`href="${href.replaceAll('&', '&amp;')}"`);
+});
+
+test('the sources are in two groups of three rows, and only traffic is loaded on the schedule', async () => {
+  const html = await page();
+  const { sourcesTitle, sourcesNote, sourceGroups, sources, loaded, loadedAgain } = messages.method;
+  expect(html).toContain(`>${sourcesTitle}</a>`);
+  expect(html).toContain(sourcesNote);
+  expect(html).toContain('© OpenStreetMap contributors');
+
+  const groups = html.slice(html.indexOf('<section id="sources"')).split('<h3').slice(1);
+  expect(groups).toHaveLength(2);
+  expect(groups[0]).toContain(sourceGroups.main.title);
+  expect(groups[1]).toContain(sourceGroups.collected.title);
+  const rows = groups.map((group) => group.split('<li').slice(1));
+  expect(rows.map((inGroup) => inGroup.length)).toEqual([3, 3]);
+
+  const { crons } = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  expect(crons).toHaveLength(1);
+  expect(crons[0].path).toBe('/api/cron/load-traffic');
+  const [minute, hour, , , weekday] = crons[0].schedule.split(' ');
+  const day = new Date(Date.UTC(2023, 0, 1 + Number(weekday))).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
+  expect(loaded.weekly).toContain(`every ${day} at ${hour.padStart(2, '0')}:${minute.padStart(2, '0')} UTC`);
+
+  const weekly = fillText(loaded.weekly, { months: airportSettings.traffic.rereadMonths });
+  expect(rows[0][0]).toContain(sources.traffic.title);
+  expect(rows[0][0]).toContain(fillText(loadedAgain, { when: weekly }));
+  for (const row of rows.flat().slice(1)) expect(row).toContain(fillText(loadedAgain, { when: loaded.byHand }));
+
+  const [runwayRow, gateRow, airportRow] = rows[1];
+  expect(runwayRow).toContain(sources.runways.links.faaAirports);
+  for (const { sources: news } of Object.values(RUNWAY_CLOSURES)) for (const link of news) expect(runwayRow).toContain(`href="${link}"`);
+  expect(gateRow).toContain(`>${sources.gates.links.worcester}</a>`);
+  expect(airportRow).toContain(`>${sources.airports.links.census}</a>`);
 });
 
 test('a failed settings action shows the error text', async () => {
@@ -64,7 +101,7 @@ test('a failed settings action shows the error text', async () => {
   const html = await page();
   expect(html).toContain(messages.errors.UNEXPECTED);
   expect(html).not.toContain(messages.method.questions.congestion.shows);
-  expect(html).toContain(SOURCES[0].href);
+  expect(html).toContain(staticLinks[0]);
 });
 
 test('without the months the sources are still listed, with the reason', async () => {
@@ -72,5 +109,5 @@ test('without the months the sources are still listed, with the reason', async (
   const html = await page();
   expect(html).toContain(messages.errors.AIRPORT_DATA_MISSING);
   expect(html).not.toContain('Months used');
-  expect(html).toContain(SOURCES[0].href);
+  expect(html).toContain(staticLinks[0]);
 });

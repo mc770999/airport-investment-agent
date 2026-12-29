@@ -211,6 +211,7 @@ export function methodSettings(): MethodSettings {
   const { traffic, score, gateCheck, longFlight, congestion, unmetDemand } = airportSettings;
   return {
     monthsInPeriod: MONTHS_IN_YEAR,
+    trafficRereadMonths: traffic.rereadMonths,
     expansion: { comparedYears: traffic.comparedYears, closeBelowPoints: score.closeBelowPoints, ...gateCheck },
     congestion: {
       rules: congestionRules(), closeBelowPoints: congestion.score.closeBelowPoints, sameBelowPercent: congestion.comparison.sameBelowPercent,
