@@ -1,3 +1,5 @@
+import messages from '@/common/messages/en.json';
+
 export const AI_PROVIDERS = [
   {
     id: 'google',
@@ -7,6 +9,7 @@ export const AI_PROVIDERS = [
     transcriptionModel: 'google:gemini-transcribe-1',
     keyPageUrl: 'https://aistudio.google.com/apikey',
     keyPattern: /AIza[\w-]{35}|AQ\.[\w.-]{20,}/,
+    note: null,
   },
   {
     id: 'openai',
@@ -16,6 +19,7 @@ export const AI_PROVIDERS = [
     transcriptionModel: 'openai:gpt-4o-mini-transcribe',
     keyPageUrl: 'https://platform.openai.com/api-keys',
     keyPattern: /(?:(?<![A-Za-z])sk-|sk-(?=[\w-]*[A-Z\d]))(?!ant-|or-v1-)[\w-]{20,}/,
+    note: null,
   },
   {
     id: 'anthropic',
@@ -25,6 +29,7 @@ export const AI_PROVIDERS = [
     transcriptionModel: null,
     keyPageUrl: 'https://platform.claude.com/settings/keys',
     keyPattern: /sk-ant-[\w-]{20,}/,
+    note: null,
   },
   {
     id: 'openrouter',
@@ -38,6 +43,7 @@ export const AI_PROVIDERS = [
     transcriptionModel: null,
     keyPageUrl: 'https://openrouter.ai/settings/keys',
     keyPattern: /sk-or-v1-[\da-f]{20,}/,
+    note: messages.chat.apiKey.freeModelsNote,
   },
 ] as const;
 
