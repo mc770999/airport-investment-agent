@@ -1,3 +1,4 @@
+import { loadSettings } from './config.ts';
 import type { RouteMonth } from './route-file.ts';
 
 const MEASURES = ['flights', 'passengers', 'seats'] as const;
@@ -28,3 +29,11 @@ export function compareTraffic(routes: RouteMonth[], airportMonths: AirportMonth
   });
   return { kept, newestApiMonth, missing, differences, compared: airportMonths.length };
 }
+
+export function findTooLargeDifferences(differences: Difference[], newestApiMonth: string) {
+  const { maxOlderMonthDifferencePercent, maxNewestMonthDifferencePercent } = loadSettings.routes;
+  return differences.filter(({ month, percent }) => percent > (month === newestApiMonth ? maxNewestMonthDifferencePercent : maxOlderMonthDifferencePercent));
+}
+
+export const describeDifferences = (differences: Difference[]) =>
+  differences.map(({ airportCode, month, measure, percent }) => `${airportCode} ${month} ${measure} differs by ${percent.toFixed(2)}%`).join(', ');

@@ -1,6 +1,6 @@
-import { flightRoutes, q1Expansion, q2Congestion, q3LongFlights, q4RouteMonths } from '../src/server/modules/airports/tables.ts';
+import { flightRoutes, airportAnnualTraffic, airportCongestion, routeAnnualTotals, routeMonthlyPassengers } from '../src/server/modules/airports/tables.ts';
 import { fetchAirportMonths } from './lib/airport-api.ts';
-import { compareTraffic } from './lib/compare-traffic.ts';
+import { compareTraffic, describeDifferences, findTooLargeDifferences } from './lib/compare-traffic.ts';
 import { loadSettings } from './lib/config.ts';
 import { connectLoader, findCodesWithGates, inParts } from './lib/database.ts';
 import { downloadRouteFile, readRoutes, type RouteMonth } from './lib/route-file.ts';
@@ -21,14 +21,16 @@ const { kept, newestApiMonth, missing, differences, compared } = compareTraffic(
 console.log(`${compared} airport months compared, until ${newestApiMonth}. Newer months in the route file are left out`);
 console.table(differences);
 if (kept.length === 0 || missing.length > 0) throw new Error(`Nothing was saved. ${missing.join(', ') || 'There are no routes'}`);
+const tooLarge = findTooLargeDifferences(differences, newestApiMonth);
+if (tooLarge.length > 0) throw new Error(`Nothing was saved. ${describeDifferences(tooLarge)}`);
 
 await db.transaction(async (save) => {
   await save.delete(flightRoutes);
   await inParts(kept, (part) => save.insert(flightRoutes).values(part));
-  await save.refreshMaterializedView(q1Expansion);
-  await save.refreshMaterializedView(q2Congestion);
-  await save.refreshMaterializedView(q3LongFlights);
-  await save.refreshMaterializedView(q4RouteMonths);
+  await save.refreshMaterializedView(airportAnnualTraffic);
+  await save.refreshMaterializedView(airportCongestion);
+  await save.refreshMaterializedView(routeAnnualTotals);
+  await save.refreshMaterializedView(routeMonthlyPassengers);
 });
 await db.$client.end();
 console.log(`${kept.length} rows saved for ${airports.size} airports`);

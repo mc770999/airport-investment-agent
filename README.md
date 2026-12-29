@@ -5,6 +5,9 @@ added flight and passenger capacity. In the app it is called Airport Advisor.
 
 Code calculates every figure and score from public data. The AI chooses the calculation and explains the result.
 
+**Live app:** [wonderful.menachemcohen.com](https://wonderful.menachemcohen.com). It is already deployed on Vercel,
+so you can use it without installing anything. To get answers, add your own AI key in the chat.
+
 **Start here:** [Architecture and design](docs/architecture.md): scoring method, tradeoffs, and how AI is used.
 
 ## Questions it answers
@@ -21,6 +24,8 @@ Users can ask follow-ups, change weights and limits, ask for files, and speak a 
 Built with Next.js, TypeScript, the Vercel AI SDK, Postgres (Supabase) and Drizzle.
 
 ## Run it
+
+These steps are only needed to run the app on your own computer.
 
 You need Node 22.13 or newer and Postgres 17 or newer (we use Supabase).
 
@@ -40,11 +45,12 @@ cp .env.example .env.local
 | `SUPABASE_URL` | For files | Address of the Supabase project, `https://<project>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | For files | A secret key (`sb_secret_...`) of that project. Only the server uses it |
 
-The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI or Anthropic key.
+The site has no AI key of its own for answers. The chat asks each person for a Gemini, OpenAI, Anthropic or OpenRouter key.
+The OpenRouter models are free open models with daily limits, and their providers may keep or train on questions.
 
 A question can also be spoken: the recording becomes text in the question box, to check before sending.
 It uses the person's own Gemini or OpenAI key, or `VOICE_GEMINI_API_KEY` when they have neither. Recordings are not saved.
-The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this without saving the address.
+The site's key can be used 20 times a day from one network address. The table `voice_uses` counts this for each user, without saving the address.
 
 The agent can create Excel, CSV, PDF and Markdown files. For this, create a **private** bucket named
 `agent-files` in Supabase Storage. Files are saved as `<conversation id>/<message id>/<file id>_<name>` and
@@ -68,15 +74,17 @@ Run these in this order, because later loads need data from earlier ones.
 ```bash
 npm run load:airports   # airports, states, cities
 npm run load:gates      # gate counts
-npm run load:traffic    # passengers and seats, for question 1
-npm run load:routes     # traffic of each route, for questions 2, 3 and 4
+npm run load:routes     # traffic of each route, for all four questions
 npm run load:delays     # delays, for questions 2 and 4
 npm run load:runways    # runways, for question 2
 ```
 
-On Vercel, a weekly job (Mondays 06:00 UTC, `vercel.json`) adds new months for `load:traffic` only. Run the other
-loads again by hand to get newer data. More: [Flight routes](docs/flight-routes.md),
-[Congestion data](docs/congestion-data.md).
+The app's answers use only these loads, and they run only by hand. Run them again to get newer data. `load:routes`
+reads the BTS T-100 Segment file and checks it against the BTS traffic API. More:
+[Flight routes](docs/flight-routes.md), [Congestion data](docs/congestion-data.md).
+
+`npm run load:traffic` saves the figures of the traffic API in `airport_traffic`, and on Vercel a job adds the new
+months every Monday at 06:00 UTC (`vercel.json`). No answer reads that table now.
 
 ### 4. Start
 
@@ -105,9 +113,9 @@ GitHub Actions is set up to run both, plus `npm run build`, on every pull reques
 | `src/server/modules` | Business modules. `airports` has the data and the calculations, `conversations` the saved chats, `files` the files that the agent creates, `voice` spoken questions |
 | `src/server/db` | Connection and migrations. Each module defines its tables in its `tables.ts` |
 | `src/server/infra` | AI providers, API keys, cookies, file storage, document formats and the traffic API |
-| `src/common` | Shared types, data and screen texts (`messages/en.json`) |
+| `src/common` | Shared types, data and all screen texts (`messages/en.json`) |
 | `scripts` | The data loaders, and the boundary check |
-| `test` | All tests |
-| `docs` | [Architecture](docs/architecture.md), one page for each question, and research notes from before the build |
+| `test` | All tests, in the same folders as the code they test |
+| `docs` | [Architecture](docs/architecture.md), one page for each question, [database diagrams](docs/database.md), and research notes from before the build |
 
 Photo credits: [src/front/photos/CREDITS.md](src/front/photos/CREDITS.md).

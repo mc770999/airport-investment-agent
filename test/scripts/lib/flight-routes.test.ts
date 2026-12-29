@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { compareTraffic } from '../../../scripts/lib/compare-traffic';
+import { compareTraffic, findTooLargeDifferences } from '../../../scripts/lib/compare-traffic';
 import { readRoutes } from '../../../scripts/lib/route-file';
 
 const HEADERS = '"ORIGIN","DEST","DEST_COUNTRY","YEAR","MONTH","AIRCRAFT_CONFIG","DISTANCE","DEPARTURES_PERFORMED","PASSENGERS","SEATS"';
@@ -32,4 +32,11 @@ test('every difference with the airport API is listed, and newer months are left
 test('a month that only one source has is named', () => {
   const { missing } = compareTraffic(routes, [{ airportCode: 'BOS', month: '2026-07-01', flights: 1, passengers: 1, seats: 1 }, { airportCode: 'BOS', month: '2026-09-01', flights: 7, passengers: 700, seats: 800 }]);
   expect(missing).toEqual(['BOS 2026-07-01 is not in the route file', 'BOS 2026-08-01 is not in the airport API']);
+});
+
+const difference = (month: string, percent: number) => ({ airportCode: 'BOS', month, measure: 'seats' as const, api: 100, file: 100, percent });
+
+test('the newest month may differ by up to 1%, older months not at all', () => {
+  const differences = [difference('2026-08-01', 0.99), difference('2026-08-01', 1), difference('2026-08-01', 1.01), difference('2026-07-01', 0.001)];
+  expect(findTooLargeDifferences(differences, '2026-08-01')).toEqual(differences.slice(2));
 });

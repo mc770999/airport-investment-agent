@@ -77,6 +77,7 @@
       "saved": "{provider} key added. The AI cannot see it.",
       "privacy": "Keys stay in protected cookies in this browser for 30 days. They are never added to the conversation, so the AI does not see them.",
       "removeOf": "Remove the {provider} key",
+      "freeModelsNote": "Your questions go through OpenRouter to the company that runs the model. Free models may keep your questions or train on them. If your OpenRouter privacy settings do not allow this, a free model may not answer.",
       "status": {
         "set": "Set",
         "notSet": "Not set"
@@ -88,7 +89,8 @@
       "choose": "Model: {model}",
       "cost": {
         "lower": "Lower cost",
-        "higher": "Higher cost"
+        "higher": "Higher cost",
+        "free": "Free"
       },
       "addKey": "Add API key",
       "manageKeys": "API keys"
@@ -200,12 +202,12 @@
     "facts": {
       "passengersPerGate": {
         "name": "Passengers per gate",
-        "measure": "Boarding passengers in the last 12 months, divided by the number of gates.",
+        "measure": "Passengers on departing flights in the last 12 months, divided by the number of gates.",
         "why": "Busy gates are the most direct public sign that a terminal needs more room, so this counts the most."
       },
       "growth": {
         "name": "Growth a year",
-        "measure": "Average yearly growth in boarding passengers since the first year without COVID.",
+        "measure": "Average yearly growth in passengers from the first of the compared years to the last.",
         "why": "An expansion takes years, so steady growth matters more than one good year."
       },
       "seatsFilled": {
@@ -215,7 +217,7 @@
       },
       "lastYear": {
         "name": "Last 12 months",
-        "measure": "Change in boarding passengers against the 12 months before.",
+        "measure": "Change in passengers against the 12 months before.",
         "why": "Shows if the growth is still going on. One year can be unusual, so this counts the least."
       }
     },
@@ -279,7 +281,7 @@
         "equal": "Scores less than {points} points apart count as about equal."
       },
       "sources": {
-        "traffic": "Passengers and seats: US Department of Transportation, T-100, data until {until}.",
+        "traffic": "Passengers and seats: US Department of Transportation, T-100 Segment, data until {until}. We load this file by hand and check it against the BTS traffic API.",
         "gates": "Gates: © OpenStreetMap contributors, with Worcester from Wikipedia. Counted in December 2026."
       }
     },
@@ -305,7 +307,7 @@
         "seatsFilled": "Seats filled",
         "fullestMonth": "Fullest month",
         "veryFull": "Passengers in very full months of a route ({limit} or more)",
-        "estimate": "Passengers without a seat on their first choice, a year (upper limit)",
+        "estimate": "Passengers without a seat on their first choice, a year (rough estimate)",
         "share": "The same, as a share of passengers"
       },
       "fullestMonth": "{percent} in {month}",
@@ -315,12 +317,12 @@
         "seatsFilled": "Real number. {passengers} passengers on {seats} seats.",
         "veryFull": "Real number, with our choice of limit. A route is very full in a month when {limit} or more of its seats are filled. Our limit is {ours}.",
         "estimate": "Estimate. From how full each route is in each month, if demand on one flight differs from the average by {low} (low) to {high} (high). A fill above {cap} counts as {cap}.",
-        "upperLimit": "Upper limit: most of these people took another flight and are already counted as passengers.",
+        "rough": "A rough model result: it depends on our assumption, and the real number can be lower or higher. We assume that many of these people took another flight.",
         "typical": "Median of {count} other airports with {passengers} passengers a year or more, with the same method. A difference below {percent} counts as about the same."
       },
       "summary": {
         "real": "{airport} filled {filled} of its seats, and {share} of its passengers flew on a route in a month when {limit} or more of the seats were filled.",
-        "estimate": "Estimate, an upper limit: about {passengers} passengers a year did not get a seat on their first-choice flight ({share} of passengers). Most of them took another flight and are already counted.",
+        "estimate": "Estimate: about {passengers} passengers a year did not get a seat on their first-choice flight ({share} of passengers). This is a rough model result that depends on our assumption, so the real number can be lower or higher. We assume that many of them took another flight.",
         "higher": "That is higher than at a typical large airport ({range}).",
         "lower": "That is lower than at a typical large airport ({range}).",
         "same": "That is about the same as at a typical large airport ({range}).",
@@ -380,7 +382,7 @@
       },
       "limitsTitle": "Limits",
       "limits": {
-        "upperLimit": "This is not the number of lost passengers. Most of these people took another flight.",
+        "notLost": "This is not the number of lost passengers. We assume that many of these people took another flight.",
         "unchecked": "Nobody records who wanted to fly and could not, so the estimate cannot be checked.",
         "spread": "The real spread of demand is not public.",
         "missing": "It does not see high prices, routes that do not exist or airline limits such as crews and planes.",
@@ -559,7 +561,7 @@
           "numbers": "{airport}: {amount} minutes of delay over {per} arriving flights."
         },
         "takeoffsPerRunway": {
-          "meaning": "Estimate. All takeoffs in these months, cargo planes too, divided by the runways of at least {feet} feet.",
+          "meaning": "Estimate. Airline takeoffs in these months, passenger and cargo, divided by the runways of at least {feet} feet. Private and military flights are not counted.",
           "numbers": "{airport}: {amount} takeoffs on {per} runways.",
           "onePer": "{airport}: {amount} takeoffs on 1 runway."
         },
@@ -610,19 +612,199 @@
   },
   "method": {
     "title": "How it works",
-    "intro": "Code calculates every score from public data. AI chooses the calculation and explains the result.",
-    "sections": {
-      "score": "How an airport gets its score",
-      "weights": "Use your own weights",
-      "sources": "Where the data comes from",
-      "limits": "What it cannot tell you"
+    "intro": "Code calculates every number from public data. AI picks the calculation and its inputs, and explains the result. Real numbers and estimates are kept apart, and the main estimates are labelled.",
+    "navigation": "On this page",
+    "parts": {
+      "shows": "What the answer shows",
+      "steps": "How it is calculated",
+      "numbers": "Real numbers and estimates",
+      "real": "Real numbers",
+      "estimates": "Estimates",
+      "choices": "Our own choices",
+      "change": "What you can change in the chat",
+      "example": "For example, ask:",
+      "cannot": "What it cannot tell you"
     },
-    "score": [
-      "Each fact gives points on a fixed scale. Halfway along the scale gives half of the points.",
-      "The four parts add up to a score from 0 to 100. A higher score means a stronger candidate for terminal expansion.",
-      "Growth, seats filled and the last 12 months are calculated only from official data. Passengers per gate is an estimate, because volunteers count most of the gates. To see the ranking without them, ask for 0% on passengers per gate.",
-      "In the chat, open “Why?” next to an airport to see the real numbers, the estimates and its points for each fact."
-    ],
+    "questions": {
+      "expansion": {
+        "title": "Terminal expansion",
+        "question": "Which airports in a region are strong candidates for terminal expansion?",
+        "shows": "A ranked list of the airports in one US region, each with a score from 0 to 100. A higher score means a stronger candidate.",
+        "steps": [
+          "We take four facts about each airport: passengers per gate, growth a year, seats filled and the last {months} months.",
+          "Each fact gives points on a fixed scale. Halfway along the scale gives half of the points.",
+          "The four parts add up to the score. In the chat, open “Why?” next to an airport to see its real numbers, estimates and points."
+        ],
+        "real": [
+          "Passengers and seats on departing flights, from official data.",
+          "Growth a year, seats filled and the last {months} months. They are calculated only from that data."
+        ],
+        "estimates": [
+          "Passengers per gate, because volunteers count most of the gates.",
+          "The score, because we chose the weights and the scales."
+        ],
+        "choices": [
+          "The weights and the scales in the table are our own judgment, not an industry standard.",
+          "Growth compares the first and last of {years} years of {months} months each. If an airport was still recovering from COVID in the first one, its growth can look higher.",
+          "Scores less than {closePoints} points apart count as about equal.",
+          "With {fewGates} gates or fewer, the result also shows the score with {extraGates} more gates."
+        ],
+        "change": [
+          "The weights. Without a number, you get a few percentages to choose from.",
+          "Weights that you do not name share the rest in the same proportion as ours.",
+          "The result always shows the weights it used, and the score with our weights next to it.",
+          "The region."
+        ],
+        "example": "Make growth 50%",
+        "cannot": [
+          "It covers the 50 states and Washington, DC, not the territories, one Census division at a time, such as New England or Pacific. Airports without a known gate count or with missing months are left out.",
+          "It is a first screening. It does not predict profit, because project costs are not public.",
+          "It cannot see whether security, check-in or baggage areas are full.",
+          "Runways are not checked. If they are the limit, more gates may not bring more flights.",
+          "At a small airport, one gate more or less changes the score a lot. The result says when to check this."
+        ]
+      },
+      "congestion": {
+        "title": "Congestion",
+        "question": "Which of two airports is more congested, for example Los Angeles or Santa Ana?",
+        "shows": "The two airports side by side on four measures, which one is worse on each, and then a total score from 0 to 100. A higher score means more congested.",
+        "steps": [
+          "Late flights: the share of departures that left the gate 15 minutes late or more.",
+          "Waiting for takeoff: the extra minutes from gate to takeoff, compared with a quiet time at the same airport.",
+          "Air traffic delay: the minutes of delay per arriving flight that airlines put down to air traffic.",
+          "Takeoffs per runway: airline takeoffs in {months} months, passenger and cargo, divided by the long runways. Private and military flights are not counted.",
+          "Each measure gives points on a fixed scale, and the four add up to the score."
+        ],
+        "real": [
+          "Late flights and air traffic delay, as reported by the larger US airlines. Waiting for takeoff is our own sum from their taxi times."
+        ],
+        "estimates": [
+          "Takeoffs per runway, a simple stand-in for how busy the runways are.",
+          "The total score, because we chose the weights and the scales."
+        ],
+        "choices": [
+          "The weights and the scales in the table are our own judgment, not an industry standard.",
+          "A quiet time is what the fastest {quiet}% of flights needed from gate to takeoff, at the same airport and month.",
+          "Only runways of at least {feet} feet are counted.",
+          "A difference below {same}% counts as about the same.",
+          "Scores less than {closePoints} points apart count as about equal.",
+          "The result warns when delay data covers less than {coverage}% of an airport’s passenger flights."
+        ],
+        "change": [
+          "The weights. They are kept apart from the weights of terminal expansion.",
+          "Which of the four measures to compare. The formulas and scales stay fixed.",
+          "The AI chooses weights only when you ask it to, and the result says so."
+        ],
+        "example": "Make waiting for takeoff 40%",
+        "cannot": [
+          "Delay data covers only flights inside the US by the larger US airlines, not international flights or foreign, cargo and small airlines.",
+          "Cancelled flights are not counted in any measure.",
+          "Some delay from bad weather is counted as air traffic delay.",
+          "Runways that cross cannot all be used at once, so an airport with many runways looks less busy than it is.",
+          "An airport that is slow all day looks better on waiting than it is.",
+          "It cannot see crowding inside the terminal or at security, and it shows no trend over the years."
+        ]
+      },
+      "longFlights": {
+        "title": "Long flights",
+        "question": "What share of the flights leaving an airport are long flights, also called long haul?",
+        "shows": "The share of long flights for passenger flights, cargo flights and both, with the largest long destinations.",
+        "steps": [
+          "We take the flights that left the airport in the newest {months} months of data.",
+          "Each flight is a passenger flight or a cargo flight. Non-cargo flights are left out when their route had no seats in a whole month.",
+          "A flight is long when its distance is at or above the limit.",
+          "Share = long flights ÷ all flights of the chosen type."
+        ],
+        "real": [
+          "The number of flights and their distances, from official data.",
+          "The share, for the limit and the flight type that the result names."
+        ],
+        "estimates": [
+          "Only a limit given in hours: it is turned into miles at {speed} miles an hour, and wind changes the real flight time."
+        ],
+        "choices": [
+          "A flight is long from {miles} miles. There is no official distance.",
+          "We answer for {flights}, because they use the passenger terminal. Cargo is shown next to them.",
+          "The result also shows the share at {comparedMiles} miles, and up to {destinations} largest destinations."
+        ],
+        "change": [
+          "The limit, from {minMiles} to {maxMiles} miles, or in hours.",
+          "The flights counted: passenger, cargo or both.",
+          "The result shows your answer and ours."
+        ],
+        "example": "Count flights of 5 hours or more, including cargo",
+        "cannot": [
+          "Some flights marked as passenger flights have very few seats, so the passenger share may be a little high.",
+          "Flights with no distance in the data stay in the total and are never counted as long.",
+          "It counts departing flights, not arriving flights, passengers or tons of cargo.",
+          "It shows the newest {months} months only, not a trend."
+        ]
+      },
+      "unmetDemand": {
+        "title": "Unmet demand",
+        "question": "How many passengers did not get a seat at an airport, and why?",
+        "shows": "First how full the departing flights are, then an estimated range of passengers a year who did not get a seat on their first-choice flight, then clues about why.",
+        "steps": [
+          "Seats filled: passengers ÷ seats on departing flights in the newest {months} months, for the airport, each month and each route.",
+          "Very full: the share of passengers who flew on a route in a month with {veryFull}% or more of the seats filled.",
+          "Estimate: we assume demand on one flight differs from the average by {low}% (low end) to {high}% (high end). So some flights sell out even when the month is well below full, and from each route’s seats filled we work out how many people that turned away.",
+          "Comparison: the same estimate for the other airports with {largeAirport} departing passengers a year or more. The middle one of them is the typical large airport.",
+          "Clues: the routes with the largest estimates, delays, a known runway closure and nearby airports."
+        ],
+        "real": [
+          "Passengers, seats and seats filled.",
+          "The share of passengers in very full months of a route.",
+          "Delays, and the seats filled at nearby airports."
+        ],
+        "estimates": [
+          "The passengers without a seat, always shown as a range.",
+          "It is a rough model result that depends on our assumption: the real number can be lower or higher. We assume many of these people took another flight, so do not read them as lost passengers."
+        ],
+        "choices": [
+          "The spread of {low}% to {high}%. It changes the estimate the most.",
+          "A route month fuller than {cap}% counts as {cap}%, so that a nearly full route does not give extreme numbers.",
+          "A route month with fewer than {minFlights} flights is left out. So seats filled can differ from the terminal expansion answer, which counts every flight.",
+          "Very full from {veryFull}%. A large route has {largeRoute} passengers a year or more.",
+          "A difference below {same}% from the typical large airport counts as about the same.",
+          "Nearby means within {nearbyMiles} miles in a straight line, with {nearbyPassengers} passengers a year or more.",
+          "The clues show up to {shownRoutes} routes."
+        ],
+        "change": [
+          "What counts as very full, from {minPercent}% to {maxPercent}%. This does not change the estimate."
+        ],
+        "example": "Count a route as very full from 90%",
+        "cannot": [
+          "Nobody records who wanted to fly and could not, so the estimate cannot be checked.",
+          "It does not see high prices, routes that do not exist or airline limits such as crews and planes.",
+          "A clue shows what happened at the same time. It is not proof of a cause.",
+          "Runway closures are known only where we entered them: {closures}. Other causes are not tracked: SFO says an FAA change to landing rules, made when that closure began and only partly eased, caused more delay than the runway work.",
+          "An airport with no route month of {minFlights} flights cannot be estimated. That does not mean zero."
+        ]
+      }
+    },
+    "closureText": "{airport}, {from} to {until}",
+    "congestionFacts": {
+      "lateFlights": {
+        "name": "Late flights",
+        "measure": "Departures that left the gate 15 minutes late or more.",
+        "why": "Shows how often flights leave late."
+      },
+      "waiting": {
+        "name": "Waiting for takeoff",
+        "measure": "Extra minutes from gate to takeoff, for each flight.",
+        "why": "Planes queue when the airport cannot take them fast enough."
+      },
+      "airTrafficDelay": {
+        "name": "Air traffic delay",
+        "measure": "Minutes of delay for each arriving flight.",
+        "why": "Delay the airline blamed on air traffic, not on itself."
+      },
+      "takeoffsPerRunway": {
+        "name": "Takeoffs per runway",
+        "measure": "Airline takeoffs a year on each long runway. An estimate.",
+        "why": "Shows how hard airlines use the runways."
+      }
+    },
     "table": {
       "fact": "Fact",
       "weight": "Weight",
@@ -630,21 +812,49 @@
       "allPoints": "All points from",
       "why": "Why it counts"
     },
-    "weights": [
-      "The weights are our own judgment. You can choose others in the chat, for example: “Make growth 50%”. Without a number, you get a few percentages to choose from.",
-      "Weights that you do not name share the rest in the same proportion as ours.",
-      "The result always shows the weights it used, and the score with our weights next to it."
-    ],
+    "sourcesTitle": "Sources",
+    "sourceMonths": "Months used: {from} to {until}.",
     "sources": {
-      "traffic": "Passengers and seats for each airport and month",
-      "gates": "Gates at each airport. Worcester comes from Wikipedia"
-    },
-    "limits": [
-      "It covers the US only, one region at a time, and only airports with a known gate count.",
-      "It is a first screening. It does not predict profit, because project costs are not public.",
-      "It cannot see whether security, check-in or baggage areas are full.",
-      "Runways are not checked. If they are the limit, more gates may not bring more flights.",
-      "At a small airport, one gate more or less changes the score a lot. The result says when to check this."
-    ]
+      "expansion": {
+        "name": "BTS T-100 Segment, four years",
+        "use": "Passengers and seats for each airport and month. Used for terminal expansion. We load this file by hand and check it against the BTS T-100 by airport traffic API."
+      },
+      "routes": {
+        "name": "BTS T-100 Segment",
+        "use": "Flights, passengers, seats, distance and type of plane for each route and month. Used for long flights and unmet demand, and for the takeoffs in congestion."
+      },
+      "delays": {
+        "name": "BTS On-Time Performance",
+        "use": "Each flight inside the US by the larger US airlines: late departures, time to takeoff and causes of delay. Used for congestion and unmet demand."
+      },
+      "airports": {
+        "name": "BTS airport list (Master Coordinate)",
+        "use": "Airport names, cities, states, locations and closed airports. Used by all four questions."
+      },
+      "runways": {
+        "name": "FAA runways",
+        "use": "The length of each runway. Used for congestion."
+      },
+      "runwayAirports": {
+        "name": "FAA airports",
+        "use": "Matches each of our airports to its FAA runways. Used for congestion."
+      },
+      "gates": {
+        "name": "OpenStreetMap",
+        "use": "Gates at each airport, mapped by volunteers. Used for terminal expansion. Only airports with a known gate count are covered in all four questions, and US territories are not. © OpenStreetMap contributors."
+      },
+      "regions": {
+        "name": "US Census Bureau divisions",
+        "use": "Groups the states into the nine regions that terminal expansion ranks."
+      },
+      "worcester": {
+        "name": "Wikipedia: Worcester Regional Airport",
+        "use": "The gate count of Worcester, which we checked by hand."
+      },
+      "closure": {
+        "name": "News report ({site})",
+        "use": "News on the runway closure ({closure}), a clue in unmet demand."
+      }
+    }
   }
 }

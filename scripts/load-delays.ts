@@ -1,5 +1,5 @@
 import { max } from 'drizzle-orm';
-import { flightDelays, flightRoutes, q2Congestion } from '../src/server/modules/airports/tables.ts';
+import { flightDelays, flightRoutes, airportCongestion } from '../src/server/modules/airports/tables.ts';
 import { loadSettings } from './lib/config.ts';
 import { connectLoader, findCodesWithGates, inParts } from './lib/database.ts';
 import { downloadOnTimeFile, findNewestPublishedMonth, monthsToLoad, readDelays, unzipOnTimeFile, type FlightDelay } from './lib/on-time.ts';
@@ -26,7 +26,7 @@ for (let start = 0; start < months.length; start += parallelDownloads) {
 await db.transaction(async (save) => {
   await save.delete(flightDelays);
   await inParts(delays, (part) => save.insert(flightDelays).values(part));
-  await save.refreshMaterializedView(q2Congestion);
+  await save.refreshMaterializedView(airportCongestion);
 });
 await db.$client.end();
 const measured = new Set(delays.map(({ airportCode }) => airportCode));

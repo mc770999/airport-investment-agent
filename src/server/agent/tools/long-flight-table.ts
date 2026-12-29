@@ -1,9 +1,10 @@
+import { monthOf } from '@/common/lib/date-text';
 import { fillText } from '@/common/lib/fill-text';
 import { count, percent } from '@/common/lib/number-text';
 import messages from '@/common/messages/en.json';
 import type { LongFlightCount, LongFlights } from '@/common/types/long-flight';
 import type { TableResult } from '@/common/types/tool-result';
-import { labelOf, monthOf } from './words';
+import { labelOf } from './words';
 
 const text = messages.tools.longFlightShare;
 const SMALLEST_SHOWN_PERCENT = 0.1;

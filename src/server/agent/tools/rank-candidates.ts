@@ -7,7 +7,7 @@ import type { Region } from '@/common/types/region';
 import { fillText } from '@/common/lib/fill-text';
 import type { TableResult } from '@/common/types/tool-result';
 import { weightsSchema } from '@/common/schemas/weights-schema';
-import { rankCandidates } from '@/server/modules/airports/action';
+import { rankExpansionCandidates } from '@/server/modules/airports/action';
 import { candidatesTable } from './candidates-table';
 
 const text = messages.tools.rankCandidates;
@@ -20,7 +20,7 @@ export const rankCandidatesTool = (regions: Region[]) => tool({
   inputSchema: z.object({ region: regionInput(regions) }),
   contextSchema: z.object({ weights: weightsSchema.optional() }),
   execute: async ({ region }, { context }): Promise<ActionResult<TableResult>> => {
-    const result = await rankCandidates({ region, weights: context.weights });
+    const result = await rankExpansionCandidates({ region, weights: context.weights });
     return result.ok ? { ok: true, data: candidatesTable(result.data) } : result;
   },
 });

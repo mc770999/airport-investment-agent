@@ -94,7 +94,7 @@ All three read the same settings as the calculation, so they cannot say somethin
 
 | Data | Source | How we get it |
 |---|---|---|
-| Passengers and seats by month | US Department of Transportation, [T-100 by airport](https://data.bts.gov/d/r495-tyji) | One API request, saved in one table. `npm run load:traffic` loads five years. Every Monday, Vercel loads only from two months before the last saved month until now |
+| Passengers and seats by month | US Department of Transportation, [T-100 Segment](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FMG&QO_fu146_anzr=Nv4%20Pn44vr45) | `npm run load:routes`, by hand, loads five years into `flight_routes`. The view `airport_annual_traffic` has the four years of each airport |
 | Airports, cities and states | US Department of Transportation, [Master Coordinate table](https://www.transtats.bts.gov/DL_SelectFields.aspx?gnoyr_VQ=FLL&QO_fu146_anzr=N8vn6v10%20f722146%20gnoyrf) | Saved in `airports`, `states` and `regions`: `npm run load:airports` |
 | Gates | OpenStreetMap, and Wikipedia for Worcester, counted in December 2026 | Saved in `airport_gates`, with the source of each count: `npm run load:gates` |
 
@@ -102,34 +102,30 @@ All three read the same settings as the calculation, so they cannot say somethin
 `rankCandidates`, from the 9 Census divisions. Their names and states come from the tables `regions` and `states`. New England has 11 such airports, and the US has 227. The scales are
 the same everywhere, so scores from two regions can be compared.
 
-**Why the weekly job reads two saved months again:** airlines can report late, so a saved month can still change.
-A correction to an older month needs `npm run load:traffic`.
+**The traffic API checks the route file.** `load:routes` compares every airport and month with
+[T-100 by airport](https://data.bts.gov/d/r495-tyji), and saves nothing when the difference is too large. See
+[Flight routes](flight-routes.md).
 
-**Airports without the newest month.** `load:traffic` saves the others and names the missing ones. If more than 10%
-are missing, the month is not fully published yet, so it saves nothing. An airport with a missing month has no score.
-`load:gates` prints every count that changed, because one gate more or less changes the score of a small airport a lot.
+**An airport with a missing month** has no score. `load:gates` prints every count that changed, because one gate
+more or less changes the score of a small airport a lot.
 
-We save the traffic because the API often answers "unavailable", and new months come only once a month.
-If the request fails, or an airport does not have the newest month yet, nothing is saved and the old data stays.
-
-**The next way to load it.** `npm run load:routes` saves the traffic of each route in `flight_routes`, from the
-T-100 route file, and compares it with the API above. The view `q1_expansion` then has the four years of each
-airport ready. It covers the same 227 airports and gives New England the same scores, but the app does not read it yet: the allowed
-difference between the two sources is not decided. See [Flight routes](flight-routes.md).
+**The old table.** `npm run load:traffic` and the Monday job still save the API figures in `airport_traffic`. No
+answer reads it now.
 
 ## The API columns: what we keep and what we leave out
 
 The [traffic API](https://data.bts.gov/d/r495-tyji) has 50 columns, and one row for each airport and month.
-We keep 4. Checked in December 2026 on 528 rows: 11 airports, 48 months.
+We keep 4, in `airport_traffic`. The score now gets the same passengers and seats from the route file.
+Checked in December 2026 on 528 rows: 11 airports, 48 months.
 
-**Keep: used in the score today**
+**Keep**
 
 | Column | What it is | Used for |
 |---|---|---|
 | `origin_airport_code` | Airport code, such as BOS | Matching the row to an airport |
 | `reporting_month` | The month | Building the four years |
-| `total_passengers` | Passengers who left from the airport | Passengers per gate, growth, seats filled, last 12 months |
-| `total_seats` | Seats on those flights | Seats filled |
+| `total_passengers` | Passengers who left from the airport | Checking the route file, which gives the score its passengers |
+| `total_seats` | Seats on those flights | Checking the route file, which gives the score its seats |
 
 **Useful, but not used yet**
 

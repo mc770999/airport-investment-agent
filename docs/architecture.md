@@ -186,25 +186,27 @@ The instructions are in [`instructions.ts`](../src/server/agent/instructions.ts)
 
 **Providers and keys**
 
-- The chat works with Gemini, OpenAI or Anthropic. Each person brings their own key. The site has no key for
-  answers.
+- The chat works with Gemini, OpenAI, Anthropic or OpenRouter. Each person brings their own key. The site has no
+  key for answers.
+- The OpenRouter models are free open models with daily limits. The companies that run them may keep or train on
+  questions.
 - A key is saved in an `httpOnly` cookie for 30 days, not in the database. It is not sent to the model as text, and
   API keys typed into a question are hidden.
 
 **Voice.** A recording (up to 60 seconds) becomes text in the question box, to check before sending. It uses the
 person's Gemini or OpenAI key, or else the optional site key. The site key allows 20 uses a day from one network
-address. Recordings are not saved.
+address. Uses are counted for each user, without saving the address. Recordings are not saved.
 
 **Files.** Excel, CSV, PDF and Markdown, up to 5 in one answer, kept in a private Supabase Storage bucket.
 
 **Conversations** are saved in Postgres. There is no login: a cookie identifies the browser. The owner can share a
-conversation.
+conversation. The tables are shown in [database diagrams](database.md).
 
 ## 5. Data sources
 
 | Source | What it gives | How it is fetched | How often |
 |---|---|---|---|
-| US DOT [T-100 by airport](https://data.bts.gov/d/r495-tyji) | Passengers and seats by airport and month | **API** | Question 1's traffic: weekly on Vercel, or `load:traffic`. The other loaders also read it to choose airports and check files |
+| US DOT [T-100 by airport](https://data.bts.gov/d/r495-tyji) | Passengers and seats by airport and month | **API** | By hand: `load:routes` checks the route file against it, and `load:gates` uses it to choose airports. Also weekly on Vercel or `load:traffic`, into a table no answer reads |
 | US DOT Master Coordinate table (TranStats) | Airports, cities, states, locations | **File download**, through the TranStats web form | By hand: `load:airports` |
 | US DOT T-100 Segment (TranStats) | Flights, passengers, seats and distance by route | **File download**, through the TranStats web form | By hand: `load:routes` |
 | US DOT On-Time Performance (TranStats) | Late departures, taxi-out times, air traffic delay | **File download**, one zip a month | By hand: `load:delays` |
@@ -213,21 +215,21 @@ conversation.
 | Wikipedia | Gate count of one airport (Worcester) | Typed into the code | Not updated |
 | News reports ([links](question-4.md#sources)) | SFO runway closure dates | Typed into the code | Not updated |
 
-Only the traffic for question 1 updates by itself. The weekly job runs Mondays at 06:00 UTC. It starts two months
-before the newest saved month and reads again from there, because airlines can report late. Data for questions 2, 3 and 4 is as old as the last manual
-load. Each result shows its months.
+All data that the answers use is loaded by hand, so it is as old as the last load. Question 1 reads the view
+`airport_annual_traffic`, which `load:routes` refreshes from the route file. The weekly job (Mondays 06:00 UTC) still
+fills `airport_traffic`, but no answer reads it. Each result shows its months.
 
 ## 6. Key tradeoffs
 
 | We chose | Instead of | Why, and what it costs |
 |---|---|---|
 | Fixed calculations in code | Letting the model work from raw data | Repeatable and testable. Cost: only the questions we built can be answered |
-| Saving data in Postgres | Calling sources for each question | The traffic API is not always available, most data comes as files, and it changes monthly. Cost: data can be stale |
+| Saving data in Postgres | Calling sources for each question | The traffic API is not always available, most data comes as files, and it changes monthly. Cost: data is as old as the last load |
 | Fixed scales | Ranking airports against each other | Scores compare across regions and keep the size of a gap. Cost: the scales are our judgement |
 | Passengers per gate as the main measure | No measure of terminal pressure | The most direct public sign. Cost: gate counts are volunteer data, and small airports are sensitive to them |
 | Real numbers before the congestion score | One score only | The reader can judge without our weights. Cost: a longer answer |
 | A model-based range for unmet demand | No answer, or one number | Shows that it is uncertain. Cost: rests on an assumed spread |
-| Question 1 on its own traffic table, from the API | Using the route files for everything | The weekly job stays simple, and we have not decided how much the two sources may differ. Cost: two copies of traffic, which can end in different months |
+| The route files for question 1 too, checked against the API | Keeping question 1 on the API table, updated weekly | One source of traffic for all answers. A load saves nothing if older months differ at all, or the newest by more than 1%. Cost: question 1 updates only by hand |
 | Each user's own AI key | A site key for answers | No AI bill or abuse for the site. Cost: you need a key to try it |
 | The server sends display-ready tables | The page working out figures | One place decides what is true. Cost: less flexible screens |
 
@@ -251,9 +253,6 @@ load. Each result shows its months.
 - **Honolulu (HNL)** has no gate count or route data. Its gates were attached to another code (HIK) at the same
   place, so HNL is not covered.
 - Some other airports have no gate count, so they are not covered either.
-- Some texts in the app and in [question 4](question-4.md) call the unmet demand estimate an "upper limit". That
-  is wrong. Read it as a rough range.
-- The "How it works" page explains question 1 only.
 - Runways do not count in the question 1 score.
 - Nothing checks the model's written text against the figures.
 
@@ -262,6 +261,6 @@ load. Each result shows its months.
 1. Check the figures in the model's text against the tool results.
 2. Test the agent with real models on a fixed set of questions, to measure tool choice and accuracy.
 3. Fix HNL, and check the gate counts of the airports near the top of each region.
-4. Schedule the other loads, and agree how much the two traffic sources may differ.
+4. Schedule the loads that the answers use, and remove the weekly job that fills the unread table.
 5. Cache data that changes only when a load runs.
 6. Add evidence for a real investment view: FAA forecasts, airport finances, terminal capacity and project cost.

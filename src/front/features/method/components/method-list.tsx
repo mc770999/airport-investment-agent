@@ -1,7 +1,8 @@
-export function MethodList({ items }: { items: string[] }) {
+export function MethodList({ items, numbered = false }: { items: string[]; numbered?: boolean }) {
+  const List = numbered ? 'ol' : 'ul';
   return (
-    <ul className="grid max-w-3xl gap-3">
+    <List className={numbered ? 'grid list-decimal gap-3 pl-5' : 'grid list-disc gap-3 pl-5'}>
       {items.map((item) => <li key={item}>{item}</li>)}
-    </ul>
+    </List>
   );
 }

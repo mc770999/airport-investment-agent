@@ -1,1 +1,1 @@
-export { prepareQuestion, saveAnswer } from './service';
+export { prepareQuestion, rememberUser, saveAnswer } from './service';
